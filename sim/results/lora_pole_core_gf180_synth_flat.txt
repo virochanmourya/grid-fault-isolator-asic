@@ -1,0 +1,58 @@
+# SYNTHESIS ONLY (no place and route): Yosys 0.62 in ghcr.io/librelane/librelane:3.0.17, flattened (synth -flatten)
+# library gf180mcu_fd_sc_mcu7t5v0__tt_025C_5v00 (open_pdks 54435919), module lora_pole_core
+
+35. Printing statistics.
+
+=== lora_pole_core ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+    15398        - wires
+    24312        - wire bits
+      930        - public wires
+     9844        - public wire bits
+       17        - ports
+       25        - port bits
+    17664 4.47E+05 cells
+       32        -   $scopeinfo
+      465 8.17E+03   gf180mcu_fd_sc_mcu7t5v0__and2_1
+      134 2.94E+03   gf180mcu_fd_sc_mcu7t5v0__and3_1
+       54  1.3E+03   gf180mcu_fd_sc_mcu7t5v0__and4_1
+      395  8671.04   gf180mcu_fd_sc_mcu7t5v0__aoi211_1
+     1633 2.87E+04   gf180mcu_fd_sc_mcu7t5v0__aoi21_1
+      194 4.68E+03   gf180mcu_fd_sc_mcu7t5v0__aoi221_1
+      250   7683.2   gf180mcu_fd_sc_mcu7t5v0__aoi222_1
+      794 1.57E+04   gf180mcu_fd_sc_mcu7t5v0__aoi22_1
+        4   52.685   gf180mcu_fd_sc_mcu7t5v0__buf_1
+     1576 1.38E+04   gf180mcu_fd_sc_mcu7t5v0__clkinv_1
+     3147    2E+05   gf180mcu_fd_sc_mcu7t5v0__dffq_1
+        2  149.274   gf180mcu_fd_sc_mcu7t5v0__dffrnq_1
+      385  1.1E+04   gf180mcu_fd_sc_mcu7t5v0__mux2_1
+     2169 2.38E+04   gf180mcu_fd_sc_mcu7t5v0__nand2_1
+      407 6.25E+03   gf180mcu_fd_sc_mcu7t5v0__nand3_1
+      184 3.64E+03   gf180mcu_fd_sc_mcu7t5v0__nand4_1
+     1817 2.39E+04   gf180mcu_fd_sc_mcu7t5v0__nor2_1
+      273 4.79E+03   gf180mcu_fd_sc_mcu7t5v0__nor3_1
+      106 2.33E+03   gf180mcu_fd_sc_mcu7t5v0__nor4_1
+      388 8.52E+03   gf180mcu_fd_sc_mcu7t5v0__oai211_1
+     1633 2.87E+04   gf180mcu_fd_sc_mcu7t5v0__oai21_1
+      101 2.66E+03   gf180mcu_fd_sc_mcu7t5v0__oai221_1
+        3   98.784   gf180mcu_fd_sc_mcu7t5v0__oai222_1
+       92 2.02E+03   gf180mcu_fd_sc_mcu7t5v0__oai22_1
+      100  2414.72   gf180mcu_fd_sc_mcu7t5v0__oai31_1
+       41 1.08E+03   gf180mcu_fd_sc_mcu7t5v0__oai32_1
+        1   32.928   gf180mcu_fd_sc_mcu7t5v0__oai33_1
+      316 5.55E+03   gf180mcu_fd_sc_mcu7t5v0__or2_1
+       55  1207.36   gf180mcu_fd_sc_mcu7t5v0__or3_1
+       41 1.08E+03   gf180mcu_fd_sc_mcu7t5v0__or4_1
+      146  4166.49   gf180mcu_fd_sc_mcu7t5v0__xnor2_1
+       18  948.326   gf180mcu_fd_sc_mcu7t5v0__xnor3_1
+      631 1.66E+04   gf180mcu_fd_sc_mcu7t5v0__xor2_1
+       77 3.89E+03   gf180mcu_fd_sc_mcu7t5v0__xor3_1
+
+   Area for cell type $scopeinfo is unknown!
+
+   Chip area for module '\lora_pole_core': 446896.620800
+     of which used for sequential elements: 200489.811200 (44.86%)
+

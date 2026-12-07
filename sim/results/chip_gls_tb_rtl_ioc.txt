@@ -1,0 +1,9 @@
+# chip_gls_tb (RTL-SIM): lora_pole_chip RTL chip top with the gf180mcu_fd_io pad models (no netlist, no SDF), 20 MHz, straps pole 0x5A, eol 1, chan 2
+- reset -> radio up over SPI through the pads -> status line 'V 000001 000000 00005A 000022 008CA0': radio_ok 1, pole 0x5A and cfg 0x22 from the strap pads, W 36 ms: PASS
+- 'S' on uart_rx_PAD -> second status line: PASS
+- rearm_btn_n_PAD pressed 15 ms (debounce 10 ms) -> prot_fsm ARMED, relay command closed: PASS
+- relay_en_PAD low (metering core still in its 1 s start delay after power-on, by design): PASS
+- healthy 10 ohm (1.30 A RMS), rearm_btn_n_PAD pressed 20 ms at 250.000 ms: relay_en_PAD high 1010.007 ms after the press (core START_DLY 50 healthy blocks + debounce): PASS
+- IOC 3.3 ohm (3.75 A RMS) from 90 deg: F line 'F 13EAC2', D line 'D 147762 008CA0 000000 000000 008CA0' (dec_us 36000, cause SEL, BLOCK seen 0, F -> D 36000 us); inception -> relay_en_PAD low 36.247 ms (window start 0.247 ms after inception); trip_led_PAD high: PASS
+- 9 UART lines in 1371.3 ms
+PASS chip_gls_tb

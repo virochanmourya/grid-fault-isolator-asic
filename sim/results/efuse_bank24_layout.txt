@@ -1,0 +1,27 @@
+# efuse_bank24 layout checks, chip version (branch gf180-efuse-vpp5, 4 Dec 2026 23:45; asic/efuse/layout/build.sh -> /opt/asic/efuse_bank24/build13 + add_prbound.py; GDS not in git)
+# size 772.94 x 61.99 um (BBOX in 0.005 um units below); Magic 8.3.623 (LibreLane 3.0.17 image), netgen gf180mcuD setup, KLayout 0.30.12 PDK deck (asic/gf180_chip/klayout_drc.sh, variant D, deep)
+BBOX 0 0 154588 12398
+DRC_TOTAL 0
+Magic DRC style drc(full): DRC_TOTAL above
+netgen LVS:
+Subcircuit summary:
+Circuit 1: efuse_bank24                    |Circuit 2: efuse_bank24                    
+-------------------------------------------|-------------------------------------------
+pfet_03v3 (23->15)                         |pfet_03v3 (23->15)                         
+nfet_06v0 (275->51)                        |nfet_06v0 (275->51)                        
+nfet_03v3 (15)                             |nfet_03v3 (15)                             
+efuse (24)                                 |efuse (24)                                 
+ppolyf_u (2)                               |ppolyf_u (2)                               
+Number of devices: 107                     |Number of devices: 107
+Final result: Circuits match uniquely.
+KLayout PDK deck:
+23:45:47 end main rc=0 items=348 rules=558 peakKB=694488 wall=0:08.95
+23:45:50 end antenna rc=0 items=0 rules=20 peakKB=464372 wall=0:02.93
+  288 metal1_OFFGRID
+  32 contact_OFFGRID
+  12 poly2_OFFGRID
+  4 pplus_OFFGRID
+  4 lvs_source_OFFGRID
+  4 plfuse_OFFGRID
+  4 efuse_mk_OFFGRID
+Unmodified PDK efuse cell alone (libs.ref/gf180mcu_fd_pr/gds/efuse.gds): 68 items, all OFFGRID (32 contact, 12 poly2, 8 metal1, 4 each pplus / lvs_source / plfuse / efuse_mk) -> PDK-cell waiver; the 288 metal1 items above are the same off-grid pad edges joined by the block's wires (12 per fuse tile).

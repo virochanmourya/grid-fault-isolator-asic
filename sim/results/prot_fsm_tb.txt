@@ -1,0 +1,14 @@
+# prot_fsm_tb (RTL-SIM): LOCKOUT received from the upstream pole, per state. Pole 3: up 2, dn 4,
+# turn 3 of 5, W 44 ms, t_open 15 ms, LOCKOUT offset 36 ms (turn x IFS_TURN_FSK_US), ACK delay 1 ms,
+# radio stub: tx_done 3200 us after tx_go. Times from the event named in each line.
+RTL-SIM              T1 RULE: tripped pole gets LOCKOUT in OPENING | PASS: ACK 1.000 ms after the LOCKOUT, stayed OPENING, own LOCKOUT 36.000 ms after LKO_PEND (1 attempt), ACKed -> LOCKED, cause SEL
+RTL-SIM T2 RULE: tripped pole gets LOCKOUT in LKO_PEND (before own LOCKOUT) | PASS: ACK 1.000 ms after the LOCKOUT, own LOCKOUT 36.000 ms after LKO_PEND (1 attempt), ACKed -> LOCKED, cause SEL
+RTL-SIM T3 RULE: tripped pole gets LOCKOUT while waiting for own ACK, + dup | PASS: ACK OK/LKO_UNVERIFIED then OK_DUP for the duplicate, own LOCKOUT ACKed (1 attempt) -> LOCKED, cause SEL
+RTL-SIM                  T4 own trip done (LOCKED), then a LOCKOUT | PASS: ACK sent, stays LOCKED, cause stays SEL, no further LOCKOUT
+RTL-SIM      T5 backup trip (cause BACKUP) gets LOCKOUT in OPENING | PASS: ACK sent, LOCKED after t_open, cause BACKUP, no LOCKOUT
+RTL-SIM T6 end-of-line pole (dn_en 0) tripped gets LOCKOUT in OPENING | PASS: ACK sent, LOCKED after t_open, cause SEL, no LOCKOUT (end of line)
+RTL-SIM              T7 GUARD: LOCKOUT in ARMED (no own detection) | PASS: LOCKED, ACK sent, cause LKO_RX, no LOCKOUT forwarded in 300 ms
+RTL-SIM  T8 GUARD: LOCKOUT in BLOCKED (own detection, no own trip) | PASS: LOCKED, ACK sent, cause LKO_RX, no backup trip, no LOCKOUT forwarded in 300 ms
+RTL-SIM          T9 GUARD: LOCKOUT in FAULT_WIN (decision pending) | PASS: LOCKED, ACK sent, cause LKO_RX, no own decision, no LOCKOUT forwarded in 300 ms
+RTL-SIM                            T10 GUARD: LOCKOUT in BOOT_OPEN | PASS: LOCKED, ACK sent, cause LKO_RX, no LOCKOUT forwarded in 300 ms
+RTL-SIM T11 PINNED: late pole in FAULT_WIN, current gone, gets LOCKOUT | PASS: LOCKED at once, ACK sent, cause LKO_RX, no decision, no LOCKOUT forwarded in 300 ms

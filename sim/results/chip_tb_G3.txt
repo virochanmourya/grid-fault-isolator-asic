@@ -1,0 +1,14 @@
+# chip_tb G3 (RTL-SIM): lora_pole_core x2 at 20 MHz (SPI_DIV 2, status UART 115200), both chips with Teensy frames (V 13.4 V RMS; 10 ohm 1.30 A, 5 ohm 2.56 A, 3.3 ohm 3.75 A RMS); line A (pole 0x01) - B (pole 0x02, EOL); W = 36 ms (FSK); contacts 10 ms operate / 5 ms release (ASSUMED)
+# inception = first Teensy sample with the new current; window start = ioc_start; decision = ev_decide; command = relay_close falls; relay = relay_en falls (contacts open 5 ms later)
+- chip 0 status line: radio_ok 1, profile 0 (0 = LoRa SF7 at start-up), pole 0x01 (strap), cfg 0x00, W 36000 us: PASS
+- chip 1 status line: radio_ok 1, profile 0 (0 = LoRa SF7 at start-up), pole 0x02 (strap), cfg 0x20, W 36000 us: PASS
+- first rearm (rearm_btn_n pin, 20 ms press, both chips): relay A closed after 1010.957 ms, B after 1010.957 ms (core START_DLY = 50 healthy blocks + 10 ms debounce); core states 2 2 (CLOSED = 2)
+| case | inception -> window start (ms) | window start -> decision (ms, sim) | D line dec_us (ms) | inception -> decision (ms) | inception -> relay command (ms) | inception -> relay_en low (ms) | relay command -> ACK (ms, A line) | end state |
+|---|---|---|---|---|---|---|---|---|
+| SOC 5 ohm A-B, 13 samples (2.0 ms) into a block | 17.925 | 35.999 | 36.000 | 53.925 | 53.925 | 53.925 | 34.442 (1 att, status 11) | A OPEN, B LOCKED |
+  rearm: A relay closed -0.013 ms, B relay 997.734 ms after the 'U' commands (B core START_DLY after the remote LOCKOUT)
+| SOC 5 ohm A-B, 90 samples (14.1 ms) into a block | 25.894 | 35.999 | 36.000 | 61.893 | 61.893 | 61.894 | 34.442 (1 att, status 11) | A OPEN, B LOCKED |
+  rearm: A relay closed -0.013 ms, B relay 1005.703 ms after the 'U' commands (B core START_DLY after the remote LOCKOUT)
+- beyond B, B clears (3.3 ohm beyond B, line model: B's opening interrupts the fault current): windows A 0.247 ms / B 0.247 ms after inception; B SEL at W (D 36.000 ms), B relay open; A BLOCKED at W, then fault gone -> ARMED, A relay never commanded open, no LOCKOUT: selective: PASS
+- beyond B, B contacts stuck (B's relay commanded open but its contacts stay closed): B SEL at W; A BLOCKED at W, backup 471.000 ms after its window start (D 471.000 ms, cause BACKUP), relay open, no LOCKOUT from a backup trip: PASS
+PASS chip_tb G3

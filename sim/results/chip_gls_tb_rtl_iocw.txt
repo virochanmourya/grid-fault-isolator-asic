@@ -1,0 +1,7 @@
+# chip_gls_tb (RTL-SIM): lora_pole_chip RTL chip top with the gf180mcu_fd_io pad models (no netlist, no SDF), 20 MHz, straps pole 0x58, eol 1, chan 2
+- rearm_btn_n_PAD pressed 12 ms from 0.1 ms -> 'S' line 'S 002767 000001 000001' (ARMED) received at 12.190 ms: PASS
+- IOC 3.3 ohm (3.75 A RMS) from 270 deg at 15.048 ms: window start (u_core.ioc_start) 4.956 ms after inception: PASS
+- 'F' line on uart_tx_PAD: 'F 004E17' (window start at 19991 us chip time): PASS
+- BLOCK TX (turn 0 slot, T0 = 4 ms): issued (u_core.ev_blk_tx) 3.999 ms, RegOpMode := TX written at the SPI pads 4.027 ms, radio model in TX 4.152 ms after the window start: PASS
+- 4 UART lines in 24.2 ms
+PASS chip_gls_tb

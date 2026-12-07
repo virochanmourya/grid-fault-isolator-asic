@@ -1,0 +1,321 @@
+# efuse_bank24 read / program path, schematic (spice/efuse_bank24.spice), ngspice-41 + GF180 PDK models (open_pdks 54435919), RTL-free (SPICE)
+# asic/efuse/spice/read_corners.py, 4 Dec 2026. Labels: SPICE (simulation). Programming (the blow itself) is NOT simulated: the PDK fuse model is a fixed 200 / 900 ohm resistor.
+# Read: fuse 4 intact 200 ohm, fuse 5 programmed 900 ohm; comparator offset +/-30 mV (worst case, series source on REF); RB 96.00 um in this sweep (layout extracts 96.04 um: 3 corners re-run, identical to 1 mV)
+# Program: VPP 5.0 V (ASSUMED), PGM4 = VDD, intact fuse; leakage = VPP current with every PGM low
+PASS read_typical_res_typical_-40_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.425 mA, SNS/REF intact 152/265 mV, programmed 460/265 mV
+PASS read_typical_res_typical_-40_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.425 mA, SNS/REF intact 152/265 mV, programmed 460/265 mV
+PASS read_typical_res_typical_-40_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.496 mA, SNS/REF intact 171/302 mV, programmed 529/302 mV
+PASS read_typical_res_typical_-40_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.496 mA, SNS/REF intact 171/302 mV, programmed 529/302 mV
+PASS read_typical_res_typical_-40_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.568 mA, SNS/REF intact 190/339 mV, programmed 598/339 mV
+PASS read_typical_res_typical_-40_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.568 mA, SNS/REF intact 190/339 mV, programmed 598/339 mV
+PASS read_typical_res_typical_27_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.421 mA, SNS/REF intact 170/279 mV, programmed 479/279 mV
+PASS read_typical_res_typical_27_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.421 mA, SNS/REF intact 170/279 mV, programmed 479/279 mV
+PASS read_typical_res_typical_27_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.490 mA, SNS/REF intact 190/316 mV, programmed 547/316 mV
+PASS read_typical_res_typical_27_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.490 mA, SNS/REF intact 190/316 mV, programmed 547/316 mV
+PASS read_typical_res_typical_27_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.560 mA, SNS/REF intact 210/353 mV, programmed 617/353 mV
+PASS read_typical_res_typical_27_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.560 mA, SNS/REF intact 210/353 mV, programmed 617/353 mV
+PASS read_typical_res_typical_125_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.415 mA, SNS/REF intact 199/303 mV, programmed 507/303 mV
+PASS read_typical_res_typical_125_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.415 mA, SNS/REF intact 199/303 mV, programmed 507/303 mV
+PASS read_typical_res_typical_125_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.481 mA, SNS/REF intact 221/341 mV, programmed 577/341 mV
+PASS read_typical_res_typical_125_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.481 mA, SNS/REF intact 221/341 mV, programmed 577/341 mV
+PASS read_typical_res_typical_125_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.549 mA, SNS/REF intact 242/379 mV, programmed 646/379 mV
+PASS read_typical_res_typical_125_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.549 mA, SNS/REF intact 242/379 mV, programmed 646/379 mV
+PASS read_typical_res_ss_-40_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.368 mA (outside 0.4-0.6), SNS/REF intact 131/258 mV, programmed 396/258 mV
+PASS read_typical_res_ss_-40_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.368 mA (outside 0.4-0.6), SNS/REF intact 131/258 mV, programmed 396/258 mV
+PASS read_typical_res_ss_-40_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.429 mA, SNS/REF intact 147/294 mV, programmed 454/294 mV
+PASS read_typical_res_ss_-40_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.429 mA, SNS/REF intact 147/294 mV, programmed 454/294 mV
+PASS read_typical_res_ss_-40_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.490 mA, SNS/REF intact 163/330 mV, programmed 513/330 mV
+PASS read_typical_res_ss_-40_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.490 mA, SNS/REF intact 163/330 mV, programmed 513/330 mV
+PASS read_typical_res_ss_27_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.366 mA (outside 0.4-0.6), SNS/REF intact 147/270 mV, programmed 413/270 mV
+PASS read_typical_res_ss_27_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.366 mA (outside 0.4-0.6), SNS/REF intact 147/270 mV, programmed 413/270 mV
+PASS read_typical_res_ss_27_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.425 mA, SNS/REF intact 164/306 mV, programmed 472/306 mV
+PASS read_typical_res_ss_27_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.425 mA, SNS/REF intact 164/306 mV, programmed 472/306 mV
+PASS read_typical_res_ss_27_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.485 mA, SNS/REF intact 181/343 mV, programmed 531/343 mV
+PASS read_typical_res_ss_27_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.485 mA, SNS/REF intact 181/343 mV, programmed 531/343 mV
+PASS read_typical_res_ss_125_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.363 mA (outside 0.4-0.6), SNS/REF intact 173/293 mV, programmed 440/293 mV
+PASS read_typical_res_ss_125_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.363 mA (outside 0.4-0.6), SNS/REF intact 173/293 mV, programmed 440/293 mV
+PASS read_typical_res_ss_125_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.420 mA, SNS/REF intact 191/329 mV, programmed 499/329 mV
+PASS read_typical_res_ss_125_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.420 mA, SNS/REF intact 191/329 mV, programmed 499/329 mV
+PASS read_typical_res_ss_125_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.478 mA, SNS/REF intact 210/366 mV, programmed 558/366 mV
+PASS read_typical_res_ss_125_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.478 mA, SNS/REF intact 210/366 mV, programmed 558/366 mV
+PASS read_typical_res_ff_-40_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.505 mA, SNS/REF intact 182/276 mV, programmed 552/276 mV
+PASS read_typical_res_ff_-40_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.505 mA, SNS/REF intact 182/276 mV, programmed 552/276 mV
+PASS read_typical_res_ff_-40_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.590 mA, SNS/REF intact 205/314 mV, programmed 635/314 mV
+PASS read_typical_res_ff_-40_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.590 mA, SNS/REF intact 205/314 mV, programmed 635/314 mV
+PASS read_typical_res_ff_-40_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.677 mA (outside 0.4-0.6), SNS/REF intact 227/353 mV, programmed 719/353 mV
+PASS read_typical_res_ff_-40_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.677 mA (outside 0.4-0.6), SNS/REF intact 227/353 mV, programmed 719/353 mV
+PASS read_typical_res_ff_27_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.497 mA, SNS/REF intact 203/292 mV, programmed 571/292 mV
+PASS read_typical_res_ff_27_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.497 mA, SNS/REF intact 203/292 mV, programmed 571/292 mV
+PASS read_typical_res_ff_27_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.580 mA, SNS/REF intact 227/330 mV, programmed 654/330 mV
+PASS read_typical_res_ff_27_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.580 mA, SNS/REF intact 227/330 mV, programmed 654/330 mV
+PASS read_typical_res_ff_27_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.664 mA (outside 0.4-0.6), SNS/REF intact 251/369 mV, programmed 738/369 mV
+PASS read_typical_res_ff_27_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.664 mA (outside 0.4-0.6), SNS/REF intact 251/369 mV, programmed 738/369 mV
+PASS read_typical_res_ff_125_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.486 mA, SNS/REF intact 235/319 mV, programmed 603/319 mV
+PASS read_typical_res_ff_125_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.486 mA, SNS/REF intact 235/319 mV, programmed 603/319 mV
+PASS read_typical_res_ff_125_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.565 mA, SNS/REF intact 261/358 mV, programmed 686/358 mV
+PASS read_typical_res_ff_125_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.565 mA, SNS/REF intact 261/358 mV, programmed 686/358 mV
+PASS read_typical_res_ff_125_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.646 mA (outside 0.4-0.6), SNS/REF intact 288/398 mV, programmed 771/398 mV
+PASS read_typical_res_ff_125_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.646 mA (outside 0.4-0.6), SNS/REF intact 288/398 mV, programmed 771/398 mV
+PASS read_ss_res_typical_-40_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.389 mA (outside 0.4-0.6), SNS/REF intact 152/256 mV, programmed 436/256 mV
+PASS read_ss_res_typical_-40_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.389 mA (outside 0.4-0.6), SNS/REF intact 152/256 mV, programmed 436/256 mV
+PASS read_ss_res_typical_-40_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.459 mA, SNS/REF intact 170/292 mV, programmed 504/292 mV
+PASS read_ss_res_typical_-40_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.459 mA, SNS/REF intact 170/292 mV, programmed 504/292 mV
+PASS read_ss_res_typical_-40_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.529 mA, SNS/REF intact 189/330 mV, programmed 572/330 mV
+PASS read_ss_res_typical_-40_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.529 mA, SNS/REF intact 189/330 mV, programmed 572/330 mV
+PASS read_ss_res_typical_27_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.385 mA (outside 0.4-0.6), SNS/REF intact 173/273 mV, programmed 458/273 mV
+PASS read_ss_res_typical_27_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.385 mA (outside 0.4-0.6), SNS/REF intact 173/273 mV, programmed 458/273 mV
+PASS read_ss_res_typical_27_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.452 mA, SNS/REF intact 193/310 mV, programmed 526/310 mV
+PASS read_ss_res_typical_27_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.452 mA, SNS/REF intact 193/310 mV, programmed 526/310 mV
+PASS read_ss_res_typical_27_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.521 mA, SNS/REF intact 213/347 mV, programmed 595/347 mV
+PASS read_ss_res_typical_27_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.521 mA, SNS/REF intact 213/347 mV, programmed 595/347 mV
+PASS read_ss_res_typical_125_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.379 mA (outside 0.4-0.6), SNS/REF intact 206/303 mV, programmed 492/303 mV
+PASS read_ss_res_typical_125_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.379 mA (outside 0.4-0.6), SNS/REF intact 206/303 mV, programmed 492/303 mV
+PASS read_ss_res_typical_125_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.444 mA, SNS/REF intact 228/341 mV, programmed 561/341 mV
+PASS read_ss_res_typical_125_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.444 mA, SNS/REF intact 228/341 mV, programmed 561/341 mV
+PASS read_ss_res_typical_125_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.510 mA, SNS/REF intact 251/380 mV, programmed 631/380 mV
+PASS read_ss_res_typical_125_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.510 mA, SNS/REF intact 251/380 mV, programmed 631/380 mV
+PASS read_ss_res_ss_-40_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.338 mA (outside 0.4-0.6), SNS/REF intact 131/248 mV, programmed 375/248 mV
+PASS read_ss_res_ss_-40_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.338 mA (outside 0.4-0.6), SNS/REF intact 131/248 mV, programmed 375/248 mV
+PASS read_ss_res_ss_-40_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.397 mA (outside 0.4-0.6), SNS/REF intact 147/284 mV, programmed 433/284 mV
+PASS read_ss_res_ss_-40_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.397 mA (outside 0.4-0.6), SNS/REF intact 147/284 mV, programmed 433/284 mV
+PASS read_ss_res_ss_-40_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.457 mA, SNS/REF intact 163/320 mV, programmed 492/320 mV
+PASS read_ss_res_ss_-40_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.457 mA, SNS/REF intact 163/320 mV, programmed 492/320 mV
+PASS read_ss_res_ss_27_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.335 mA (outside 0.4-0.6), SNS/REF intact 149/263 mV, programmed 395/263 mV
+PASS read_ss_res_ss_27_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.335 mA (outside 0.4-0.6), SNS/REF intact 149/263 mV, programmed 395/263 mV
+PASS read_ss_res_ss_27_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.394 mA (outside 0.4-0.6), SNS/REF intact 167/299 mV, programmed 454/299 mV
+PASS read_ss_res_ss_27_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.394 mA (outside 0.4-0.6), SNS/REF intact 167/299 mV, programmed 454/299 mV
+PASS read_ss_res_ss_27_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.452 mA, SNS/REF intact 184/336 mV, programmed 512/336 mV
+PASS read_ss_res_ss_27_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.452 mA, SNS/REF intact 184/336 mV, programmed 512/336 mV
+PASS read_ss_res_ss_125_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.332 mA (outside 0.4-0.6), SNS/REF intact 179/290 mV, programmed 427/290 mV
+PASS read_ss_res_ss_125_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.332 mA (outside 0.4-0.6), SNS/REF intact 179/290 mV, programmed 427/290 mV
+PASS read_ss_res_ss_125_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.388 mA (outside 0.4-0.6), SNS/REF intact 198/327 mV, programmed 486/327 mV
+PASS read_ss_res_ss_125_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.388 mA (outside 0.4-0.6), SNS/REF intact 198/327 mV, programmed 486/327 mV
+PASS read_ss_res_ss_125_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.445 mA, SNS/REF intact 217/365 mV, programmed 545/365 mV
+PASS read_ss_res_ss_125_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.445 mA, SNS/REF intact 217/365 mV, programmed 545/365 mV
+PASS read_ss_res_ff_-40_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.461 mA, SNS/REF intact 181/267 mV, programmed 522/267 mV
+PASS read_ss_res_ff_-40_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.461 mA, SNS/REF intact 181/267 mV, programmed 522/267 mV
+PASS read_ss_res_ff_-40_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.544 mA, SNS/REF intact 204/306 mV, programmed 604/306 mV
+PASS read_ss_res_ff_-40_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.544 mA, SNS/REF intact 204/306 mV, programmed 604/306 mV
+PASS read_ss_res_ff_-40_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.629 mA (outside 0.4-0.6), SNS/REF intact 227/344 mV, programmed 688/344 mV
+PASS read_ss_res_ff_-40_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.629 mA (outside 0.4-0.6), SNS/REF intact 227/344 mV, programmed 688/344 mV
+PASS read_ss_res_ff_27_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.453 mA, SNS/REF intact 205/287 mV, programmed 546/287 mV
+PASS read_ss_res_ff_27_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.453 mA, SNS/REF intact 205/287 mV, programmed 546/287 mV
+PASS read_ss_res_ff_27_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.534 mA, SNS/REF intact 229/326 mV, programmed 628/326 mV
+PASS read_ss_res_ff_27_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.534 mA, SNS/REF intact 229/326 mV, programmed 628/326 mV
+PASS read_ss_res_ff_27_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.616 mA (outside 0.4-0.6), SNS/REF intact 254/364 mV, programmed 712/364 mV
+PASS read_ss_res_ff_27_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.616 mA (outside 0.4-0.6), SNS/REF intact 254/364 mV, programmed 712/364 mV
+PASS read_ss_res_ff_125_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.442 mA, SNS/REF intact 243/321 mV, programmed 584/321 mV
+PASS read_ss_res_ff_125_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.442 mA, SNS/REF intact 243/321 mV, programmed 584/321 mV
+PASS read_ss_res_ff_125_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.519 mA, SNS/REF intact 270/361 mV, programmed 668/361 mV
+PASS read_ss_res_ff_125_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.519 mA, SNS/REF intact 270/361 mV, programmed 668/361 mV
+PASS read_ss_res_ff_125_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.598 mA, SNS/REF intact 298/401 mV, programmed 752/401 mV
+PASS read_ss_res_ff_125_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.598 mA, SNS/REF intact 298/401 mV, programmed 752/401 mV
+PASS read_ff_res_typical_-40_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.462 mA, SNS/REF intact 155/277 mV, programmed 488/277 mV
+PASS read_ff_res_typical_-40_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.462 mA, SNS/REF intact 155/277 mV, programmed 488/277 mV
+PASS read_ff_res_typical_-40_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.534 mA, SNS/REF intact 174/315 mV, programmed 557/315 mV
+PASS read_ff_res_typical_-40_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.534 mA, SNS/REF intact 174/315 mV, programmed 557/315 mV
+PASS read_ff_res_typical_-40_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.607 mA (outside 0.4-0.6), SNS/REF intact 193/352 mV, programmed 627/352 mV
+PASS read_ff_res_typical_-40_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.607 mA (outside 0.4-0.6), SNS/REF intact 193/352 mV, programmed 627/352 mV
+PASS read_ff_res_typical_27_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.459 mA, SNS/REF intact 172/289 mV, programmed 505/289 mV
+PASS read_ff_res_typical_27_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.459 mA, SNS/REF intact 172/289 mV, programmed 505/289 mV
+PASS read_ff_res_typical_27_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.529 mA, SNS/REF intact 191/326 mV, programmed 574/326 mV
+PASS read_ff_res_typical_27_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.529 mA, SNS/REF intact 191/326 mV, programmed 574/326 mV
+PASS read_ff_res_typical_27_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.600 mA (outside 0.4-0.6), SNS/REF intact 211/364 mV, programmed 644/364 mV
+PASS read_ff_res_typical_27_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.600 mA (outside 0.4-0.6), SNS/REF intact 211/364 mV, programmed 644/364 mV
+PASS read_ff_res_typical_125_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.452 mA, SNS/REF intact 197/310 mV, programmed 530/310 mV
+PASS read_ff_res_typical_125_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.452 mA, SNS/REF intact 197/310 mV, programmed 530/310 mV
+PASS read_ff_res_typical_125_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.520 mA, SNS/REF intact 218/348 mV, programmed 599/348 mV
+PASS read_ff_res_typical_125_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.520 mA, SNS/REF intact 218/348 mV, programmed 599/348 mV
+PASS read_ff_res_typical_125_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.589 mA, SNS/REF intact 240/386 mV, programmed 670/386 mV
+PASS read_ff_res_typical_125_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.589 mA, SNS/REF intact 240/386 mV, programmed 670/386 mV
+PASS read_ff_res_ss_-40_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.399 mA (outside 0.4-0.6), SNS/REF intact 134/270 mV, programmed 419/270 mV
+PASS read_ff_res_ss_-40_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.399 mA (outside 0.4-0.6), SNS/REF intact 134/270 mV, programmed 419/270 mV
+PASS read_ff_res_ss_-40_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.461 mA, SNS/REF intact 149/307 mV, programmed 478/307 mV
+PASS read_ff_res_ss_-40_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.461 mA, SNS/REF intact 149/307 mV, programmed 478/307 mV
+PASS read_ff_res_ss_-40_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.523 mA, SNS/REF intact 165/344 mV, programmed 538/344 mV
+PASS read_ff_res_ss_-40_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.523 mA, SNS/REF intact 165/344 mV, programmed 538/344 mV
+PASS read_ff_res_ss_27_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.398 mA (outside 0.4-0.6), SNS/REF intact 148/281 mV, programmed 435/281 mV
+PASS read_ff_res_ss_27_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.398 mA (outside 0.4-0.6), SNS/REF intact 148/281 mV, programmed 435/281 mV
+PASS read_ff_res_ss_27_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.458 mA, SNS/REF intact 165/317 mV, programmed 494/317 mV
+PASS read_ff_res_ss_27_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.458 mA, SNS/REF intact 165/317 mV, programmed 494/317 mV
+PASS read_ff_res_ss_27_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.519 mA, SNS/REF intact 182/354 mV, programmed 554/354 mV
+PASS read_ff_res_ss_27_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.519 mA, SNS/REF intact 182/354 mV, programmed 554/354 mV
+PASS read_ff_res_ss_125_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.394 mA (outside 0.4-0.6), SNS/REF intact 171/300 mV, programmed 458/300 mV
+PASS read_ff_res_ss_125_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.394 mA (outside 0.4-0.6), SNS/REF intact 171/300 mV, programmed 458/300 mV
+PASS read_ff_res_ss_125_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.453 mA, SNS/REF intact 189/337 mV, programmed 518/337 mV
+PASS read_ff_res_ss_125_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.453 mA, SNS/REF intact 189/337 mV, programmed 518/337 mV
+PASS read_ff_res_ss_125_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.512 mA, SNS/REF intact 207/374 mV, programmed 578/374 mV
+PASS read_ff_res_ss_125_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.512 mA, SNS/REF intact 207/374 mV, programmed 578/374 mV
+PASS read_ff_res_ff_-40_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.551 mA, SNS/REF intact 186/288 mV, programmed 586/288 mV
+PASS read_ff_res_ff_-40_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.551 mA, SNS/REF intact 186/288 mV, programmed 586/288 mV
+PASS read_ff_res_ff_-40_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.638 mA (outside 0.4-0.6), SNS/REF intact 209/327 mV, programmed 670/327 mV
+PASS read_ff_res_ff_-40_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.638 mA (outside 0.4-0.6), SNS/REF intact 209/327 mV, programmed 670/327 mV
+PASS read_ff_res_ff_-40_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.726 mA (outside 0.4-0.6), SNS/REF intact 232/365 mV, programmed 755/365 mV
+PASS read_ff_res_ff_-40_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.726 mA (outside 0.4-0.6), SNS/REF intact 232/365 mV, programmed 755/365 mV
+PASS read_ff_res_ff_27_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.543 mA, SNS/REF intact 205/301 mV, programmed 603/301 mV
+PASS read_ff_res_ff_27_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.543 mA, SNS/REF intact 205/301 mV, programmed 603/301 mV
+PASS read_ff_res_ff_27_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.628 mA (outside 0.4-0.6), SNS/REF intact 228/339 mV, programmed 687/339 mV
+PASS read_ff_res_ff_27_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.628 mA (outside 0.4-0.6), SNS/REF intact 228/339 mV, programmed 687/339 mV
+PASS read_ff_res_ff_27_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.714 mA (outside 0.4-0.6), SNS/REF intact 252/378 mV, programmed 772/378 mV
+PASS read_ff_res_ff_27_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.714 mA (outside 0.4-0.6), SNS/REF intact 252/378 mV, programmed 772/378 mV
+PASS read_ff_res_ff_125_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.532 mA, SNS/REF intact 234/325 mV, programmed 630/325 mV
+PASS read_ff_res_ff_125_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.532 mA, SNS/REF intact 234/325 mV, programmed 630/325 mV
+PASS read_ff_res_ff_125_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.613 mA (outside 0.4-0.6), SNS/REF intact 260/364 mV, programmed 715/364 mV
+PASS read_ff_res_ff_125_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.613 mA (outside 0.4-0.6), SNS/REF intact 260/364 mV, programmed 715/364 mV
+PASS read_ff_res_ff_125_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.696 mA (outside 0.4-0.6), SNS/REF intact 286/403 mV, programmed 800/403 mV
+PASS read_ff_res_ff_125_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.696 mA (outside 0.4-0.6), SNS/REF intact 286/403 mV, programmed 800/403 mV
+PASS read_fs_res_typical_-40_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.400 mA, SNS/REF intact 136/242 mV, programmed 424/242 mV
+PASS read_fs_res_typical_-40_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.400 mA, SNS/REF intact 136/242 mV, programmed 424/242 mV
+PASS read_fs_res_typical_-40_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.470 mA, SNS/REF intact 155/279 mV, programmed 492/279 mV
+PASS read_fs_res_typical_-40_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.470 mA, SNS/REF intact 155/279 mV, programmed 492/279 mV
+PASS read_fs_res_typical_-40_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.541 mA, SNS/REF intact 174/316 mV, programmed 560/316 mV
+PASS read_fs_res_typical_-40_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.541 mA, SNS/REF intact 174/316 mV, programmed 560/316 mV
+PASS read_fs_res_typical_27_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.397 mA (outside 0.4-0.6), SNS/REF intact 151/252 mV, programmed 438/252 mV
+PASS read_fs_res_typical_27_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.397 mA (outside 0.4-0.6), SNS/REF intact 151/252 mV, programmed 438/252 mV
+PASS read_fs_res_typical_27_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.465 mA, SNS/REF intact 171/289 mV, programmed 506/289 mV
+PASS read_fs_res_typical_27_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.465 mA, SNS/REF intact 171/289 mV, programmed 506/289 mV
+PASS read_fs_res_typical_27_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.534 mA, SNS/REF intact 190/326 mV, programmed 574/326 mV
+PASS read_fs_res_typical_27_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.534 mA, SNS/REF intact 190/326 mV, programmed 574/326 mV
+PASS read_fs_res_typical_125_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.391 mA (outside 0.4-0.6), SNS/REF intact 174/271 mV, programmed 460/271 mV
+PASS read_fs_res_typical_125_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.391 mA (outside 0.4-0.6), SNS/REF intact 174/271 mV, programmed 460/271 mV
+PASS read_fs_res_typical_125_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.456 mA, SNS/REF intact 195/308 mV, programmed 528/308 mV
+PASS read_fs_res_typical_125_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.456 mA, SNS/REF intact 195/308 mV, programmed 528/308 mV
+PASS read_fs_res_typical_125_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.523 mA, SNS/REF intact 217/346 mV, programmed 597/346 mV
+PASS read_fs_res_typical_125_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.523 mA, SNS/REF intact 217/346 mV, programmed 597/346 mV
+PASS read_fs_res_ss_-40_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.347 mA (outside 0.4-0.6), SNS/REF intact 118/236 mV, programmed 366/236 mV
+PASS read_fs_res_ss_-40_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.347 mA (outside 0.4-0.6), SNS/REF intact 118/236 mV, programmed 366/236 mV
+PASS read_fs_res_ss_-40_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.407 mA, SNS/REF intact 134/272 mV, programmed 424/272 mV
+PASS read_fs_res_ss_-40_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.407 mA, SNS/REF intact 134/272 mV, programmed 424/272 mV
+PASS read_fs_res_ss_-40_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.467 mA, SNS/REF intact 149/309 mV, programmed 482/309 mV
+PASS read_fs_res_ss_-40_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.467 mA, SNS/REF intact 149/309 mV, programmed 482/309 mV
+PASS read_fs_res_ss_27_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.345 mA (outside 0.4-0.6), SNS/REF intact 131/246 mV, programmed 379/246 mV
+PASS read_fs_res_ss_27_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.345 mA (outside 0.4-0.6), SNS/REF intact 131/246 mV, programmed 379/246 mV
+PASS read_fs_res_ss_27_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.404 mA, SNS/REF intact 148/282 mV, programmed 437/282 mV
+PASS read_fs_res_ss_27_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.404 mA, SNS/REF intact 148/282 mV, programmed 437/282 mV
+PASS read_fs_res_ss_27_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.463 mA, SNS/REF intact 164/318 mV, programmed 496/318 mV
+PASS read_fs_res_ss_27_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.463 mA, SNS/REF intact 164/318 mV, programmed 496/318 mV
+PASS read_fs_res_ss_125_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.342 mA (outside 0.4-0.6), SNS/REF intact 152/263 mV, programmed 400/263 mV
+PASS read_fs_res_ss_125_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.342 mA (outside 0.4-0.6), SNS/REF intact 152/263 mV, programmed 400/263 mV
+PASS read_fs_res_ss_125_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.398 mA (outside 0.4-0.6), SNS/REF intact 170/300 mV, programmed 458/300 mV
+PASS read_fs_res_ss_125_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.398 mA (outside 0.4-0.6), SNS/REF intact 170/300 mV, programmed 458/300 mV
+PASS read_fs_res_ss_125_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.456 mA, SNS/REF intact 188/336 mV, programmed 517/336 mV
+PASS read_fs_res_ss_125_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.456 mA, SNS/REF intact 188/336 mV, programmed 517/336 mV
+PASS read_fs_res_ff_-40_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.475 mA, SNS/REF intact 163/250 mV, programmed 506/250 mV
+PASS read_fs_res_ff_-40_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.475 mA, SNS/REF intact 163/250 mV, programmed 506/250 mV
+PASS read_fs_res_ff_-40_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.559 mA, SNS/REF intact 185/288 mV, programmed 588/288 mV
+PASS read_fs_res_ff_-40_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.559 mA, SNS/REF intact 185/288 mV, programmed 588/288 mV
+PASS read_fs_res_ff_-40_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.645 mA (outside 0.4-0.6), SNS/REF intact 208/326 mV, programmed 671/326 mV
+PASS read_fs_res_ff_-40_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.645 mA (outside 0.4-0.6), SNS/REF intact 208/326 mV, programmed 671/326 mV
+PASS read_fs_res_ff_27_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.467 mA, SNS/REF intact 179/261 mV, programmed 520/261 mV
+PASS read_fs_res_ff_27_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.467 mA, SNS/REF intact 179/261 mV, programmed 520/261 mV
+PASS read_fs_res_ff_27_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.549 mA, SNS/REF intact 203/299 mV, programmed 602/299 mV
+PASS read_fs_res_ff_27_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.549 mA, SNS/REF intact 203/299 mV, programmed 602/299 mV
+PASS read_fs_res_ff_27_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.632 mA (outside 0.4-0.6), SNS/REF intact 227/338 mV, programmed 685/338 mV
+PASS read_fs_res_ff_27_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.632 mA (outside 0.4-0.6), SNS/REF intact 227/338 mV, programmed 685/338 mV
+PASS read_fs_res_ff_125_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.457 mA, SNS/REF intact 205/282 mV, programmed 543/282 mV
+PASS read_fs_res_ff_125_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.457 mA, SNS/REF intact 205/282 mV, programmed 543/282 mV
+PASS read_fs_res_ff_125_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.535 mA, SNS/REF intact 231/321 mV, programmed 625/321 mV
+PASS read_fs_res_ff_125_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.535 mA, SNS/REF intact 231/321 mV, programmed 625/321 mV
+PASS read_fs_res_ff_125_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.615 mA (outside 0.4-0.6), SNS/REF intact 257/360 mV, programmed 708/360 mV
+PASS read_fs_res_ff_125_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.615 mA (outside 0.4-0.6), SNS/REF intact 257/360 mV, programmed 708/360 mV
+PASS read_sf_res_typical_-40_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.450 mA, SNS/REF intact 172/293 mV, programmed 503/293 mV
+PASS read_sf_res_typical_-40_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.450 mA, SNS/REF intact 172/293 mV, programmed 503/293 mV
+PASS read_sf_res_typical_-40_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.522 mA, SNS/REF intact 190/330 mV, programmed 571/330 mV
+PASS read_sf_res_typical_-40_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.522 mA, SNS/REF intact 190/330 mV, programmed 571/330 mV
+PASS read_sf_res_typical_-40_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.594 mA, SNS/REF intact 209/367 mV, programmed 641/367 mV
+PASS read_sf_res_typical_-40_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.594 mA, SNS/REF intact 209/367 mV, programmed 641/367 mV
+PASS read_sf_res_typical_27_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.446 mA, SNS/REF intact 195/312 mV, programmed 528/312 mV
+PASS read_sf_res_typical_27_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.446 mA, SNS/REF intact 195/312 mV, programmed 528/312 mV
+PASS read_sf_res_typical_27_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.516 mA, SNS/REF intact 215/349 mV, programmed 597/349 mV
+PASS read_sf_res_typical_27_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.516 mA, SNS/REF intact 215/349 mV, programmed 597/349 mV
+PASS read_sf_res_typical_27_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.587 mA, SNS/REF intact 235/386 mV, programmed 667/386 mV
+PASS read_sf_res_typical_27_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.587 mA, SNS/REF intact 235/386 mV, programmed 667/386 mV
+PASS read_sf_res_typical_125_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.439 mA, SNS/REF intact 232/345 mV, programmed 567/345 mV
+PASS read_sf_res_typical_125_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.439 mA, SNS/REF intact 232/345 mV, programmed 567/345 mV
+PASS read_sf_res_typical_125_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.507 mA, SNS/REF intact 254/383 mV, programmed 637/383 mV
+PASS read_sf_res_typical_125_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.507 mA, SNS/REF intact 254/383 mV, programmed 637/383 mV
+PASS read_sf_res_typical_125_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.575 mA, SNS/REF intact 275/421 mV, programmed 707/421 mV
+PASS read_sf_res_typical_125_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.575 mA, SNS/REF intact 275/421 mV, programmed 707/421 mV
+PASS read_sf_res_ss_-40_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.389 mA (outside 0.4-0.6), SNS/REF intact 148/283 mV, programmed 431/283 mV
+PASS read_sf_res_ss_-40_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.389 mA (outside 0.4-0.6), SNS/REF intact 148/283 mV, programmed 431/283 mV
+PASS read_sf_res_ss_-40_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.450 mA, SNS/REF intact 163/319 mV, programmed 489/319 mV
+PASS read_sf_res_ss_-40_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.450 mA, SNS/REF intact 163/319 mV, programmed 489/319 mV
+PASS read_sf_res_ss_-40_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.512 mA, SNS/REF intact 179/356 mV, programmed 548/356 mV
+PASS read_sf_res_ss_-40_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.512 mA, SNS/REF intact 179/356 mV, programmed 548/356 mV
+PASS read_sf_res_ss_27_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.387 mA (outside 0.4-0.6), SNS/REF intact 168/300 mV, programmed 453/300 mV
+PASS read_sf_res_ss_27_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.387 mA (outside 0.4-0.6), SNS/REF intact 168/300 mV, programmed 453/300 mV
+PASS read_sf_res_ss_27_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.447 mA, SNS/REF intact 185/336 mV, programmed 512/336 mV
+PASS read_sf_res_ss_27_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.447 mA, SNS/REF intact 185/336 mV, programmed 512/336 mV
+PASS read_sf_res_ss_27_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.508 mA, SNS/REF intact 202/373 mV, programmed 572/373 mV
+PASS read_sf_res_ss_27_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.508 mA, SNS/REF intact 202/373 mV, programmed 572/373 mV
+PASS read_sf_res_ss_125_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.383 mA (outside 0.4-0.6), SNS/REF intact 201/330 mV, programmed 489/330 mV
+PASS read_sf_res_ss_125_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.383 mA (outside 0.4-0.6), SNS/REF intact 201/330 mV, programmed 489/330 mV
+PASS read_sf_res_ss_125_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.441 mA, SNS/REF intact 219/367 mV, programmed 548/367 mV
+PASS read_sf_res_ss_125_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.441 mA, SNS/REF intact 219/367 mV, programmed 548/367 mV
+PASS read_sf_res_ss_125_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.500 mA, SNS/REF intact 238/404 mV, programmed 608/404 mV
+PASS read_sf_res_ss_125_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.500 mA, SNS/REF intact 238/404 mV, programmed 608/404 mV
+PASS read_sf_res_ff_-40_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.536 mA, SNS/REF intact 206/308 mV, programmed 607/308 mV
+PASS read_sf_res_ff_-40_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.536 mA, SNS/REF intact 206/308 mV, programmed 607/308 mV
+PASS read_sf_res_ff_-40_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.622 mA (outside 0.4-0.6), SNS/REF intact 229/346 mV, programmed 690/346 mV
+PASS read_sf_res_ff_-40_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.622 mA (outside 0.4-0.6), SNS/REF intact 229/346 mV, programmed 690/346 mV
+PASS read_sf_res_ff_-40_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.710 mA (outside 0.4-0.6), SNS/REF intact 252/384 mV, programmed 774/384 mV
+PASS read_sf_res_ff_-40_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.710 mA (outside 0.4-0.6), SNS/REF intact 252/384 mV, programmed 774/384 mV
+PASS read_sf_res_ff_27_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.527 mA, SNS/REF intact 233/330 mV, programmed 635/330 mV
+PASS read_sf_res_ff_27_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.527 mA, SNS/REF intact 233/330 mV, programmed 635/330 mV
+PASS read_sf_res_ff_27_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.611 mA (outside 0.4-0.6), SNS/REF intact 257/368 mV, programmed 718/368 mV
+PASS read_sf_res_ff_27_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.611 mA (outside 0.4-0.6), SNS/REF intact 257/368 mV, programmed 718/368 mV
+PASS read_sf_res_ff_27_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.697 mA (outside 0.4-0.6), SNS/REF intact 281/407 mV, programmed 803/407 mV
+PASS read_sf_res_ff_27_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.697 mA (outside 0.4-0.6), SNS/REF intact 281/407 mV, programmed 803/407 mV
+PASS read_sf_res_ff_125_3.0_p: Q 0.00/3.00/0.00 V, I_rd 0.515 mA, SNS/REF intact 276/367 mV, programmed 680/367 mV
+PASS read_sf_res_ff_125_3.0_n: Q 0.00/3.00/0.00 V, I_rd 0.515 mA, SNS/REF intact 276/367 mV, programmed 680/367 mV
+PASS read_sf_res_ff_125_3.3_p: Q 0.00/3.30/0.00 V, I_rd 0.596 mA, SNS/REF intact 302/407 mV, programmed 764/407 mV
+PASS read_sf_res_ff_125_3.3_n: Q 0.00/3.30/0.00 V, I_rd 0.596 mA, SNS/REF intact 302/407 mV, programmed 764/407 mV
+PASS read_sf_res_ff_125_3.6_p: Q 0.00/3.60/0.00 V, I_rd 0.678 mA (outside 0.4-0.6), SNS/REF intact 329/447 mV, programmed 849/447 mV
+PASS read_sf_res_ff_125_3.6_n: Q 0.00/3.60/0.00 V, I_rd 0.678 mA (outside 0.4-0.6), SNS/REF intact 329/447 mV, programmed 849/447 mV
+PASS prog_typical_-40_3.0: I_fuse 23.19 mA (NMOS Vds 0.361 V), VPP leakage all off 0.0013 uA
+PASS prog_typical_-40_3.3: I_fuse 23.41 mA (NMOS Vds 0.319 V), VPP leakage all off 0.0013 uA
+PASS prog_typical_-40_3.6: I_fuse 23.56 mA (NMOS Vds 0.289 V), VPP leakage all off 0.0013 uA
+PASS prog_typical_27_3.0: I_fuse 22.65 mA (NMOS Vds 0.470 V), VPP leakage all off 0.0015 uA
+PASS prog_typical_27_3.3: I_fuse 22.93 mA (NMOS Vds 0.415 V), VPP leakage all off 0.0015 uA
+PASS prog_typical_27_3.6: I_fuse 23.12 mA (NMOS Vds 0.376 V), VPP leakage all off 0.0015 uA
+PASS prog_typical_125_3.0: I_fuse 21.76 mA (NMOS Vds 0.647 V), VPP leakage all off 0.0708 uA
+PASS prog_typical_125_3.3: I_fuse 22.15 mA (NMOS Vds 0.570 V), VPP leakage all off 0.0708 uA
+PASS prog_typical_125_3.6: I_fuse 22.42 mA (NMOS Vds 0.516 V), VPP leakage all off 0.0708 uA
+PASS prog_ss_-40_3.0: I_fuse 22.71 mA (NMOS Vds 0.457 V), VPP leakage all off 0.0013 uA
+PASS prog_ss_-40_3.3: I_fuse 23.04 mA (NMOS Vds 0.393 V), VPP leakage all off 0.0013 uA
+PASS prog_ss_-40_3.6: I_fuse 23.25 mA (NMOS Vds 0.349 V), VPP leakage all off 0.0013 uA
+PASS prog_ss_27_3.0: I_fuse 21.94 mA (NMOS Vds 0.611 V), VPP leakage all off 0.0014 uA
+PASS prog_ss_27_3.3: I_fuse 22.40 mA (NMOS Vds 0.521 V), VPP leakage all off 0.0014 uA
+PASS prog_ss_27_3.6: I_fuse 22.69 mA (NMOS Vds 0.462 V), VPP leakage all off 0.0014 uA
+PASS prog_ss_125_3.0: I_fuse 20.65 mA (NMOS Vds 0.871 V), VPP leakage all off 0.0077 uA
+PASS prog_ss_125_3.3: I_fuse 21.34 mA (NMOS Vds 0.732 V), VPP leakage all off 0.0077 uA
+PASS prog_ss_125_3.6: I_fuse 21.77 mA (NMOS Vds 0.647 V), VPP leakage all off 0.0077 uA
+PASS prog_ff_-40_3.0: I_fuse 23.50 mA (NMOS Vds 0.301 V), VPP leakage all off 0.0014 uA
+PASS prog_ff_-40_3.3: I_fuse 23.65 mA (NMOS Vds 0.271 V), VPP leakage all off 0.0014 uA
+PASS prog_ff_-40_3.6: I_fuse 23.76 mA (NMOS Vds 0.249 V), VPP leakage all off 0.0014 uA
+PASS prog_ff_27_3.0: I_fuse 23.07 mA (NMOS Vds 0.385 V), VPP leakage all off 0.0046 uA
+PASS prog_ff_27_3.3: I_fuse 23.26 mA (NMOS Vds 0.347 V), VPP leakage all off 0.0046 uA
+PASS prog_ff_27_3.6: I_fuse 23.40 mA (NMOS Vds 0.320 V), VPP leakage all off 0.0046 uA
+PASS prog_ff_125_3.0: I_fuse 22.39 mA (NMOS Vds 0.521 V), VPP leakage all off 0.8568 uA
+PASS prog_ff_125_3.3: I_fuse 22.65 mA (NMOS Vds 0.471 V), VPP leakage all off 0.8568 uA
+PASS prog_ff_125_3.6: I_fuse 22.83 mA (NMOS Vds 0.434 V), VPP leakage all off 0.8568 uA
+PASS prog_fs_-40_3.0: I_fuse 23.42 mA (NMOS Vds 0.316 V), VPP leakage all off 0.0013 uA
+PASS prog_fs_-40_3.3: I_fuse 23.58 mA (NMOS Vds 0.284 V), VPP leakage all off 0.0013 uA
+PASS prog_fs_-40_3.6: I_fuse 23.70 mA (NMOS Vds 0.260 V), VPP leakage all off 0.0013 uA
+PASS prog_fs_27_3.0: I_fuse 22.97 mA (NMOS Vds 0.407 V), VPP leakage all off 0.0027 uA
+PASS prog_fs_27_3.3: I_fuse 23.18 mA (NMOS Vds 0.365 V), VPP leakage all off 0.0027 uA
+PASS prog_fs_27_3.6: I_fuse 23.33 mA (NMOS Vds 0.335 V), VPP leakage all off 0.0027 uA
+PASS prog_fs_125_3.0: I_fuse 22.23 mA (NMOS Vds 0.553 V), VPP leakage all off 0.4401 uA
+PASS prog_fs_125_3.3: I_fuse 22.52 mA (NMOS Vds 0.497 V), VPP leakage all off 0.4401 uA
+PASS prog_fs_125_3.6: I_fuse 22.72 mA (NMOS Vds 0.456 V), VPP leakage all off 0.4401 uA
+PASS prog_sf_-40_3.0: I_fuse 22.87 mA (NMOS Vds 0.426 V), VPP leakage all off 0.0013 uA
+PASS prog_sf_-40_3.3: I_fuse 23.15 mA (NMOS Vds 0.369 V), VPP leakage all off 0.0013 uA
+PASS prog_sf_-40_3.6: I_fuse 23.35 mA (NMOS Vds 0.330 V), VPP leakage all off 0.0013 uA
+PASS prog_sf_27_3.0: I_fuse 22.18 mA (NMOS Vds 0.564 V), VPP leakage all off 0.0014 uA
+PASS prog_sf_27_3.3: I_fuse 22.57 mA (NMOS Vds 0.486 V), VPP leakage all off 0.0014 uA
+PASS prog_sf_27_3.6: I_fuse 22.83 mA (NMOS Vds 0.434 V), VPP leakage all off 0.0014 uA
+PASS prog_sf_125_3.0: I_fuse 21.03 mA (NMOS Vds 0.794 V), VPP leakage all off 0.0132 uA
+PASS prog_sf_125_3.3: I_fuse 21.61 mA (NMOS Vds 0.678 V), VPP leakage all off 0.0132 uA
+PASS prog_sf_125_3.6: I_fuse 21.98 mA (NMOS Vds 0.604 V), VPP leakage all off 0.0132 uA
+SUMMARY read: 270/270 PASS; I_rd 0.332-0.726 mA; margin before offset intact 77 mV min, programmed 128 mV min; differential 1.0 us after select: >= 77 mV (0) / 128 mV (1); VDD current while reading 0.73-1.59 mA
+SUMMARY prog: 45/45 PASS; I_fuse 20.65-23.76 mA, NMOS Vds max 0.871 V; leakage max 0.8568 uA

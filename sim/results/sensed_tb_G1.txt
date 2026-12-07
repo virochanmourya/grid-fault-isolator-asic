@@ -1,0 +1,11 @@
+# sensed_tb G1 (RTL-SIM): demo top x2, board A SW13 = 0 with Teensy frames (V 13.4 V RMS; 10 ohm 1.30 A, 5 ohm 2.56 A, 3.3 ohm 3.75 A RMS), board B NO_ADC; W = 36 ms (FSK); contacts 10 ms operate / 5 ms release (ASSUMED)
+# inception = first Teensy sample with the new current; window start = A's ioc_start; decision = ev_decide; command = relay_close falls; relay = relay_en falls (contacts open 5 ms later)
+- first rearm ('U'): B relay closed after 0.010 ms (NO_ADC), A relay closed after 1010.938 ms (core trip_fsm WAIT_V -> CLOSED after START_DLY = 50 healthy 20 ms blocks); core state 2 (CLOSED = 2)
+- healthy 10 ohm load (1.30 A RMS), 300 ms: 0 IOC/SOC requests, 0 windows, relays stay closed: PASS
+- noise: 40 single-sample spikes of +/-4490 mA (1.05 x IOC threshold 4277 mA peak, alternating sign, 2 per 20 ms block) on the healthy load, 400 ms: 0 IOC/SOC requests, 0 windows, relays stay closed: PASS
+- transient 3.3 ohm for 2 ms from 90 deg: window 0.246 ms after inception (IOC), no SOC request, decision 35.999 ms after the window start: fault gone -> ARMED, no relay command, no LOCKOUT: PASS
+| case | inception -> window start (ms) | window start -> decision (ms, sim) | D line dec_us (ms) | inception -> decision (ms) | inception -> relay command (ms) | inception -> relay_en low (ms) | relay command -> ACK (ms, A line) | end state |
+|---|---|---|---|---|---|---|---|---|
+| transient 3.3 ohm for 8 ms inside one 20 ms block (trips via SOC, as designed) | 3.059 | 35.999 | 36.000 | 39.058 | 39.058 | 39.058 | 34.436 (1 att, status 11) | A OPEN, B LOCKED |
+- transient 3.3 ohm for 8 ms inside one block: SOC request at the block end (block RMS above 1.68 A) kept the over-current level up to W, so A tripped at W: designed behaviour: PASS
+PASS sensed_tb G1

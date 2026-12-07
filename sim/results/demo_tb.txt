@@ -1,0 +1,8 @@
+# demo_tb (RTL-SIM): two complete basys3_lora_node tops (lora_node + metering core copy) with behavioural radios
+# run: FULL=1 sim/run_all.sh, 2026-11-27 13:27 (branch prot-fsm-fix: prot_fsm LOCKOUT rule, 5 B FSK preamble, LOCKOUT offset 12 ms FSK / 78 ms SF7); full log sim/logs/demo_tb.log (not committed)
+# W = 36 ms (FSK, 4 turns, 1 round); board A pole 1, board B pole 2 (EOL); both NO_ADC except D3 (A's core fault forced)
+D1 done: B tripped at W, A blocked
+D2: ACK 34.436 ms after the relay command, attempt 1
+D2 done: A tripped, B locked out
+D3 done: A's core fault reached B over JC1, B tripped at W, A blocked
+PASS demo_tb (3 demo cases)

@@ -1,0 +1,10 @@
+# efuse_ctrl_tb (RTL-SIM): efuse_ctrl at 25 MHz, behavioural 24-fuse bank with a 24-way read mux and one comparator (blows after 5 us of pgm_sel with VPP on, ASSUMED), straps pole 0x07 eol 0 chan 1
+- unprogrammed bank (all fuses intact): fused ID invalid (VALID 0) -> straps pole 0x07, eol 0, chan 1: PASS
+- program 'P' 0x5A 0xE0 'Y': 8 pulses (one per 1-bit of 20e05a incl. CRC 20), verify read OK (status 1), fused ID pole 0x5A eol 1 chan 2 replaces the straps: PASS
+- reset: 24 fuses read again one by one (2 us each through the read multiplexer and the one comparator), fused ID kept: PASS
+- 'P' 0x11 0x80 'Y' on the programmed word: refused (status 5, would need blown fuses intact), no pulse, ID unchanged: PASS
+- 'P' 0x11 0x80 'N': aborted (status 3), no pulse: PASS
+- LOCK added later ('P' 0x5A 0xE8 'Y': 1 pulse, fuse 11; LOCK is outside the CRC, word 20e85a still valid, ID kept); then 'P' 0x33 0x80 'Y' refused (status 2), no pulse: PASS
+- VPP off during programming: no fuse blows, verify fails (status 4), straps stay in use: PASS
+- one fuse corrupted after programming (bit 3 flipped): CRC fails -> fused ID rejected, straps pole 0x07: PASS
+PASS efuse_ctrl_tb

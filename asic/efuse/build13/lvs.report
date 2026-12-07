@@ -1,0 +1,189 @@
+
+Circuit 1 cell pfet_03v3 and Circuit 2 cell pfet_03v3 are black boxes.
+Warning: Equate pins:  cell pfet_03v3 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell pfet_03v3 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: pfet_03v3                       |Circuit 2: pfet_03v3                       
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes pfet_03v3 and pfet_03v3 are equivalent.
+
+Circuit 1 cell nfet_06v0 and Circuit 2 cell nfet_06v0 are black boxes.
+Warning: Equate pins:  cell nfet_06v0 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell nfet_06v0 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: nfet_06v0                       |Circuit 2: nfet_06v0                       
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes nfet_06v0 and nfet_06v0 are equivalent.
+
+Circuit 1 cell nfet_03v3 and Circuit 2 cell nfet_03v3 are black boxes.
+Warning: Equate pins:  cell nfet_03v3 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell nfet_03v3 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: nfet_03v3                       |Circuit 2: nfet_03v3                       
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes nfet_03v3 and nfet_03v3 are equivalent.
+
+Circuit 1 cell efuse and Circuit 2 cell efuse are black boxes.
+Warning: Equate pins:  cell efuse is a placeholder, treated as a black box.
+Warning: Equate pins:  cell efuse is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: efuse                           |Circuit 2: efuse                           
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes efuse and efuse are equivalent.
+
+Circuit 1 cell ppolyf_u and Circuit 2 cell ppolyf_u are black boxes.
+Warning: Equate pins:  cell ppolyf_u is a placeholder, treated as a black box.
+Warning: Equate pins:  cell ppolyf_u is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: ppolyf_u                        |Circuit 2: ppolyf_u                        
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes ppolyf_u and ppolyf_u are equivalent.
+Flattening unmatched subcell dv_p10x5 in circuit efuse_bank24 (0)(2 instances)
+Flattening unmatched subcell pfet_03v3_7SUVMG in circuit efuse_bank24 (0)(2 instances)
+Flattening unmatched subcell dv_mp in circuit efuse_bank24 (0)(24 instances)
+Flattening unmatched subcell nfet_06v0_MAVKVU in circuit efuse_bank24 (0)(24 instances)
+Flattening unmatched subcell dv_ms in circuit efuse_bank24 (0)(24 instances)
+Flattening unmatched subcell nfet_06v0_5MTZ3W in circuit efuse_bank24 (0)(24 instances)
+Flattening unmatched subcell dv_n1 in circuit efuse_bank24 (0)(12 instances)
+Flattening unmatched subcell nfet_03v3_6SJ7BM in circuit efuse_bank24 (0)(12 instances)
+Flattening unmatched subcell dv_p2 in circuit efuse_bank24 (0)(5 instances)
+Flattening unmatched subcell pfet_03v3_HXWMPS in circuit efuse_bank24 (0)(5 instances)
+Flattening unmatched subcell dv_n2 in circuit efuse_bank24 (0)(2 instances)
+Flattening unmatched subcell nfet_03v3_6UJ7BM in circuit efuse_bank24 (0)(2 instances)
+Flattening unmatched subcell dv_p10 in circuit efuse_bank24 (0)(3 instances)
+Flattening unmatched subcell pfet_03v3_LQUM7L in circuit efuse_bank24 (0)(3 instances)
+Flattening unmatched subcell dv_mrgr in circuit efuse_bank24 (0)(1 instance)
+Flattening unmatched subcell nfet_06v0_6M6CQR in circuit efuse_bank24 (0)(1 instance)
+Flattening unmatched subcell dv_mrg in circuit efuse_bank24 (0)(1 instance)
+Flattening unmatched subcell nfet_06v0_5M6C4W in circuit efuse_bank24 (0)(1 instance)
+Flattening unmatched subcell dv_p4 in circuit efuse_bank24 (0)(4 instances)
+Flattening unmatched subcell pfet_03v3_HXQMPS in circuit efuse_bank24 (0)(4 instances)
+Flattening unmatched subcell dv_fuse in circuit efuse_bank24 (0)(24 instances)
+Flattening unmatched subcell efuse_cell in circuit efuse_bank24 (0)(24 instances)
+Flattening unmatched subcell dv_rb in circuit efuse_bank24 (0)(1 instance)
+Flattening unmatched subcell ppolyf_u_654T6D in circuit efuse_bank24 (0)(1 instance)
+Flattening unmatched subcell dv_msr in circuit efuse_bank24 (0)(1 instance)
+Flattening unmatched subcell nfet_06v0_6MTZPR in circuit efuse_bank24 (0)(1 instance)
+Flattening unmatched subcell dv_rref in circuit efuse_bank24 (0)(1 instance)
+Flattening unmatched subcell ppolyf_u_ZZC349 in circuit efuse_bank24 (0)(1 instance)
+Flattening unmatched subcell dv_n4 in circuit efuse_bank24 (0)(1 instance)
+Flattening unmatched subcell nfet_03v3_6G9UAM in circuit efuse_bank24 (0)(1 instance)
+Flattening unmatched subcell dv_p8 in circuit efuse_bank24 (0)(1 instance)
+Flattening unmatched subcell pfet_03v3_JDFL7W in circuit efuse_bank24 (0)(1 instance)
+Flattening unmatched subcell efuse_bit in circuit efuse_bank24 (1)(24 instances)
+Flattening unmatched subcell inv3 in circuit efuse_bank24 (1)(1 instance)
+Flattening unmatched subcell sa_cmp in circuit efuse_bank24 (1)(1 instance)
+Flattening unmatched subcell inv3 in circuit efuse_bank24 (1)(1 instance)
+Flattening unmatched subcell nor2_3 in circuit efuse_bank24 (1)(2 instances)
+
+Class efuse_bank24 (0):  Merged 232 parallel devices.
+Subcircuit summary:
+Circuit 1: efuse_bank24                    |Circuit 2: efuse_bank24                    
+-------------------------------------------|-------------------------------------------
+pfet_03v3 (23->15)                         |pfet_03v3 (23->15)                         
+nfet_06v0 (275->51)                        |nfet_06v0 (275->51)                        
+nfet_03v3 (15)                             |nfet_03v3 (15)                             
+efuse (24)                                 |efuse (24)                                 
+ppolyf_u (2)                               |ppolyf_u (2)                               
+Number of devices: 107                     |Number of devices: 107                     
+Number of nets: 94                         |Number of nets: 94                         
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: efuse_bank24                    |Circuit 2: efuse_bank24                    
+-------------------------------------------|-------------------------------------------
+VPP                                        |VPP                                        
+RD_LATCH                                   |RD_LATCH                                   
+RD_EN                                      |RD_EN                                      
+Q                                          |Q                                          
+VSS                                        |VSS                                        
+PGM0                                       |PGM0                                       
+PGM1                                       |PGM1                                       
+PGM2                                       |PGM2                                       
+PGM3                                       |PGM3                                       
+PGM4                                       |PGM4                                       
+PGM5                                       |PGM5                                       
+PGM6                                       |PGM6                                       
+PGM7                                       |PGM7                                       
+PGM8                                       |PGM8                                       
+PGM9                                       |PGM9                                       
+PGM10                                      |PGM10                                      
+PGM11                                      |PGM11                                      
+PGM12                                      |PGM12                                      
+PGM13                                      |PGM13                                      
+PGM14                                      |PGM14                                      
+PGM15                                      |PGM15                                      
+PGM16                                      |PGM16                                      
+PGM17                                      |PGM17                                      
+PGM18                                      |PGM18                                      
+PGM19                                      |PGM19                                      
+PGM20                                      |PGM20                                      
+PGM21                                      |PGM21                                      
+PGM22                                      |PGM22                                      
+PGM23                                      |PGM23                                      
+RD_SEL0                                    |RD_SEL0                                    
+RD_SEL1                                    |RD_SEL1                                    
+RD_SEL2                                    |RD_SEL2                                    
+RD_SEL3                                    |RD_SEL3                                    
+RD_SEL4                                    |RD_SEL4                                    
+RD_SEL5                                    |RD_SEL5                                    
+RD_SEL6                                    |RD_SEL6                                    
+RD_SEL7                                    |RD_SEL7                                    
+RD_SEL8                                    |RD_SEL8                                    
+RD_SEL9                                    |RD_SEL9                                    
+RD_SEL10                                   |RD_SEL10                                   
+RD_SEL11                                   |RD_SEL11                                   
+RD_SEL12                                   |RD_SEL12                                   
+RD_SEL13                                   |RD_SEL13                                   
+RD_SEL14                                   |RD_SEL14                                   
+RD_SEL15                                   |RD_SEL15                                   
+RD_SEL16                                   |RD_SEL16                                   
+RD_SEL17                                   |RD_SEL17                                   
+RD_SEL18                                   |RD_SEL18                                   
+RD_SEL19                                   |RD_SEL19                                   
+RD_SEL20                                   |RD_SEL20                                   
+RD_SEL21                                   |RD_SEL21                                   
+RD_SEL22                                   |RD_SEL22                                   
+RD_SEL23                                   |RD_SEL23                                   
+VDD                                        |VDD                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes efuse_bank24 and efuse_bank24 are equivalent.
+
+Final result: Circuits match uniquely.
+.

@@ -1,0 +1,220 @@
+# LibreLane 3.0.17 Chip flow: GF180MCU (gf180mcuD, open_pdks 54435919), pole-node chip lora_pole_chip.
+# Run with asic/gf180_chip/run.sh (copies the sources next to this file in the run area /opt/asic/lora_pole_chip).
+# One 3.3 V supply (fd_io pads short IO and core rings): 3.3 V liberty corners for cells and pads.
+meta:
+  version: 3
+  flow: Chip
+
+DESIGN_NAME: lora_pole_chip
+VERILOG_FILES:
+  - dir::src/mc_pkg.sv
+  - dir::src/tick_gen.sv
+  - dir::src/uart_rx.sv
+  - dir::src/uart_tx.sv
+  - dir::src/frame_parser.sv
+  - dir::src/dc_remove.sv
+  - dir::src/mac_serial.sv
+  - dir::src/isqrt_iter.sv
+  - dir::src/dsp_seq.sv
+  - dir::src/energy_acc.sv
+  - dir::src/fault_detect.sv
+  - dir::src/btn_debounce.sv
+  - dir::src/pole_prot.sv
+  - dir::src/trip_fsm.sv
+  - dir::src/cmd_parser.sv
+  - dir::src/reg_file.sv
+  - dir::src/prot_regs.sv
+  - dir::src/telemetry_tx.sv
+  - dir::src/blk_tx.sv
+  - dir::src/metering_core_top.sv
+  - dir::src/oc_cond.sv
+  - dir::src/sx_spi.sv
+  - dir::src/sx127x_ctl.sv
+  - dir::src/lora_frame_tx.sv
+  - dir::src/lora_frame_rx.sv
+  - dir::src/prot_fsm.sv
+  - dir::src/lora_node.sv
+  - dir::src/bu_debounce.sv
+  - dir::src/chip_uart_fmt.sv
+  - dir::src/efuse_ctrl.sv
+  - dir::src/lora_pole_core.sv
+  - dir::src/lora_pole_chip.sv
+VERILOG_INCLUDE_DIRS:
+  - dir::src/include
+
+# ---- clock: 20 MHz through the Schmitt input pad (3 Dec 2026: 25 MHz failed setup at ss 125 C 3.0 V by up to
+# 2.4 ns in runs full6 / full7 on single-cycle metering-DSP paths; decision: 20 MHz) ----
+CLOCK_PORT: clk_PAD
+CLOCK_NET: u_pad_clk/Y
+CLOCK_PERIOD: 50
+
+# ---- floorplan: 2.001 x 2.001 mm die, core region inside the pad ring ----
+FP_SIZING: absolute
+# 2001 um: LibreLane's pad placer needs the leftover space of every side, (space - gap x (n - 1)) / 2, to be a whole
+# number of 1 um filler sites; at 2000 um the 9-pad west side leaves 57.5 um (CALCULATED with pad_cfg.tcl's formula)
+DIE_AREA: [0, 0, 2001, 2001]
+CORE_AREA: [442, 442, 1559, 1559]
+PL_TARGET_DENSITY_PCT: 55
+
+# ---- power: one 3.3 V domain ----
+# core ring to the power pads' Metal2 core-side pins (run full2: no strap, ring floating, PSM-0069 on VDD / VSS)
+PDN_CFG: dir::pdn_cfg_chip.tcl
+VDD_NETS: [VDD]
+GND_NETS: [VSS]
+PDN_CORE_RING: true
+PDN_CORE_RING_CONNECT_TO_PADS: true
+PDN_CORE_RING_VWIDTH: 10
+PDN_CORE_RING_HWIDTH: 10
+PDN_CORE_RING_VSPACING: 3
+PDN_CORE_RING_HSPACING: 3
+PDN_CORE_RING_VOFFSET: 6
+PDN_CORE_RING_HOFFSET: 6
+# core Metal4 stripes 97 um from the core edge: VDD x = 539.4 + k*153.6, VSS + 3.3, last pair 1461.0 / 1464.3, so no
+# vertical stripe crosses the south/north DVDD pads (x 452-527) or DVSS pads (x 1474-1549). Inside a DVDD pad's span
+# pdngen stretched the first VDD stripe into both pads with a 129x3 via stack (run full5, offset 16.32: stripe on a
+# pad strap; run full6, offset 36: stripe through the Metal4 via/fill region of a third strap at x 470.9). Magic DRC
+# 136 / 154 and illegal overlap 192, all on that stripe. The rails reach the ring at both ends (no stripe needed there).
+PDN_VOFFSET: 97
+
+# ---- 3.3 V timing corners (cells mcu7t5v0, pads fd_io) ----
+LIB:
+  "*_tt_025C_3v30":
+    - pdk_dir::libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__tt_025C_3v30.lib
+  "*_ss_125C_3v00":
+    - pdk_dir::libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__ss_125C_3v00.lib
+  "*_ff_n40C_3v60":
+    - pdk_dir::libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__ff_n40C_3v60.lib
+STA_CORNERS:
+  - nom_tt_025C_3v30
+  - nom_ss_125C_3v00
+  - nom_ff_n40C_3v60
+  - min_tt_025C_3v30
+  - min_ss_125C_3v00
+  - min_ff_n40C_3v60
+  - max_tt_025C_3v30
+  - max_ss_125C_3v00
+  - max_ff_n40C_3v60
+DEFAULT_CORNER: nom_tt_025C_3v30
+TIMING_VIOLATION_CORNERS: ["*"]
+# chip-level constraints (pads, asynchronous rst_n) instead of the macro-style base.sdc (run full2)
+PNR_SDC_FILE: dir::chip.sdc
+SIGNOFF_SDC_FILE: dir::chip.sdc
+# top-level ports are the pads' PAD pins: no buffers on them
+DESIGN_REPAIR_BUFFER_INPUT_PORTS: false
+DESIGN_REPAIR_BUFFER_OUTPUT_PORTS: false
+# delay cells are not buffers: run full2 repaired the reset pad net with a chain of ten dlyb_1 (1.4 ns each)
+EXTRA_EXCLUDED_CELLS: ["gf180mcu_fd_sc_mcu7t5v0__dly*"]
+# timing-driven technology mapping (ORFS delay script: 5x &st/&syn2/&if -g/&synch2/&nf, buffering, sizing) instead of
+# the default AREA 0: run full6 still failed max_ss by -2.29 ns (42 endpoints, nom_ss -0.97 ns) on 30-cell
+# arithmetic paths of the metering MAC (u_mac lo_q / hi_q / a_q, win_sq_q), after both resizer passes. Clock unchanged.
+SYNTH_STRATEGY: "DELAY 4"
+# repair against routed-like parasitics (run full5: worst setup +0.12 ns over all 9 corners after the post-CTS repair
+# with placement estimates, -11.9 ns at max_ss after routing; slews up to 11 ns on buf_1 fanout trees, 2947 max-slew
+# violations at max_ss). Post-GRT design and timing repair on, 5 ns setup margin, 30 % slew / cap margin.
+RUN_POST_GRT_DESIGN_REPAIR: true
+RUN_POST_GRT_RESIZER_TIMING: true
+PL_RESIZER_SETUP_SLACK_MARGIN: 5
+GRT_RESIZER_SETUP_SLACK_MARGIN: 5
+DESIGN_REPAIR_MAX_SLEW_PCT: 30
+DESIGN_REPAIR_MAX_CAP_PCT: 30
+GRT_DESIGN_REPAIR_MAX_SLEW_PCT: 30
+GRT_DESIGN_REPAIR_MAX_CAP_PCT: 30
+# Wire RC for the resizer's parasitic ESTIMATES (placement / global routing), calibrated on run full8's routed
+# extraction (OpenRCX, gf180mcuD nom/min/max rules): least-squares fit over 8673 routed signal nets (>= 20 um) of
+# SPEF total C and total R against each net's routed length per layer + via count (DEF). Median C error 10 %.
+# Tech-LEF defaults (used before): C 0.084 / 0.078 / 0.078 / 0.017 fF/um on Metal2/3/4/5 (area term only, no fringe /
+# coupling) = 2x low on Metal2-4 and 10x low on Metal5; R matched the LEF already (fit 0.326 vs 0.321 ohm/um Metal2).
+# Run full8: 96 core nets on X1 drivers passed repair_design on the estimates and failed max slew 3.0 ns at ss after
+# routing (21 of them mostly on Metal5). Units: ohm/um, pF/um (first lib). Metal1: LEF value (no signal routing on it).
+# Derivation and values: sim/results/gf180_chip_stages.md, "Wire RC calibration".
+LAYERS_RC:
+  "nom_*":
+    Metal1: {res: 0.3913, cap: 9.2e-05}
+    Metal2: {res: 0.3264, cap: 0.0001544}
+    Metal3: {res: 0.322, cap: 0.0001559}
+    Metal4: {res: 0.3211, cap: 0.0001369}
+    Metal5: {res: 0.1355, cap: 0.0001638}
+  "min_*":
+    Metal1: {res: 0.3913, cap: 9.2e-05}
+    Metal2: {res: 0.2757, cap: 0.0001376}
+    Metal3: {res: 0.272, cap: 0.0001395}
+    Metal4: {res: 0.2712, cap: 0.0001242}
+    Metal5: {res: 0.1129, cap: 0.000149}
+  "max_*":
+    Metal1: {res: 0.3913, cap: 9.2e-05}
+    Metal2: {res: 0.3772, cap: 0.0001749}
+    Metal3: {res: 0.3721, cap: 0.0001753}
+    Metal4: {res: 0.3711, cap: 0.0001524}
+    Metal5: {res: 0.1581, cap: 0.0001808}
+
+# ---- pad library (gf180mcu_fd_io) ----
+PAD_LIBS:
+  "*_tt_025C_3v30":
+    - pdk_dir::libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__tt_025C_3v30.lib
+  "*_ss_125C_3v00":
+    - pdk_dir::libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__ss_125C_2v97.lib
+  "*_ff_n40C_3v60":
+    - pdk_dir::libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__ff_n40C_3v63.lib
+PAD_LEFS:
+  - pdk_dir::libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__in_c.lef
+  - pdk_dir::libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__in_s.lef
+  - pdk_dir::libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__bi_t.lef
+  - pdk_dir::libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__dvdd.lef
+  - pdk_dir::libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__dvss.lef
+  - pdk_dir::libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__asig_5p0.lef
+  - pdk_dir::libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__brk5.lef
+  - pdk_dir::libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__cor.lef
+  - pdk_dir::libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__fill1.lef
+  - pdk_dir::libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__fill5.lef
+  - pdk_dir::libs.ref/gf180mcu_fd_io/lef/gf180mcu_fd_io__fill10.lef
+PAD_GDS:
+  - pdk_dir::libs.ref/gf180mcu_fd_io/gds/gf180mcu_fd_io.gds
+PAD_VERILOG_MODELS:                     # port-only black boxes (the PDK model uses rnmos, unsupported by Verilator)
+  - dir::src/gf180mcu_fd_io_bb.v
+PAD_CDLS:
+  - pdk_dir::libs.ref/gf180mcu_fd_io/cdl/gf180mcu_fd_io.cdl
+# pad ring script: LibreLane's pad_cfg.tcl + the VPP-section net fix (DVDD5 rail) before connect_by_abutment
+PAD_CFG: dir::pad_cfg_chip.tcl
+PAD_CORNER: [gf180mcu_fd_io__cor]
+PAD_FILLERS: [gf180mcu_fd_io__fill10, gf180mcu_fd_io__fill5, gf180mcu_fd_io__fill1]
+PAD_SITE_NAME: GF_IO_Site
+PAD_CORNER_SITE_NAME: GF_COR_Site
+PAD_FAKE_SITES:
+  GF_IO_Site: [1, 350]
+  GF_COR_Site: [355, 355]
+PAD_EDGE_SPACING: 26
+# top-level ports onto the pads' PAD pins (pad_cfg.tcl place_io_terminals); without it global placement stops with
+# GPL-0326 "chan_PAD[0] toplevel port is not placed" (run full1). Power pads have no signal port.
+# output pads are bidirectional bi_t cells with the input path (Y) unused: intentional, not a disconnected macro
+# (run full3: Checker.DisconnectedPins stopped on the 7 output pads)
+# brk5 (VPP section ring breaks) has only a VSS pin and no power pin: Odb.ReportDisconnectedPins listed both
+# instances (run full14, non-critical)
+IGNORE_DISCONNECTED_MODULES: [gf180mcu_fd_io__bi_t, gf180mcu_fd_io__brk5]
+PAD_PLACE_IO_TERMINALS:
+  - gf180mcu_fd_io__in_c/PAD
+  - gf180mcu_fd_io__in_s/PAD
+  - gf180mcu_fd_io__bi_t/PAD
+  - gf180mcu_fd_io__asig_5p0/ASIG5V
+# seal ring: the PDK generator (pya only) through LibreLane's KLayout.SealRing step (unset in this PDK version)
+KLAYOUT_SEALRING_SCRIPT: dir::sealring.py
+# pad side lists: generated by gen_chip_top.py into pads.json; run.sh merges them into the run config
+
+# ---- eFuse ID bank (branch gf180-efuse-vpp5, 4 Dec 2026): analog macro efuse_bank24 (asic/efuse) ----
+# Placed flipped (FS) on the south core edge, pins (bottom edge of the block) towards the core, the VPP plate and the
+# VSS feed (top edge of the block) at y = 442 right above the 5 V section pads (south: pole_id[0] 415, brk5 518,
+# dvss_vpp 551-626, vpp 654-729, dvdd_vpp 757-832, brk5 860; CALCULATED with pad_cfg.tcl's formula, 13 cells, gap
+# 28 um). x = 565.5: VSS feed (block x 1-46) over the dvss_vpp pins, VPP strap landing (block x 104-148) over the
+# asig_5p0 ASIG5V strips (chip x 669.3-713.7). The metal-2 straps pad -> block are drawn in pdn_cfg_chip.tcl.
+# One metal-5 VDD / VSS stripe pair (y 458.65 / 461.95) crosses the block: VDD metal-4 strip and VSS feed column.
+MACROS:
+  efuse_bank24:
+    gds: [dir::macros/efuse_bank24.gds]
+    lef: [dir::macros/efuse_bank24.lef]
+    vh: [dir::macros/efuse_bank24.vh]
+    lib:
+      "*": [dir::macros/efuse_bank24.lib]
+    instances:
+      u_efuse:
+        location: [565.5, 442]
+        orientation: FS
+# macro halo: FP_MACRO_HORIZONTAL/VERTICAL_HALO and PDN_HORIZONTAL/VERTICAL_HALO default 10 um (kept)

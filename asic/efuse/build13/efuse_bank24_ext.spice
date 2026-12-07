@@ -1,0 +1,341 @@
+* NGSPICE file created from efuse_bank24.ext - technology: gf180mcuD
+
+.subckt pfet_03v3_7SUVMG a_404_n1000# a_n204_n1000# w_n958_n1210# a_708_n1000# a_n508_n1000#
++ a_n796_n803# a_204_n1092# a_n100_n1092# a_508_n1092# a_n404_n1092# a_n708_n1092#
++ a_100_n1000#
+X0 a_100_n1000# a_n100_n1092# a_n204_n1000# w_n958_n1210# pfet_03v3 ad=2.6p pd=10.52u as=2.6p ps=10.52u w=10u l=1u
+X1 a_708_n1000# a_508_n1092# a_404_n1000# w_n958_n1210# pfet_03v3 ad=4.27195p pd=20.88u as=2.6p ps=10.52u w=10u l=1u
+X2 a_n204_n1000# a_n404_n1092# a_n508_n1000# w_n958_n1210# pfet_03v3 ad=2.6p pd=10.52u as=2.6p ps=10.52u w=10u l=1u
+X3 a_n508_n1000# a_n708_n1092# a_n796_n803# w_n958_n1210# pfet_03v3 ad=2.6p pd=10.52u as=4.27195p ps=20.88u w=10u l=1u
+X4 a_404_n1000# a_204_n1092# a_100_n1000# w_n958_n1210# pfet_03v3 ad=2.6p pd=10.52u as=2.6p ps=10.52u w=10u l=1u
+.ends
+
+.subckt dv_p10x5 x/a_n508_n1000# x/a_508_n1092# x/a_n100_n1092# x/a_n404_n1092# x/a_100_n1000#
++ x/a_n708_n1092# x/a_404_n1000# x/a_708_n1000# x/a_n204_n1000# x/w_n958_n1210# x/a_n796_n803#
++ x/a_204_n1092#
+Xx x/a_404_n1000# x/a_n204_n1000# x/w_n958_n1210# x/a_708_n1000# x/a_n508_n1000# x/a_n796_n803#
++ x/a_204_n1092# x/a_n100_n1092# x/a_508_n1092# x/a_n404_n1092# x/a_n708_n1092# x/a_100_n1000#
++ pfet_03v3_7SUVMG
+.ends
+
+.subckt nfet_06v0_MAVKVU a_n1168_n2068# a_296_n2068# a_n192_n2068# a_1028_n2068# a_680_n1976#
++ a_436_n1976# a_n924_n2068# a_n784_n1976# a_n540_n1976# a_n1256_n1976# a_1168_n1976#
++ a_192_n1976# a_784_n2068# a_n1400_n2200# a_n680_n2068# a_540_n2068# a_n436_n2068#
++ a_924_n1976# a_n52_n1976# a_n296_n1976# a_n1028_n1976# a_52_n2068#
+X0 a_1168_n1976# a_1028_n2068# a_924_n1976# a_n1400_n2200# nfet_06v0 ad=8.8p pd=40.88u as=5.2p ps=20.52u w=20u l=0.7u
+X1 a_n540_n1976# a_n680_n2068# a_n784_n1976# a_n1400_n2200# nfet_06v0 ad=5.2p pd=20.52u as=5.2p ps=20.52u w=20u l=0.7u
+X2 a_924_n1976# a_784_n2068# a_680_n1976# a_n1400_n2200# nfet_06v0 ad=5.2p pd=20.52u as=5.2p ps=20.52u w=20u l=0.7u
+X3 a_n296_n1976# a_n436_n2068# a_n540_n1976# a_n1400_n2200# nfet_06v0 ad=5.2p pd=20.52u as=5.2p ps=20.52u w=20u l=0.7u
+X4 a_n1028_n1976# a_n1168_n2068# a_n1256_n1976# a_n1400_n2200# nfet_06v0 ad=5.2p pd=20.52u as=8.8p ps=40.88u w=20u l=0.7u
+X5 a_n52_n1976# a_n192_n2068# a_n296_n1976# a_n1400_n2200# nfet_06v0 ad=5.2p pd=20.52u as=5.2p ps=20.52u w=20u l=0.7u
+X6 a_192_n1976# a_52_n2068# a_n52_n1976# a_n1400_n2200# nfet_06v0 ad=5.2p pd=20.52u as=5.2p ps=20.52u w=20u l=0.7u
+X7 a_680_n1976# a_540_n2068# a_436_n1976# a_n1400_n2200# nfet_06v0 ad=5.2p pd=20.52u as=5.2p ps=20.52u w=20u l=0.7u
+X8 a_n784_n1976# a_n924_n2068# a_n1028_n1976# a_n1400_n2200# nfet_06v0 ad=5.2p pd=20.52u as=5.2p ps=20.52u w=20u l=0.7u
+X9 a_436_n1976# a_296_n2068# a_192_n1976# a_n1400_n2200# nfet_06v0 ad=5.2p pd=20.52u as=5.2p ps=20.52u w=20u l=0.7u
+.ends
+
+.subckt dv_mp x/a_n1028_n1976# x/a_n924_n2068# x/a_n784_n1976# x/a_n1168_n2068# x/a_192_n1976#
++ x/a_n540_n1976# x/a_784_n2068# x/a_1168_n1976# x/a_540_n2068# x/a_n52_n1976# x/a_924_n1976#
++ x/a_n680_n2068# x/a_n436_n2068# x/a_n296_n1976# x/a_296_n2068# x/a_n1256_n1976#
++ x/a_52_n2068# x/a_680_n1976# VSUBS x/a_436_n1976# x/a_n192_n2068# x/a_1028_n2068#
+Xx x/a_n1168_n2068# x/a_296_n2068# x/a_n192_n2068# x/a_1028_n2068# x/a_680_n1976#
++ x/a_436_n1976# x/a_n924_n2068# x/a_n784_n1976# x/a_n540_n1976# x/a_n1256_n1976#
++ x/a_1168_n1976# x/a_192_n1976# x/a_784_n2068# VSUBS x/a_n680_n2068# x/a_540_n2068#
++ x/a_n436_n2068# x/a_924_n1976# x/a_n52_n1976# x/a_n296_n1976# x/a_n1028_n1976# x/a_52_n2068#
++ nfet_06v0_MAVKVU
+.ends
+
+.subckt nfet_06v0_5MTZ3W a_n158_n1976# a_n302_n2200# a_n70_n2068# a_70_n1976#
+X0 a_70_n1976# a_n70_n2068# a_n158_n1976# a_n302_n2200# nfet_06v0 ad=8.8p pd=40.88u as=8.8p ps=40.88u w=20u l=0.7u
+.ends
+
+.subckt dv_ms x/a_n158_n1976# x/a_n70_n2068# x/a_70_n1976# VSUBS
+Xx x/a_n158_n1976# VSUBS x/a_n70_n2068# x/a_70_n1976# nfet_06v0_5MTZ3W
+.ends
+
+.subckt nfet_03v3_6SJ7BM a_n36_96# a_28_n124# a_n116_n107# a_n254_n262#
+X0 a_28_n124# a_n36_96# a_n116_n107# a_n254_n262# nfet_03v3 ad=0.42895p pd=2.88u as=0.42895p ps=2.88u w=1u l=0.28u
+.ends
+
+.subckt dv_n1 x/a_n116_n107# x/a_n36_96# x/a_28_n124# VSUBS
+Xx x/a_n36_96# x/a_28_n124# x/a_n116_n107# VSUBS nfet_03v3_6SJ7BM
+.ends
+
+.subckt pfet_03v3_HXWMPS w_n278_n410# a_n36_n292# a_n116_n163# a_28_n200#
+X0 a_28_n200# a_n36_n292# a_n116_n163# w_n278_n410# pfet_03v3 ad=0.85595p pd=4.88u as=0.85595p ps=4.88u w=2u l=0.28u
+.ends
+
+.subckt dv_p2 x/a_28_n200# x/a_n116_n163# x/a_n36_n292# x/w_n278_n410#
+Xx x/w_n278_n410# x/a_n36_n292# x/a_n116_n163# x/a_28_n200# pfet_03v3_HXWMPS
+.ends
+
+.subckt nfet_03v3_6UJ7BM a_28_n224# a_n36_196# a_n254_n362# a_n116_n187#
+X0 a_28_n224# a_n36_196# a_n116_n187# a_n254_n362# nfet_03v3 ad=0.85595p pd=4.88u as=0.85595p ps=4.88u w=2u l=0.28u
+.ends
+
+.subckt dv_n2 x/a_28_n224# x/a_n36_196# x/a_n116_n187# VSUBS
+Xx x/a_28_n224# x/a_n36_196# VSUBS x/a_n116_n187# nfet_03v3_6UJ7BM
+.ends
+
+.subckt pfet_03v3_LQUM7L a_n100_n1092# w_n350_n1210# a_100_n1000# a_n188_n803#
+X0 a_100_n1000# a_n100_n1092# a_n188_n803# w_n350_n1210# pfet_03v3 ad=4.27195p pd=20.88u as=4.27195p ps=20.88u w=10u l=1u
+.ends
+
+.subckt dv_p10 x/a_n100_n1092# x/a_100_n1000# x/w_n350_n1210# x/a_n188_n803#
+Xx x/a_n100_n1092# x/w_n350_n1210# x/a_100_n1000# x/a_n188_n803# pfet_03v3_LQUM7L
+.ends
+
+.subckt nfet_06v0_6M6CQR a_n174_n2024# a_n790_n2200# a_n558_n2068# a_418_n2068# a_558_n2024#
++ a_n314_n2068# a_n646_n2024# a_314_n2024# a_70_n2024# a_n70_n2068# a_n418_n2024#
++ a_174_n2068#
+X0 a_n174_n2024# a_n314_n2068# a_n418_n2024# a_n790_n2200# nfet_06v0 ad=5.2p pd=20.52u as=5.2p ps=20.52u w=20u l=0.7u
+X1 a_558_n2024# a_418_n2068# a_314_n2024# a_n790_n2200# nfet_06v0 ad=8.8p pd=40.88u as=5.2p ps=20.52u w=20u l=0.7u
+X2 a_314_n2024# a_174_n2068# a_70_n2024# a_n790_n2200# nfet_06v0 ad=5.2p pd=20.52u as=5.2p ps=20.52u w=20u l=0.7u
+X3 a_70_n2024# a_n70_n2068# a_n174_n2024# a_n790_n2200# nfet_06v0 ad=5.2p pd=20.52u as=5.2p ps=20.52u w=20u l=0.7u
+X4 a_n418_n2024# a_n558_n2068# a_n646_n2024# a_n790_n2200# nfet_06v0 ad=5.2p pd=20.52u as=8.8p ps=40.88u w=20u l=0.7u
+.ends
+
+.subckt dv_mrgr x/a_558_n2024# x/a_n558_n2068# x/a_314_n2024# x/a_n314_n2068# x/a_n646_n2024#
++ x/a_n70_n2068# x/a_174_n2068# x/a_n418_n2024# x/a_70_n2024# x/a_n174_n2024# VSUBS
++ x/a_418_n2068#
+Xx x/a_n174_n2024# VSUBS x/a_n558_n2068# x/a_418_n2068# x/a_558_n2024# x/a_n314_n2068#
++ x/a_n646_n2024# x/a_314_n2024# x/a_70_n2024# x/a_n70_n2068# x/a_n418_n2024# x/a_174_n2068#
++ nfet_06v0_6M6CQR
+.ends
+
+.subckt nfet_06v0_5M6C4W a_n418_n1976# a_n790_n2200# a_n558_n2068# a_418_n2068# a_n314_n2068#
++ a_n174_n1976# a_n70_n2068# a_174_n2068# a_558_n1976# a_n646_n1976# a_314_n1976#
++ a_70_n1976#
+X0 a_558_n1976# a_418_n2068# a_314_n1976# a_n790_n2200# nfet_06v0 ad=8.8p pd=40.88u as=5.2p ps=20.52u w=20u l=0.7u
+X1 a_314_n1976# a_174_n2068# a_70_n1976# a_n790_n2200# nfet_06v0 ad=5.2p pd=20.52u as=5.2p ps=20.52u w=20u l=0.7u
+X2 a_70_n1976# a_n70_n2068# a_n174_n1976# a_n790_n2200# nfet_06v0 ad=5.2p pd=20.52u as=5.2p ps=20.52u w=20u l=0.7u
+X3 a_n418_n1976# a_n558_n2068# a_n646_n1976# a_n790_n2200# nfet_06v0 ad=5.2p pd=20.52u as=8.8p ps=40.88u w=20u l=0.7u
+X4 a_n174_n1976# a_n314_n2068# a_n418_n1976# a_n790_n2200# nfet_06v0 ad=5.2p pd=20.52u as=5.2p ps=20.52u w=20u l=0.7u
+.ends
+
+.subckt dv_mrg x/a_n558_n2068# x/a_n314_n2068# x/a_n174_n1976# x/a_n70_n2068# x/a_174_n2068#
++ x/a_558_n1976# x/a_314_n1976# x/a_n646_n1976# x/a_n418_n1976# x/a_70_n1976# VSUBS
++ x/a_418_n2068#
+Xx x/a_n418_n1976# VSUBS x/a_n558_n2068# x/a_418_n2068# x/a_n314_n2068# x/a_n174_n1976#
++ x/a_n70_n2068# x/a_174_n2068# x/a_558_n1976# x/a_n646_n1976# x/a_314_n1976# x/a_70_n1976#
++ nfet_06v0_5M6C4W
+.ends
+
+.subckt pfet_03v3_HXQMPS a_28_n400# w_n278_n610# a_n36_n492# a_n116_n323#
+X0 a_28_n400# a_n36_n492# a_n116_n323# w_n278_n610# pfet_03v3 ad=1.70995p pd=8.88u as=1.70995p ps=8.88u w=4u l=0.28u
+.ends
+
+.subckt dv_p4 x/w_n278_n610# x/a_n116_n323# x/a_28_n400# x/a_n36_n492#
+Xx x/a_28_n400# x/w_n278_n610# x/a_n36_n492# x/a_n116_n323# pfet_03v3_HXQMPS
+.ends
+
+.subckt efuse_cell out in
+X0 in out efuse
+.ends
+
+.subckt dv_fuse efuse_cell_0/out efuse_cell_0/in
+Xefuse_cell_0 efuse_cell_0/out efuse_cell_0/in efuse_cell
+.ends
+
+.subckt ppolyf_u_654T6D a_n920_n2598# a_520_n2598# w_n1136_n2814#
+X0 a_520_n2598# a_n920_n2598# w_n1136_n2814# ppolyf_u r_width=2u r_length=96.04u
+.ends
+
+.subckt dv_rb x/a_520_n2598# x/a_n920_n2598# x/w_n1136_n2814#
+Xx x/a_n920_n2598# x/a_520_n2598# x/w_n1136_n2814# ppolyf_u_654T6D
+.ends
+
+.subckt nfet_06v0_6MTZPR a_n302_n2200# a_70_n2024# a_n70_n2068# a_n158_n2024#
+X0 a_70_n2024# a_n70_n2068# a_n158_n2024# a_n302_n2200# nfet_06v0 ad=8.8p pd=40.88u as=8.8p ps=40.88u w=20u l=0.7u
+.ends
+
+.subckt dv_msr x/a_n70_n2068# x/a_70_n2024# x/a_n158_n2024# VSUBS
+Xx VSUBS x/a_70_n2024# x/a_n70_n2068# x/a_n158_n2024# nfet_06v0_6MTZPR
+.ends
+
+.subckt ppolyf_u_ZZC349 a_n200_215# w_n416_n533# a_n200_n317#
+X0 a_n200_215# a_n200_n317# w_n416_n533# ppolyf_u r_width=2u r_length=2.15u
+.ends
+
+.subckt dv_rref x/a_n200_215# x/w_n416_n533# x/a_n200_n317#
+Xx x/a_n200_215# x/w_n416_n533# x/a_n200_n317# ppolyf_u_ZZC349
+.ends
+
+.subckt nfet_03v3_6G9UAM a_n116_n347# a_28_n424# a_n36_396# a_n254_n562#
+X0 a_28_n424# a_n36_396# a_n116_n347# a_n254_n562# nfet_03v3 ad=1.70995p pd=8.88u as=1.70995p ps=8.88u w=4u l=0.28u
+.ends
+
+.subckt dv_n4 x/a_n116_n347# x/a_28_n424# x/a_n36_396# VSUBS
+Xx x/a_n116_n347# x/a_28_n424# x/a_n36_396# VSUBS nfet_03v3_6G9UAM
+.ends
+
+.subckt pfet_03v3_JDFL7W a_50_n800# w_n300_n1010# a_n138_n643# a_n50_n892#
+X0 a_50_n800# a_n50_n892# a_n138_n643# w_n300_n1010# pfet_03v3 ad=3.41795p pd=16.88u as=3.41795p ps=16.88u w=8u l=0.5u
+.ends
+
+.subckt dv_p8 x/a_n138_n643# x/a_50_n800# x/a_n50_n892# x/w_n300_n1010#
+Xx x/a_50_n800# x/w_n300_n1010# x/a_n138_n643# x/a_n50_n892# pfet_03v3_JDFL7W
+.ends
+
+.subckt efuse_bank24 PGM0 RD_SEL0 PGM1 RD_SEL1 PGM2 RD_SEL2 PGM3 RD_SEL3 PGM4 RD_SEL4
++ PGM5 RD_SEL5 PGM6 RD_SEL6 PGM7 RD_SEL7 PGM8 RD_SEL8 PGM9 RD_SEL9 PGM10 RD_SEL10
++ PGM11 RD_SEL11 PGM12 RD_SEL12 PGM13 RD_SEL13 PGM14 RD_SEL14 PGM15 RD_SEL15 PGM16
++ RD_SEL16 PGM17 RD_SEL17 PGM18 RD_SEL18 PGM19 RD_SEL19 PGM20 RD_SEL20 PGM21 RD_SEL21
++ PGM22 RD_SEL22 PGM23 RD_SEL23 Q RD_EN RD_LATCH VDD VSS VPP
+Xmref REF PB PB PB REF PB VDD REF VDD VDD VDD PB dv_p10x5
+Xmp20 f20/efuse_cell_0/out PGM20 VSS PGM20 VSS f20/efuse_cell_0/out PGM20 VSS PGM20
++ f20/efuse_cell_0/out f20/efuse_cell_0/out PGM20 PGM20 VSS PGM20 VSS PGM20 VSS VSS
++ f20/efuse_cell_0/out PGM20 PGM20 dv_mp
+Xmp4 f4/efuse_cell_0/out PGM4 VSS PGM4 VSS f4/efuse_cell_0/out PGM4 VSS PGM4 f4/efuse_cell_0/out
++ f4/efuse_cell_0/out PGM4 PGM4 VSS PGM4 VSS PGM4 VSS VSS f4/efuse_cell_0/out PGM4
++ PGM4 dv_mp
+Xms7 f7/efuse_cell_0/out RD_SEL7 SNS VSS dv_ms
+Xmsrc SNS PB PB PB SNS PB VDD SNS VDD VDD VDD PB dv_p10x5
+Xn1n2 Q QB VSS VSS dv_n1
+Xmp10 f10/efuse_cell_0/out PGM10 VSS PGM10 VSS f10/efuse_cell_0/out PGM10 VSS PGM10
++ f10/efuse_cell_0/out f10/efuse_cell_0/out PGM10 PGM10 VSS PGM10 VSS PGM10 VSS VSS
++ f10/efuse_cell_0/out PGM10 PGM10 dv_mp
+Xmp21 f21/efuse_cell_0/out PGM21 VSS PGM21 VSS f21/efuse_cell_0/out PGM21 VSS PGM21
++ f21/efuse_cell_0/out f21/efuse_cell_0/out PGM21 PGM21 VSS PGM21 VSS PGM21 VSS VSS
++ f21/efuse_cell_0/out PGM21 PGM21 dv_mp
+Xmp5 f5/efuse_cell_0/out PGM5 VSS PGM5 VSS f5/efuse_cell_0/out PGM5 VSS PGM5 f5/efuse_cell_0/out
++ f5/efuse_cell_0/out PGM5 PGM5 VSS PGM5 VSS PGM5 VSS VSS f5/efuse_cell_0/out PGM5
++ PGM5 dv_mp
+Xms8 f8/efuse_cell_0/out RD_SEL8 SNS VSS dv_ms
+Xmp11 f11/efuse_cell_0/out PGM11 VSS PGM11 VSS f11/efuse_cell_0/out PGM11 VSS PGM11
++ f11/efuse_cell_0/out f11/efuse_cell_0/out PGM11 PGM11 VSS PGM11 VSS PGM11 VSS VSS
++ f11/efuse_cell_0/out PGM11 PGM11 dv_mp
+Xmp22 f22/efuse_cell_0/out PGM22 VSS PGM22 VSS f22/efuse_cell_0/out PGM22 VSS PGM22
++ f22/efuse_cell_0/out f22/efuse_cell_0/out PGM22 PGM22 VSS PGM22 VSS PGM22 VSS VSS
++ f22/efuse_cell_0/out PGM22 PGM22 dv_mp
+Xxl1 P OUTB OUTA VDD dv_p2
+Xmp6 f6/efuse_cell_0/out PGM6 VSS PGM6 VSS f6/efuse_cell_0/out PGM6 VSS PGM6 f6/efuse_cell_0/out
++ f6/efuse_cell_0/out PGM6 PGM6 VSS PGM6 VSS PGM6 VSS VSS f6/efuse_cell_0/out PGM6
++ PGM6 dv_mp
+Xms9 f9/efuse_cell_0/out RD_SEL9 SNS VSS dv_ms
+Xxl2 R OUTA OUTB VDD dv_p2
+Xmp12 f12/efuse_cell_0/out PGM12 VSS PGM12 VSS f12/efuse_cell_0/out PGM12 VSS PGM12
++ f12/efuse_cell_0/out f12/efuse_cell_0/out PGM12 PGM12 VSS PGM12 VSS PGM12 VSS VSS
++ f12/efuse_cell_0/out PGM12 PGM12 dv_mp
+Xmp23 f23/efuse_cell_0/out PGM23 VSS PGM23 VSS f23/efuse_cell_0/out PGM23 VSS PGM23
++ f23/efuse_cell_0/out f23/efuse_cell_0/out PGM23 PGM23 VSS PGM23 VSS PGM23 VSS VSS
++ f23/efuse_cell_0/out PGM23 PGM23 dv_mp
+Xmp7 f7/efuse_cell_0/out PGM7 VSS PGM7 VSS f7/efuse_cell_0/out PGM7 VSS PGM7 f7/efuse_cell_0/out
++ f7/efuse_cell_0/out PGM7 PGM7 VSS PGM7 VSS PGM7 VSS VSS f7/efuse_cell_0/out PGM7
++ PGM7 dv_mp
+Xmcr VSS m1_117708_5374# REF VSS dv_n2
+Xmp13 f13/efuse_cell_0/out PGM13 VSS PGM13 VSS f13/efuse_cell_0/out PGM13 VSS PGM13
++ f13/efuse_cell_0/out f13/efuse_cell_0/out PGM13 PGM13 VSS PGM13 VSS PGM13 VSS VSS
++ f13/efuse_cell_0/out PGM13 PGM13 dv_mp
+Xxl3 OUTB OUTA VSS VSS dv_n1
+Xmcs VSS m1_117708_5374# SNS VSS dv_n2
+Xmp8 f8/efuse_cell_0/out PGM8 VSS PGM8 VSS f8/efuse_cell_0/out PGM8 VSS PGM8 f8/efuse_cell_0/out
++ f8/efuse_cell_0/out PGM8 PGM8 VSS PGM8 VSS PGM8 VSS VSS f8/efuse_cell_0/out PGM8
++ PGM8 dv_mp
+Xxi1 SNS T VDD P dv_p10
+Xmp14 f14/efuse_cell_0/out PGM14 VSS PGM14 VSS f14/efuse_cell_0/out PGM14 VSS PGM14
++ f14/efuse_cell_0/out f14/efuse_cell_0/out PGM14 PGM14 VSS PGM14 VSS PGM14 VSS VSS
++ f14/efuse_cell_0/out PGM14 PGM14 dv_mp
+Xxl4 OUTA OUTB VSS VSS dv_n1
+Xmp9 f9/efuse_cell_0/out PGM9 VSS PGM9 VSS f9/efuse_cell_0/out PGM9 VSS PGM9 f9/efuse_cell_0/out
++ f9/efuse_cell_0/out PGM9 PGM9 VSS PGM9 VSS PGM9 VSS VSS f9/efuse_cell_0/out PGM9
++ PGM9 dv_mp
+Xxi2 REF T VDD R dv_p10
+Xmp15 f15/efuse_cell_0/out PGM15 VSS PGM15 VSS f15/efuse_cell_0/out PGM15 VSS PGM15
++ f15/efuse_cell_0/out f15/efuse_cell_0/out PGM15 PGM15 VSS PGM15 VSS PGM15 VSS VSS
++ f15/efuse_cell_0/out PGM15 PGM15 dv_mp
+Xmp16 f16/efuse_cell_0/out PGM16 VSS PGM16 VSS f16/efuse_cell_0/out PGM16 VSS PGM16
++ f16/efuse_cell_0/out f16/efuse_cell_0/out PGM16 PGM16 VSS PGM16 VSS PGM16 VSS VSS
++ f16/efuse_cell_0/out PGM16 PGM16 dv_mp
+Xmp17 f17/efuse_cell_0/out PGM17 VSS PGM17 VSS f17/efuse_cell_0/out PGM17 VSS PGM17
++ f17/efuse_cell_0/out f17/efuse_cell_0/out PGM17 PGM17 VSS PGM17 VSS PGM17 VSS VSS
++ f17/efuse_cell_0/out PGM17 PGM17 dv_mp
+Xmp18 f18/efuse_cell_0/out PGM18 VSS PGM18 VSS f18/efuse_cell_0/out PGM18 VSS PGM18
++ f18/efuse_cell_0/out f18/efuse_cell_0/out PGM18 PGM18 VSS PGM18 VSS PGM18 VSS VSS
++ f18/efuse_cell_0/out PGM18 PGM18 dv_mp
+Xmrgr RB RD_EN VSS RD_EN VSS RD_EN RD_EN RB RB VSS VSS RD_EN dv_mrgr
+Xmp19 f19/efuse_cell_0/out PGM19 VSS PGM19 VSS f19/efuse_cell_0/out PGM19 VSS PGM19
++ f19/efuse_cell_0/out f19/efuse_cell_0/out PGM19 PGM19 VSS PGM19 VSS PGM19 VSS VSS
++ f19/efuse_cell_0/out PGM19 PGM19 dv_mp
+Xmpb PB VDD VDD PB dv_p10
+Xms20 f20/efuse_cell_0/out RD_SEL20 SNS VSS dv_ms
+Xmrg RD_EN RD_EN VSS RD_EN RD_EN VPP VSS VSS VPP VPP VSS RD_EN dv_mrg
+Xn2p1 VDD m1_150092_5100# VDD OUTA dv_p4
+Xms10 f10/efuse_cell_0/out RD_SEL10 SNS VSS dv_ms
+Xms21 f21/efuse_cell_0/out RD_SEL21 SNS VSS dv_ms
+Xn2p2 VDD QB m1_150092_5100# Q dv_p4
+Xms11 f11/efuse_cell_0/out RD_SEL11 SNS VSS dv_ms
+Xms22 f22/efuse_cell_0/out RD_SEL22 SNS VSS dv_ms
+Xf20 f20/efuse_cell_0/out VPP dv_fuse
+Xn2n1 QB OUTA VSS VSS dv_n1
+Xms12 f12/efuse_cell_0/out RD_SEL12 SNS VSS dv_ms
+Xms23 f23/efuse_cell_0/out RD_SEL23 SNS VSS dv_ms
+Xf10 f10/efuse_cell_0/out VPP dv_fuse
+Xf21 f21/efuse_cell_0/out VPP dv_fuse
+Xn2n2 QB Q VSS VSS dv_n1
+Xms13 f13/efuse_cell_0/out RD_SEL13 SNS VSS dv_ms
+Xird_n m1_117708_5374# RD_EN VSS VSS dv_n1
+Xf11 f11/efuse_cell_0/out VPP dv_fuse
+Xf22 f22/efuse_cell_0/out VPP dv_fuse
+Xf0 f0/efuse_cell_0/out VPP dv_fuse
+Xms14 f14/efuse_cell_0/out RD_SEL14 SNS VSS dv_ms
+Xf12 f12/efuse_cell_0/out VPP dv_fuse
+Xf23 f23/efuse_cell_0/out VPP dv_fuse
+Xf1 f1/efuse_cell_0/out VPP dv_fuse
+Xms15 f15/efuse_cell_0/out RD_SEL15 SNS VSS dv_ms
+Xird_p VDD m1_117708_5374# RD_EN VDD dv_p2
+Xf13 f13/efuse_cell_0/out VPP dv_fuse
+Xrb NB PB VSS dv_rb
+Xf2 f2/efuse_cell_0/out VPP dv_fuse
+Xms16 f16/efuse_cell_0/out RD_SEL16 SNS VSS dv_ms
+Xf14 f14/efuse_cell_0/out VPP dv_fuse
+Xf3 f3/efuse_cell_0/out VPP dv_fuse
+Xms17 f17/efuse_cell_0/out RD_SEL17 SNS VSS dv_ms
+Xf15 f15/efuse_cell_0/out VPP dv_fuse
+Xms18 f18/efuse_cell_0/out RD_SEL18 SNS VSS dv_ms
+Xf4 f4/efuse_cell_0/out VPP dv_fuse
+Xf16 f16/efuse_cell_0/out VPP dv_fuse
+Xf5 f5/efuse_cell_0/out VPP dv_fuse
+Xms19 f19/efuse_cell_0/out RD_SEL19 SNS VSS dv_ms
+Xf17 f17/efuse_cell_0/out VPP dv_fuse
+Xmsr RD_EN RR REF VSS dv_msr
+Xf6 f6/efuse_cell_0/out VPP dv_fuse
+Xf18 f18/efuse_cell_0/out VPP dv_fuse
+Xf7 f7/efuse_cell_0/out VPP dv_fuse
+Xrref RR VSS RB dv_rref
+Xf19 f19/efuse_cell_0/out VPP dv_fuse
+Xf8 f8/efuse_cell_0/out VPP dv_fuse
+Xf9 f9/efuse_cell_0/out VPP dv_fuse
+Xmbe NB VSS RD_EN VSS dv_n4
+Xistb_n m1_142208_4609# RD_LATCH VSS VSS dv_n1
+Xmpu VDD PB RD_EN VDD dv_p2
+Xms0 f0/efuse_cell_0/out RD_SEL0 SNS VSS dv_ms
+Xistb_p VDD m1_142208_4609# RD_LATCH VDD dv_p2
+Xms1 f1/efuse_cell_0/out RD_SEL1 SNS VSS dv_ms
+Xms2 f2/efuse_cell_0/out RD_SEL2 SNS VSS dv_ms
+Xxt T VDD m1_142208_4609# VDD dv_p8
+Xxr1 OUTA m1_142208_4609# VSS VSS dv_n1
+Xmp0 f0/efuse_cell_0/out PGM0 VSS PGM0 VSS f0/efuse_cell_0/out PGM0 VSS PGM0 f0/efuse_cell_0/out
++ f0/efuse_cell_0/out PGM0 PGM0 VSS PGM0 VSS PGM0 VSS VSS f0/efuse_cell_0/out PGM0
++ PGM0 dv_mp
+Xms3 f3/efuse_cell_0/out RD_SEL3 SNS VSS dv_ms
+Xxr2 OUTB m1_142208_4609# VSS VSS dv_n1
+Xn1p1 VDD m1_147908_5100# VDD OUTB dv_p4
+Xmp1 f1/efuse_cell_0/out PGM1 VSS PGM1 VSS f1/efuse_cell_0/out PGM1 VSS PGM1 f1/efuse_cell_0/out
++ f1/efuse_cell_0/out PGM1 PGM1 VSS PGM1 VSS PGM1 VSS VSS f1/efuse_cell_0/out PGM1
++ PGM1 dv_mp
+Xms4 f4/efuse_cell_0/out RD_SEL4 SNS VSS dv_ms
+Xxr3 P m1_142208_4609# VSS VSS dv_n1
+Xmp2 f2/efuse_cell_0/out PGM2 VSS PGM2 VSS f2/efuse_cell_0/out PGM2 VSS PGM2 f2/efuse_cell_0/out
++ f2/efuse_cell_0/out PGM2 PGM2 VSS PGM2 VSS PGM2 VSS VSS f2/efuse_cell_0/out PGM2
++ PGM2 dv_mp
+Xms5 f5/efuse_cell_0/out RD_SEL5 SNS VSS dv_ms
+Xn1p2 VDD Q m1_147908_5100# QB dv_p4
+Xxr4 R m1_142208_4609# VSS VSS dv_n1
+Xmp3 f3/efuse_cell_0/out PGM3 VSS PGM3 VSS f3/efuse_cell_0/out PGM3 VSS PGM3 f3/efuse_cell_0/out
++ f3/efuse_cell_0/out PGM3 PGM3 VSS PGM3 VSS PGM3 VSS VSS f3/efuse_cell_0/out PGM3
++ PGM3 dv_mp
+Xms6 f6/efuse_cell_0/out RD_SEL6 SNS VSS dv_ms
+Xn1n1 Q OUTB VSS VSS dv_n1
+.ends
+

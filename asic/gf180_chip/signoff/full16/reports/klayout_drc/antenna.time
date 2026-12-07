@@ -1,0 +1,23 @@
+	Command being timed: "timeout 14400 klayout -b -r /opt/pdk/ciel/gf180mcu/versions/54435919abffb937387ec956209f9cf5fd2dfbee/gf180mcuD/libs.tech/klayout/tech/drc/rule_decks/antenna.drc -rd input=/opt/asic/lora_pole_chip/runs/full16/final/gds/lora_pole_chip.gds -rd topcell=lora_pole_chip -rd thr=4 -rd run_mode=deep -rd metal_top=11K -rd mim_option=B -rd metal_level=5LM -rd feol=true -rd beol=true -rd offgrid=true -rd conn_drc=true -rd density=false -rd split_deep=false -rd slow_via=false -rd verbose=false -rd table_name=antenna -rd report=/opt/asic/lora_pole_chip/drc_klayout_full16/lora_pole_chip_antenna.lyrdb"
+	User time (seconds): 108.71
+	System time (seconds): 0.87
+	Percent of CPU this job got: 101%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:48.16
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1108264
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 415504
+	Voluntary context switches: 147443
+	Involuntary context switches: 293
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 56
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

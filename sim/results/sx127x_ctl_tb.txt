@@ -1,0 +1,69 @@
+# sx127x_ctl_tb results (RTL-SIM: RTL controller + behavioural SX127x model, datasheet start-up times)
+# clk 100 MHz, SCK 5 MHz, vectors from model/pkt_vectors.hex (v0.2 format)
+RTL-SIM reset -> ready (NRESET 200 us + 6 ms wait + init)     7.039 ms
+RTL-SIM          SF7 LOCKOUT 8B A->B tx_go->rx_done   36.278 ms | TX cmd->DIO0   36.214 ms | MODEL time on air   36.096 ms | IrqFlags 08 OpMode 89
+RTL-SIM       SF7 METER_RPT 19B B->A tx_go->rx_done   51.674 ms | TX cmd->DIO0   51.574 ms | MODEL time on air   51.456 ms | IrqFlags 08 OpMode 89
+RTL-SIM profile switch SF7 -> FSK (via Sleep)             0.849 ms
+RTL-SIM            FSK BLOCK 3B A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM          FSK LOCKOUT 8B B->A tx_go->rx_done    3.218 ms | TX cmd->DIO0    3.168 ms | MODEL time on air    3.040 ms | IrqFlags 48 OpMode 0b
+RTL-SIM profile switch FSK -> SF6 (via Sleep)             0.835 ms
+RTL-SIM profile switch SF7 -> SF6 (Standby, no Sleep)     0.333 ms
+RTL-SIM            SF6 BLOCK 3B A->B tx_go->rx_done   12.070 ms | TX cmd->DIO0   12.022 ms | MODEL time on air   11.904 ms | IrqFlags 08 OpMode 89
+RTL-SIM profile switch SF6 -> FSK (via Sleep)             0.849 ms
+RTL-SIM radio brown-out -> canary mismatch detected       1.764 ms (period 2 ms in this TB)
+RTL-SIM radio brown-out -> back in FSK RX                 8.816 ms
+RTL-SIM    FSK LOCKOUT after re-init tx_go->rx_done    3.218 ms | TX cmd->DIO0    3.168 ms | MODEL time on air    3.040 ms | IrqFlags 48 OpMode 0b
+RTL-SIM         FSK BLOCK after loss tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM meas mode FSK RX entry          via Standby PllLock 47 us, ModeReady 262143 us, RxReady 262143 us
+RTL-SIM FSK BLOCK, A in measurement mode tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM meas mode FSK RX entry     after PacketSent PllLock 7 us, ModeReady 262143 us, RxReady 262143 us
+RTL-SIM meas mode FSK RX entry  LoRa->FSK via Sleep PllLock 46 us, ModeReady 262143 us, RxReady 262143 us
+RTL-SIM   FSK BLOCK after RX re-send tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM canary: RegOpMode forced to Standby -> RX re-sent, no re-init
+RTL-SIM FSK BLOCK after deferred re-init tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM canary: RSSI frozen with hold -> 28 RX re-sends, re-init only after hold
+RTL-SIM FSK BLOCK after brown-out with hold tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM canary: brown-out with hold -> re-init at once
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a A->B tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM                    T12a B->A tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b
+RTL-SIM canary: steady RSSI with periodic traffic (40 frames, B at every check reads 0x48) -> no re-send, no re-init
+RTL-SIM canary: steady RSSI without traffic -> 1 RX re-send, then re-init (rule kept)
+RTL-SIM          FSK BLOCK after T12 tx_go->rx_done    2.402 ms | TX cmd->DIO0    2.368 ms | MODEL time on air    2.240 ms | IrqFlags 48 OpMode 0b

@@ -1,0 +1,48 @@
+{
+  "PAD_WEST": [
+    "u_pad_dvdd_w",
+    "u_pad_clk",
+    "u_pad_rst_n",
+    "u_pad_rearm_btn_n",
+    "u_pad_teensy_rx",
+    "u_pad_uart_rx",
+    "u_pad_uart_tx",
+    "u_pad_trip_led",
+    "u_pad_dvss_w"
+  ],
+  "PAD_SOUTH": [
+    "u_pad_pole_id0",
+    "u_pad_brk5_a",
+    "u_pad_dvss_vpp",
+    "u_pad_vpp",
+    "u_pad_dvdd_vpp",
+    "u_pad_brk5_b",
+    "u_pad_pole_id1",
+    "u_pad_pole_id2",
+    "u_pad_pole_id3",
+    "u_pad_dvdd_s",
+    "u_pad_pole_id4",
+    "u_pad_pole_id5",
+    "u_pad_dvss_s"
+  ],
+  "PAD_EAST": [
+    "u_pad_dvdd_e",
+    "u_pad_pole_id6",
+    "u_pad_pole_id7",
+    "u_pad_eol",
+    "u_pad_chan0",
+    "u_pad_chan1",
+    "u_pad_relay_en",
+    "u_pad_dvss_e"
+  ],
+  "PAD_NORTH": [
+    "u_pad_dvdd_n",
+    "u_pad_sx_nss",
+    "u_pad_sx_sck",
+    "u_pad_sx_mosi",
+    "u_pad_sx_miso",
+    "u_pad_sx_nreset",
+    "u_pad_sx_dio0",
+    "u_pad_dvss_n"
+  ]
+}

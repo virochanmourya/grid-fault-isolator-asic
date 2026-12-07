@@ -1,0 +1,17 @@
+# node_line_tb N=2 (RTL-SIM): lora_node x 2 + behavioural SX127x, one collision domain,
+# no capture effect; fault current stops 10 ms after the relay command (ASSUMED);
+# times from fault inception. Backup grading: t_bk = W + 85 ms + (8 - pos) x 50 ms.
+RTL-SIM            fault between poles 1-2 F=1  FSK 1 copy 4 turns | opened {1 2 } | W  36 ms | trip decision 35.999 ms | fault cleared 45.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 34.442 ms after relay command, 1 attempt(s)
+DETAIL             fault between poles 1-2 | p1 cause 0 lko_st 1 att 1 ack 34.442 ms lko tx 1 rx 0; p2 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+RTL-SIM          fault beyond pole 2 (end) F=2  FSK 1 copy 4 turns | opened {2 } | W  36 ms | trip decision 35.999 ms | fault cleared 45.999 ms | LOCKOUT none (end of line)
+DETAIL           fault beyond pole 2 (end) | p2 cause 0 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 0; frames lost on air (incl. forced drops) 0
+RTL-SIM                fault 1-2, 2 copies F=1  FSK 2 copy 4 turns | opened {1 2 } | W  68 ms | trip decision 67.999 ms | fault cleared 77.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 34.442 ms after relay command, 1 attempt(s)
+DETAIL                 fault 1-2, 2 copies | p1 cause 0 lko_st 1 att 1 ack 34.442 ms lko tx 1 rx 0; p2 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+RTL-SIM      fault 1-2, first LOCKOUT lost F=1  FSK 1 copy 4 turns | opened {1 2 } | W  36 ms | trip decision 35.999 ms | fault cleared 45.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 64.650 ms after relay command, 2 attempt(s)
+DETAIL       fault 1-2, first LOCKOUT lost | p1 cause 0 lko_st 1 att 2 ack 64.650 ms lko tx 2 rx 0; p2 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+RTL-SIM  fault beyond 2, BLOCK lost (1 cp) F=2  FSK 1 copy 4 turns | opened {1 2 } | (outcome checked against the expected over-trip)
+DETAIL   fault beyond 2, BLOCK lost (1 cp) | p1 cause 0 lko_st 1 att 1 ack 34.442 ms lko tx 1 rx 0; p2 cause 0 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+RTL-SIM  fault beyond 2, BLOCK lost (2 cp) F=2  FSK 2 copy 4 turns | opened {2 } | W  68 ms | trip decision 67.999 ms | fault cleared 77.999 ms | LOCKOUT none (end of line)
+DETAIL   fault beyond 2, BLOCK lost (2 cp) | p2 cause 0 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 0; frames lost on air (incl. forced drops) 1
+RTL-SIM        fault 1-2, SF6/SF7 fallback F=1  SF6 1 copy 4 turns | opened {1 2 } | W  76 ms | trip decision 75.999 ms | fault cleared 85.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 166.564 ms after relay command, 1 attempt(s)
+DETAIL         fault 1-2, SF6/SF7 fallback | p1 cause 0 lko_st 1 att 1 ack 166.564 ms lko tx 1 rx 0; p2 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0

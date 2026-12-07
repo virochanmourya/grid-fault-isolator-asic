@@ -1,0 +1,15 @@
+# chip_tb G1 (RTL-SIM): lora_pole_core x2 at 25 MHz (SPI_DIV 3, status UART 115200), both chips with Teensy frames (V 13.4 V RMS; 10 ohm 1.30 A, 5 ohm 2.56 A, 3.3 ohm 3.75 A RMS); line A (pole 0x01) - B (pole 0x02, EOL); W = 36 ms (FSK); contacts 10 ms operate / 5 ms release (ASSUMED)
+# inception = first Teensy sample with the new current; window start = ioc_start; decision = ev_decide; command = relay_close falls; relay = relay_en falls (contacts open 5 ms later)
+- chip 0 status line: radio_ok 1, profile 0 (0 = LoRa SF7 at start-up), pole 0x01 (strap), cfg 0x00, W 36000 us: PASS
+- chip 1 status line: radio_ok 1, profile 0 (0 = LoRa SF7 at start-up), pole 0x02 (strap), cfg 0x20, W 36000 us: PASS
+- first rearm (rearm_btn_n pin, 20 ms press, both chips): relay A closed after 1010.952 ms, B after 1010.952 ms (core START_DLY = 50 healthy blocks + 10 ms debounce); core states 2 2 (CLOSED = 2)
+- healthy 10 ohm load beyond B (1.30 A RMS through A and B), 300 ms: 0 IOC/SOC requests, 0 windows, relays stay closed: PASS
+- 'S' command: one status line: PASS
+- noise: 40 single-sample spikes of +/-4490 mA (1.05 x IOC threshold) on A, 400 ms: 0 IOC/SOC requests, 0 windows: PASS
+- transient 3.3 ohm (A-B) for 2 ms from 90 deg: window 0.247 ms after inception (IOC), no SOC request, decision 35.999 ms later: fault gone -> ARMED, no trip: PASS
+| case | inception -> window start (ms) | window start -> decision (ms, sim) | D line dec_us (ms) | inception -> decision (ms) | inception -> relay command (ms) | inception -> relay_en low (ms) | relay command -> ACK (ms, A line) | end state |
+|---|---|---|---|---|---|---|---|---|
+| transient 3.3 ohm for 8 ms inside one 20 ms block (trips via SOC, as designed) | 3.060 | 35.999 | 36.000 | 39.059 | 39.059 | 39.059 | 34.462 (1 att, status 11) | A OPEN, B LOCKED |
+  rearm: A relay closed -0.013 ms, B relay 1011.448 ms after the 'U' commands (B core START_DLY after the remote LOCKOUT)
+- transient 8 ms inside one block: SOC request kept the level up to W, A tripped at W (designed): PASS
+PASS chip_tb G1

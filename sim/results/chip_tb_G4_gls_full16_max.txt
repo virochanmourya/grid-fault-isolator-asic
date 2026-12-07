@@ -1,0 +1,10 @@
+# chip_tb G4 (GLS, gls_full16_max): chip netlist lora_pole_chip (pads + core; sim/gls wrapper with the RTL core ports) x2 at 20 MHz (SPI_DIV 2, status UART 115200), both chips with Teensy frames (V 13.4 V RMS; 10 ohm 1.30 A, 5 ohm 2.56 A, 3.3 ohm 3.75 A RMS); line A (pole 0x57) - B (pole 0x58, EOL); W = 36 ms (FSK); contacts 10 ms operate / 5 ms release (ASSUMED)
+# inception = first Teensy sample with the new current; window start = ioc_start; decision = ev_decide; command = relay_close falls; relay = relay_en falls (contacts open 5 ms later)
+- chip 0 status line: radio_ok 1, profile 0, pole 0x57 (strap; eFuse bank idle), cfg 0x00, W 36000 us: PASS
+- chip 0: rearm_btn_n pressed 12 ms from 0.1 ms -> 'S' line, prot_fsm ARMED at chip time 10086 us: PASS
+- chip 1 status line: radio_ok 1, profile 0, pole 0x58 (strap; eFuse bank idle), cfg 0x20, W 36000 us: PASS
+- chip 1: rearm_btn_n pressed 12 ms from 0.1 ms -> 'S' line, prot_fsm ARMED at chip time 10086 us: PASS
+- fault beyond B, 3.3 ohm (3.75 A RMS through A and B) from 270 deg at 15.050 ms: window start A 4.956 ms / B 4.956 ms after inception ('F' A 19992 us, B 19992 us chip time): PASS
+- B's BLOCK (turn 0, T0 = 4 ms): radio model in TX 4.152 ms after B's window start; 'B' line at 23992 us chip time (4000 us after B's 'F'): PASS
+- A received B's BLOCK during its window: 'b' line at 26397 us chip time, 2405 us after B's 'B' (same clock and reset); A and B still in FAULT_WIN (2), relays open, no decision yet: PASS
+PASS chip_tb G4

@@ -1,0 +1,124 @@
+=== v0.2 frames ===
+BLOCK pole 4 -> upstream (single copy)               P-FAULT  PL= 3 syms=13  11.904 ms | 08 21 04
+LOCKOUT 4 -> 5, EVT 3, cause SEL                     P-NORM   PL= 8 syms=23  36.096 ms | 14 21 04 00 50 37 03 00
+ACK 5 -> 4 of LOCKOUT, OK (aux contact)              P-NORM   PL= 8 syms=23  36.096 ms | 28 21 05 00 40 52 37 02
+ACK 5 -> 4 of LOCKOUT, LKO_UNVERIFIED (demo)         P-NORM   PL= 8 syms=23  36.096 ms | 28 21 05 00 40 52 37 B2
+ISOLATED 4 -> 3, EVT 3, evidence AUX, cause SEL      P-NORM   PL= 8 syms=23  36.096 ms | 34 21 04 00 30 38 03 10
+ACK 3 -> 4 of ISOLATED, ISO_CONFIRMED                P-NORM   PL= 8 syms=23  36.096 ms | 28 21 03 00 40 71 38 76
+ACK 3 -> 4 of ISOLATED, RECLOSING                    P-NORM   PL= 8 syms=23  36.096 ms | 28 21 03 00 40 71 38 86
+ACK 3 -> 4 of ISOLATED, ISO_CONFLICT                 P-NORM   PL= 8 syms=23  36.096 ms | 28 21 03 00 40 71 38 96
+BF_REQ 4 -> 3 (phase 2), evidence FAILED             P-NORM   PL= 8 syms=23  36.096 ms | 3C 21 04 00 30 39 03 F0
+TIE_REQ 5 -> tie, EVT 3, T = 4, evidence AUX         P-NORM   PL= 9 syms=28  41.216 ms | 24 21 05 00 C0 53 03 04 10
+TRIP 4 -> LCU                                        P-NORM   PL=15 syms=33  46.336 ms | 1C 21 04 00 00 3A 03 01 07 30 26 05 80 16 09
+EVENT 3 -> LCU, RECLOSED (ARG = DN pole 4)           P-NORM   PL=12 syms=28  41.216 ms | 54 21 03 00 00 72 26 00 04 80 00 03
+EVENT 3 -> LCU, SKEW_MEAS vs DN pole 4: +0.40 ms     P-NORM   PL=12 syms=28  41.216 ms | 54 21 03 00 00 73 33 04 08 80 00 00
+EVENT 4 -> LCU, NV_RECOVERED                         P-NORM   PL=12 syms=28  41.216 ms | 54 21 04 00 00 3B 34 00 03 40 00 00
+METER_RPT house 4.3 -> LCU                           P-NORM   PL=19 syms=38  51.456 ms | 40 21 04 30 00 9C 00 12 D6 87 00 B0 9A 09 0E 01 9C 60 80
+CMD LCU -> 5: CLR_LOCKOUT                            P-NORM   PL=10 syms=28  41.216 ms | 9C 21 00 00 50 42 03 00 00 9E
+
+=== Windows ===
+SF6 NT=4 R=1: slot 18 guard 6.096 W 76 ms
+SF6 NT=4 R=2: slot 18 guard 6.096 W 148 ms
+SF6 NT=6 R=1: slot 18 guard 6.096 W 112 ms
+SF6 NT=6 R=2: slot 18 guard 6.096 W 220 ms
+SF7 NT=4 R=1: slot 37 W 152 ms
+SF7 NT=4 R=2: slot 37 W 300 ms
+
+=== timeline (a) ===
+{'W': 76.0, 'decide': 76.0, 'relay_cmd': 76.5, 'cleared': 91.5, 'tie_closed': 601.5}
+      77.8 -    113.9           4  LOCKOUT   4->5
+     115.9 -    152.0           5  ACK       5->4 OK
+     171.3 -    207.4           4  ISOLATED  4->3 evidence AUX/I0_VLIVE
+     209.4 -    245.5           3  ACK       3->4 ISO_CONFIRMED
+     279.8 -    321.0           5  TIE_REQ   5->tie
+     323.0 -    359.1         tie  ACK       tie->5 OK
+     402.4 -    448.7           4  TRIP      4->LCU
+     450.7 -    486.8         LCU  ACK       LCU->4 OK
+
+=== timeline (b) ===
+{'cleared': 91.5, 'reclosed': 407.9, 'sotf_end': 907.9, 'outage_3_4': 316.4, 'tie_closed': 601.5}
+      77.8 -    113.9           4  LOCKOUT   4->5
+     115.9 -    152.0           5  ACK       5->4 OK
+     168.3 -    204.4           3  LOCKOUT   3->4
+     206.4 -    242.5           4  ACK       4->3 OK (already open)
+     261.8 -    297.9           4  ISOLATED  4->3
+     299.9 -    336.0           3  ACK       3->4 RECLOSING
+     370.3 -    411.5           5  TIE_REQ   5->tie
+     413.5 -    449.6         tie  ACK       tie->5 OK
+     492.9 -    539.2           4  TRIP      4->LCU
+     541.2 -    577.3         LCU  ACK       LCU->4
+     629.6 -    676.0           3  TRIP      3->LCU (then EVENT RECLOSED)
+     678.0 -    714.1         LCU  ACK       LCU->3
+
+=== timeline (c) ===
+{'cleared_radio': 222.9, 'cleared_timer': 315.5, 't_bk3': 300}
+backup grading: [(1, 400), (2, 350), (3, 300), (4, 250), (5, 200)]
+      77.8 -    113.9           4  LOCKOUT   4->5
+     115.9 -    152.0           5  ACK       5->4 OK
+     171.3 -    207.4           4  ISOLATED  4->3 evidence CMD_ONLY (false)
+     209.4 -    245.5           3  ACK       3->4 ISO_CONFLICT
+     261.8 -    297.9           3  LOCKOUT   3->4
+     299.9 -    336.0           4  ACK       4->3 OK
+     364.3 -    400.4           3  ISOLATED  3->2
+     402.4 -    438.5           2  ACK       2->3 ISO_CONFIRMED
+     472.8 -    514.0           5  TIE_REQ   5->tie
+     516.0 -    552.1         tie  ACK       tie->5 OK
+
+=== timeline (e) ===
+{'t_reset': 80.0, 't_up': 85.0, 'boot': 7.5, 'ready': 92.5, 'resolved': 262.0}
+      93.8 -    129.9           4  LOCKOUT   4->5 (resumed from record)
+     131.9 -    168.0           5  ACK       5->4 OK
+     187.3 -    223.4           4  ISOLATED  4->3 (resumed)
+     225.4 -    261.5           3  ACK       3->4 ISO_CONFIRMED
+BLOCK slots: [(4.0, 15.9, 4, 0), (22.0, 33.9, 1, 1), (40.0, 51.9, 2, 2), (58.0, 69.9, 3, 3)]
+
+=== Budgets ===
+('demo (Basys 3 + radio + relay)', 0.005) 5.0
+('demo (Basys 3 + radio + relay)', 0.01) 10.0
+('demo (Basys 3 + radio + relay)', 0.02) 20.0
+('ASIC node (radio TX + relay + logic)', 0.005) 2.0
+('ASIC node (radio TX + relay + logic)', 0.01) 4.0
+('ASIC node (radio TX + relay + logic)', 0.02) 8.0
+battery {'e_wh': 6.12, 'asic_with': 0.505, 'asic_wo': 0.10500000000000001, 'demo': 2.205, 'h_asic_with': 12.118811881188119, 'h_asic_wo': 58.285714285714285, 'h_demo': 2.7755102040816326, 'prot_j': 0.6, 'prot_mwh': 0.16666666666666666}
+supercap {'e_latch': 1.68, 'e_nonlatch': 5.68, 'c_latch': 0.18823529411764708, 'c_nonlatch': 0.6364145658263306}
+nv {'fram_16': 0.4275, 'ee_8page': 10.4275, 'ee_16page': 5.4275, 'ee_life_days_1s': 11.574074074074074}
+
+=== NV record examples ===
+W1 5A 01 18 00 03 00 00 00 00 00 07 30 00 00 00 BB
+W2 5A 02 3A E1 03 00 00 00 00 00 07 30 00 00 00 E1
+ping-pong selection + torn-write fallback: OK
+
+=== v0.3: BLOCK slot sizing per profile (skew 3 ms, turnaround 0.5, margin 2, T0 4, 4 turns) ===
+SF7-EXPL-BLOCK  BLOCK  30.976 ms  slot  37  W1   152  W2   300 ms
+P-FAULT         BLOCK  11.904 ms  slot  18  W1    76  W2   148 ms
+P-FSK           BLOCK   2.305 ms  slot   8  W1    36  W2    68 ms
+FSK frame times: BLOCK 2.240 ms, 8-B 3.040 ms, 16-B TEST 4.320 ms; TS_TR 65 us
+SF7 16-B TEST 51.456 ms; SF6 3-B TEST 11.904 ms
+
+=== v0.3: worst clearing time vs poles (t_min 20, CTI 50, relay 15 ms; ASSUMPTIONS) ===
+  N | graded | SF6 1 copy | FSK 1 copy | FSK 2 copies   (ms)
+  2 |     85 |         91 |         51 |           83
+  3 |    135 |         91 |         51 |           83
+  5 |    235 |         91 |         51 |           83
+ 10 |    485 |         91 |         51 |           83
+ 25 |   1235 |         91 |         51 |           83
+
+=== v0.3: backup base check (W + relay 15 + cancel 60 + margin 10) ===
+P-FAULT  R=1: W   76 ms -> backup base >=  161 ms
+P-FAULT  R=2: W  148 ms -> backup base >=  233 ms
+P-FSK    R=1: W   36 ms -> backup base >=  121 ms
+P-FSK    R=2: W   68 ms -> backup base >=  153 ms
+
+=== v0.3: per-turn LOCKOUT offset needed (LOCKOUT + 1 ms + ACK + skew 3 + margin 1; MODEL; RTL: IFS_TURN_FSK_US 12 ms, IFS_TURN_SF7_US 78 ms) ===
+P-FSK    8-B frame   3.105 ms, exchange   7.210 ms, need  11.210 ms -> offset 12 ms
+P-NORM   8-B frame  36.096 ms, exchange  73.192 ms, need  77.192 ms -> offset 78 ms
+
+=== v0.3 frames ===
+TEST pole 1 seq 0 (bring-up)                         P-NORM   PL=16  51.456 ms | F8 21 01 0F FF 00 00 00 A5 9E D3 14 49 82 C7 38
+TEST pole 2 seq 0x1234 (bring-up)                    P-NORM   PL=16  51.456 ms | F8 21 02 0F FF 34 12 34 91 CA 0F 40 85 FE 33 74
+TEST SF6 seq 0xC7 (bring-up)                         P-FAULT  PL= 3  11.904 ms | F8 C7 9D
+ACK 5 -> 4 of LOCKOUT, OK_DUP                        P-FSK    PL= 8   3.040 ms | 28 21 05 00 40 53 37 12
+EVENT 5 -> LCU, SUPPLY_LOST (ARG = UP pole 4)        P-NORM   PL=12  41.216 ms | 54 21 05 00 00 54 37 00 04 00 00 00
+BLOCK pole 5 -> upstream (FSK, protection channel)   P-FSK    PL= 3   2.240 ms | 08 21 05
+LOCKOUT 4 -> 5 (FSK, protection channel)             P-FSK    PL= 8   3.040 ms | 14 21 04 00 50 38 04 00
+wrote pkt_vectors.hex

@@ -1,0 +1,7 @@
+# chip_gls_tb (GLS, gls_full12_max_boot): lora_pole_chip final netlist, 20 MHz, straps pole 0x5A, eol 1, chan 2
+- reset released -> SX127x NRESET pulse + wait -> RegVersion (0x42) read through the SPI pads at 6.216 ms, MISO 0x12 (radio model): PASS
+- Teensy frames on teensy_rx_PAD (6400/s from 0.05 ms) -> link_ok 1 at 0.138 ms (internal net u_core.u_mc.link_ok): PASS
+- first status line on uart_tx_PAD complete at 9.520 ms: 'V 000001 000000 00005A 000022 008CA0' (radio_ok 1, pole 0x5A and cfg 0x22 from the strap pads, W 36 ms): PASS
+- 32 SPI transactions on the pads
+- 1 UART lines in 9.5 ms
+PASS chip_gls_tb

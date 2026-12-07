@@ -1,0 +1,9 @@
+# sensed_tb G3 (RTL-SIM): demo top x2, board A SW13 = 0 with Teensy frames (V 13.4 V RMS; 10 ohm 1.30 A, 5 ohm 2.56 A, 3.3 ohm 3.75 A RMS), board B NO_ADC; W = 36 ms (FSK); contacts 10 ms operate / 5 ms release (ASSUMED)
+# inception = first Teensy sample with the new current; window start = A's ioc_start; decision = ev_decide; command = relay_close falls; relay = relay_en falls (contacts open 5 ms later)
+- first rearm ('U'): B relay closed after 0.010 ms (NO_ADC), A relay closed after 1010.938 ms (core trip_fsm WAIT_V -> CLOSED after START_DLY = 50 healthy 20 ms blocks); core state 2 (CLOSED = 2)
+| case | inception -> window start (ms) | window start -> decision (ms, sim) | D line dec_us (ms) | inception -> decision (ms) | inception -> relay command (ms) | inception -> relay_en low (ms) | relay command -> ACK (ms, A line) | end state |
+|---|---|---|---|---|---|---|---|---|
+| SOC 5 ohm, inception 13 samples (2.0 ms) into a block | 17.907 | 36.000 | 36.000 | 53.906 | 53.906 | 53.906 | 34.436 (1 att, status 11) | A OPEN, B LOCKED |
+| SOC 5 ohm, inception 90 samples (14.1 ms) into a block | 25.875 | 36.000 | 36.000 | 61.875 | 61.875 | 61.875 | 34.436 (1 att, status 11) | A OPEN, B LOCKED |
+- beyond B (5 ohm persisting, B SEES_FAULT = 1): window start 17.907 ms after inception on A, B 30 ns after A (JC wire); B decision SEL 36.000 ms after its window start (D 36.000 ms), B relay command open; A at W: BLOCKED (BLOCK seen); A backup 471.000 ms after its window start (D line 471.000 ms, cause BACKUP), 488.906 ms after inception; A relay command open, no LOCKOUT from a backup trip: PASS
+PASS sensed_tb G3

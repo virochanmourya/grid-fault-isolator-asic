@@ -1,0 +1,30 @@
+# private working notes (never part of the project)
+.notes/
+# simulation and lint build output (SIM_OUT defaults to /tmp/$USER/..., these catch local runs)
+sim/work/
+sim/logs/
+xsim.dir/
+*.jou
+*.pb
+*.wdb
+.Xil/
+# fresh Vivado builds (build.tcl output). The hardware-tested bitstreams and their reports are in
+# fpga/bitstreams/ and ARE part of the project: do not add *.bit, *.rpt or *.log patterns here.
+fpga/build/
+*.dcp
+vivado*.str
+clockInfo.txt
+tight_setup_hold_pins.txt
+# uncompressed copies made by gunzip -k in the shipped sign-off folder (GLS / KLayout viewing)
+asic/gf180_chip/signoff/full12/final/gds/lora_pole_chip.gds
+asic/gf180_chip/signoff/full12/final/nl/lora_pole_chip.nl.v
+asic/gf180_chip/signoff/full12/final/sdf/*/*.sdf
+asic/gf180_chip/signoff/full16/final/gds/lora_pole_chip.gds
+asic/gf180_chip/signoff/full16/final/nl/lora_pole_chip.nl.v
+asic/gf180_chip/signoff/full16/final/sdf/*/*.sdf
+asic/efuse/build13/efuse_bank24.gds
+# python
+__pycache__/
+# raw hardware logs written by the host tools (tools/*.py); not part of the project
+sim/results/hw_logs/*
+!sim/results/hw_logs/.gitkeep

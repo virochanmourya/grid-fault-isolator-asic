@@ -1,0 +1,29 @@
+# node_line_tb N=5 (RTL-SIM): lora_node x 5 + behavioural SX127x, one collision domain,
+# no capture effect; fault current stops 10 ms after the relay command (ASSUMED);
+# times from fault inception. Backup grading: t_bk = W + 85 ms + (8 - pos) x 50 ms.
+RTL-SIM                 fault after pole 1 F=1  FSK 1 copy 5 turns | opened {1 2 } | W  44 ms | trip decision 43.999 ms | fault cleared 53.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 34.442 ms after relay command, 1 attempt(s)
+DETAIL                  fault after pole 1 | p1 cause 0 lko_st 1 att 1 ack 34.442 ms lko tx 1 rx 0; p2 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+RTL-SIM                 fault after pole 2 F=2  FSK 1 copy 5 turns | opened {2 3 } | W  44 ms | trip decision 43.999 ms | fault cleared 53.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 46.442 ms after relay command, 1 attempt(s)
+DETAIL                  fault after pole 2 | p2 cause 0 lko_st 1 att 1 ack 46.442 ms lko tx 1 rx 0; p3 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+RTL-SIM                 fault after pole 3 F=3  FSK 1 copy 5 turns | opened {3 4 } | W  44 ms | trip decision 43.999 ms | fault cleared 53.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL                  fault after pole 3 | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+RTL-SIM                 fault after pole 4 F=4  FSK 1 copy 5 turns | opened {4 5 } | W  44 ms | trip decision 43.999 ms | fault cleared 53.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 70.442 ms after relay command, 1 attempt(s)
+DETAIL                  fault after pole 4 | p4 cause 0 lko_st 1 att 1 ack 70.442 ms lko tx 1 rx 0; p5 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+RTL-SIM                 fault after pole 5 F=5  FSK 1 copy 5 turns | opened {5 } | W  44 ms | trip decision 43.999 ms | fault cleared 53.999 ms | LOCKOUT none (end of line)
+DETAIL                  fault after pole 5 | p5 cause 0 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 0; frames lost on air (incl. forced drops) 0
+RTL-SIM        fault after pole 5, 4 turns F=5  FSK 1 copy 4 turns | opened {4 5 } | (outcome checked against the expected over-trip)
+DETAIL         fault after pole 5, 4 turns | p4 cause 0 lko_st 1 att 1 ack 22.442 ms lko tx 1 rx 0; p5 cause 0 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 5
+RTL-SIM         fault after 3, skew 0-3 ms F=3  FSK 1 copy 5 turns | opened {3 4 } | W  44 ms | trip decision 46.336 ms | fault cleared 56.336 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL          fault after 3, skew 0-3 ms | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+RTL-SIM            fault after 3, 2 copies F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 83.999 ms | fault cleared 93.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL             fault after 3, 2 copies | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+RTL-SIM   fault after 3, BLOCK lost (1 cp) F=3  FSK 1 copy 5 turns | opened {2 3 4 } | (outcome checked against the expected over-trip)
+DETAIL    fault after 3, BLOCK lost (1 cp) | p2 cause 0 lko_st 1 att 1 ack 46.442 ms lko tx 1 rx 0; p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 1; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+RTL-SIM   fault after 2, BLOCK lost (1 cp) F=2  FSK 1 copy 5 turns | opened {1 2 3 } | (outcome checked against the expected over-trip)
+DETAIL    fault after 2, BLOCK lost (1 cp) | p1 cause 0 lko_st 1 att 1 ack 34.442 ms lko tx 1 rx 0; p2 cause 0 lko_st 1 att 1 ack 46.442 ms lko tx 1 rx 1; p3 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+RTL-SIM   fault after 3, BLOCK lost (2 cp) F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 83.999 ms | fault cleared 93.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL    fault after 3, BLOCK lost (2 cp) | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+RTL-SIM        fault after 2, LOCKOUT lost F=2  FSK 1 copy 5 turns | opened {2 3 } | W  44 ms | trip decision 43.999 ms | fault cleared 53.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 88.650 ms after relay command, 2 attempt(s)
+DETAIL         fault after 2, LOCKOUT lost | p2 cause 0 lko_st 1 att 2 ack 88.650 ms lko tx 2 rx 0; p3 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+RTL-SIM    fault after 3, SF6/SF7 fallback F=3  SF6 1 copy 5 turns | opened {3 4 } | W  94 ms | trip decision 93.999 ms | fault cleared 103.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 322.564 ms after relay command, 1 attempt(s)
+DETAIL     fault after 3, SF6/SF7 fallback | p3 cause 0 lko_st 1 att 1 ack 322.564 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0

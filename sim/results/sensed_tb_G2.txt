@@ -1,0 +1,10 @@
+# sensed_tb G2 (RTL-SIM): demo top x2, board A SW13 = 0 with Teensy frames (V 13.4 V RMS; 10 ohm 1.30 A, 5 ohm 2.56 A, 3.3 ohm 3.75 A RMS), board B NO_ADC; W = 36 ms (FSK); contacts 10 ms operate / 5 ms release (ASSUMED)
+# inception = first Teensy sample with the new current; window start = A's ioc_start; decision = ev_decide; command = relay_close falls; relay = relay_en falls (contacts open 5 ms later)
+- first rearm ('U'): B relay closed after 0.010 ms (NO_ADC), A relay closed after 1010.938 ms (core trip_fsm WAIT_V -> CLOSED after START_DLY = 50 healthy 20 ms blocks); core state 2 (CLOSED = 2)
+| case | inception -> window start (ms) | window start -> decision (ms, sim) | D line dec_us (ms) | inception -> decision (ms) | inception -> relay command (ms) | inception -> relay_en low (ms) | relay command -> ACK (ms, A line) | end state |
+|---|---|---|---|---|---|---|---|---|
+| IOC 3.3 ohm, inception at 90 deg | 0.246 | 35.999 | 36.000 | 36.246 | 36.246 | 36.246 | 34.436 (1 att, status 11) | A OPEN, B LOCKED |
+| IOC 3.3 ohm, inception at 0 deg | 3.371 | 35.999 | 36.000 | 39.371 | 39.371 | 39.371 | 34.436 (1 att, status 11) | A OPEN, B LOCKED |
+| IOC 3.3 ohm, inception at 129 deg | 6.184 | 35.999 | 36.000 | 42.183 | 42.183 | 42.183 | 34.436 (1 att, status 11) | A OPEN, B LOCKED |
+- link loss (frames stop on the healthy load): A's relay opened 1.999 ms after the last frame (core LINK -> TRIP_AR); prot_fsm stays ARMED with the relay command closed, no window, no radio message on either board, B's relay stays closed: PASS. Reclose after the frames return (RECLOSE_DLY = 250 blocks = 5 s): NOT RUN in sim.
+PASS sensed_tb G2

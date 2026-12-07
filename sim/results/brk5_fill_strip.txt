@@ -1,0 +1,8 @@
+# brk5 filler-order strips (asic/gf180_chip/brk5_fill_strip.py), KLayout 0.30.12 gf180mcuD main deck (klayout_drc.sh, variant D, deep), 5 Dec 2026 00:02-00:06; CALCULATED
+# strip = in_c | west fillers (um widths, west to east) | brk5 | 10 10 5 1 1 1 | dvss; CUP.3 = pad-cell waiver class
+A_full15       west [10 10 5 1 1 1  ]: CUP.3 174, M1.2b 1  M1.2b at ['edge-pair: (98.088,68.35;98.385,68.35)/(98.682,68.395;98.385,68.395)']
+B_fill5_next   west [10 10 1 1 1 5  ]: CUP.3 174
+C_3x10         west [10 10 10       ]: CUP.3 174
+D_23           west [10 10 1 1 1    ]: CUP.3 174
+E_10_next      west [5 1 1 1 10 10  ]: CUP.3 174
+Chosen for full16: B (fill5 against the brk5, same gap). full16 KLayout main: M1.2b 0.

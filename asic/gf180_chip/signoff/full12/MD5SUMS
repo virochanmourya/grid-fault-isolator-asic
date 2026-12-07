@@ -1,0 +1,11 @@
+# md5 of the original (uncompressed) files in run full12 and of the shipped .gz files
+# original:
+7dce52c466b3c9d33a35461b6c87cb7d  gds/lora_pole_chip.gds
+b1be6fee1cb825b7e728dca8fb98490c  nl/lora_pole_chip.nl.v
+4a361323477b1e156d5e710383184e09  sdf/max_ss_125C_3v00/lora_pole_chip__max_ss_125C_3v00.sdf
+027f9f3921b02eab77dab6bd263421df  sdf/min_ff_n40C_3v60/lora_pole_chip__min_ff_n40C_3v60.sdf
+# shipped (.gz, gunzip -k restores the original):
+adbd44392b902cdccc892fcf2facd60e  gds/lora_pole_chip.gds.gz
+001f652e10efd08b75d2854d7bfa916e  nl/lora_pole_chip.nl.v.gz
+616dd7c6ab16c30b4dbd45539ea131b2  sdf/max_ss_125C_3v00/lora_pole_chip__max_ss_125C_3v00.sdf.gz
+94df8d92016f2c8e2c1e9b8b7c70803b  sdf/min_ff_n40C_3v60/lora_pole_chip__min_ff_n40C_3v60.sdf.gz

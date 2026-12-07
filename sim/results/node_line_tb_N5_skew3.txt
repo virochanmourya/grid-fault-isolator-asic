@@ -1,0 +1,138 @@
+# node_line_tb N=5 skew sweep 3 (RTL-SIM,  1-9 ms grid): fixed detection skew, pole 3 (the pole that must trip) detects s ms after poles 1 and 2; fault current stops 10 ms after
+# a relay opens (ASSUMED); a pole whose detection time falls after that never detects. W (own) = 44 ms
+# (FSK, 1 copy), 84 ms (2 copies), 94 ms (SF6 window). SET OK = opened set as without skew.
+RTL-SIM                      fault after 3 F=3  FSK 1 copy 5 turns | opened {3 4 } | W  44 ms | trip decision 44.999 ms | fault cleared 54.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL                       fault after 3 | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP                        fault after 3 | skew  1 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM                      fault after 3 F=3  FSK 1 copy 5 turns | opened {3 4 } | W  44 ms | trip decision 45.999 ms | fault cleared 55.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL                       fault after 3 | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP                        fault after 3 | skew  2 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM                      fault after 3 F=3  FSK 1 copy 5 turns | opened {3 4 } | W  44 ms | trip decision 46.999 ms | fault cleared 56.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL                       fault after 3 | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP                        fault after 3 | skew  3 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM                      fault after 3 F=3  FSK 1 copy 5 turns | opened {3 4 } | W  44 ms | trip decision 47.999 ms | fault cleared 57.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL                       fault after 3 | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP                        fault after 3 | skew  4 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM                      fault after 3 F=3  FSK 1 copy 5 turns | opened {3 4 } | W  44 ms | trip decision 48.999 ms | fault cleared 58.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL                       fault after 3 | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP                        fault after 3 | skew  5 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM                      fault after 3 F=3  FSK 1 copy 5 turns | opened {3 4 } | W  44 ms | trip decision 49.999 ms | fault cleared 59.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL                       fault after 3 | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP                        fault after 3 | skew  6 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM                      fault after 3 F=3  FSK 1 copy 5 turns | opened {3 4 } | W  44 ms | trip decision 50.999 ms | fault cleared 60.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL                       fault after 3 | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP                        fault after 3 | skew  7 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM                      fault after 3 F=3  FSK 1 copy 5 turns | opened {3 4 } | W  44 ms | trip decision 51.999 ms | fault cleared 61.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL                       fault after 3 | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP                        fault after 3 | skew  8 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM                      fault after 3 F=3  FSK 1 copy 5 turns | opened {3 4 } | W  44 ms | trip decision 52.999 ms | fault cleared 62.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL                       fault after 3 | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP                        fault after 3 | skew  9 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM            fault after 3, 2 copies F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 84.999 ms | fault cleared 94.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL             fault after 3, 2 copies | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP              fault after 3, 2 copies | skew  1 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM            fault after 3, 2 copies F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 85.999 ms | fault cleared 95.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL             fault after 3, 2 copies | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP              fault after 3, 2 copies | skew  2 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM            fault after 3, 2 copies F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 86.999 ms | fault cleared 96.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL             fault after 3, 2 copies | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP              fault after 3, 2 copies | skew  3 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM            fault after 3, 2 copies F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 87.999 ms | fault cleared 97.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL             fault after 3, 2 copies | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP              fault after 3, 2 copies | skew  4 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM            fault after 3, 2 copies F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 88.999 ms | fault cleared 98.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL             fault after 3, 2 copies | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP              fault after 3, 2 copies | skew  5 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM            fault after 3, 2 copies F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 89.999 ms | fault cleared 99.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL             fault after 3, 2 copies | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP              fault after 3, 2 copies | skew  6 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM            fault after 3, 2 copies F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 90.999 ms | fault cleared 100.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL             fault after 3, 2 copies | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP              fault after 3, 2 copies | skew  7 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM            fault after 3, 2 copies F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 91.999 ms | fault cleared 101.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL             fault after 3, 2 copies | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP              fault after 3, 2 copies | skew  8 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM            fault after 3, 2 copies F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 92.999 ms | fault cleared 102.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL             fault after 3, 2 copies | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP              fault after 3, 2 copies | skew  9 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM   fault after 3, BLOCK lost (1 cp) F=3  FSK 1 copy 5 turns | opened {2 3 4 } | (outcome checked against the expected over-trip)
+DETAIL    fault after 3, BLOCK lost (1 cp) | p2 cause 0 lko_st 1 att 1 ack 46.442 ms lko tx 1 rx 0; p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 1; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+SWEEP     fault after 3, BLOCK lost (1 cp) | skew  1 ms (   pole 3 late) | opened {2 3 4 } expected {2 3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p3 in LKO_PEND; p4 in ARMED;
+RTL-SIM   fault after 3, BLOCK lost (1 cp) F=3  FSK 1 copy 5 turns | opened {2 3 4 } | (outcome checked against the expected over-trip)
+DETAIL    fault after 3, BLOCK lost (1 cp) | p2 cause 0 lko_st 1 att 1 ack 46.442 ms lko tx 1 rx 0; p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 1; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+SWEEP     fault after 3, BLOCK lost (1 cp) | skew  2 ms (   pole 3 late) | opened {2 3 4 } expected {2 3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p3 in LKO_PEND; p4 in ARMED;
+RTL-SIM   fault after 3, BLOCK lost (1 cp) F=3  FSK 1 copy 5 turns | opened {2 3 4 } | (outcome checked against the expected over-trip)
+DETAIL    fault after 3, BLOCK lost (1 cp) | p2 cause 0 lko_st 1 att 1 ack 46.442 ms lko tx 1 rx 0; p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 1; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+SWEEP     fault after 3, BLOCK lost (1 cp) | skew  3 ms (   pole 3 late) | opened {2 3 4 } expected {2 3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p3 in LKO_PEND; p4 in ARMED;
+RTL-SIM   fault after 3, BLOCK lost (1 cp) F=3  FSK 1 copy 5 turns | opened {2 3 4 } | (outcome checked against the expected over-trip)
+DETAIL    fault after 3, BLOCK lost (1 cp) | p2 cause 0 lko_st 1 att 1 ack 46.442 ms lko tx 1 rx 0; p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 1; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+SWEEP     fault after 3, BLOCK lost (1 cp) | skew  4 ms (   pole 3 late) | opened {2 3 4 } expected {2 3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p3 in LKO_PEND; p4 in ARMED;
+RTL-SIM   fault after 3, BLOCK lost (1 cp) F=3  FSK 1 copy 5 turns | opened {2 3 4 } | (outcome checked against the expected over-trip)
+DETAIL    fault after 3, BLOCK lost (1 cp) | p2 cause 0 lko_st 1 att 1 ack 46.442 ms lko tx 1 rx 0; p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 1; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+SWEEP     fault after 3, BLOCK lost (1 cp) | skew  5 ms (   pole 3 late) | opened {2 3 4 } expected {2 3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p3 in LKO_PEND; p4 in ARMED;
+RTL-SIM   fault after 3, BLOCK lost (1 cp) F=3  FSK 1 copy 5 turns | opened {2 3 4 } | (outcome checked against the expected over-trip)
+DETAIL    fault after 3, BLOCK lost (1 cp) | p2 cause 0 lko_st 1 att 1 ack 46.442 ms lko tx 1 rx 0; p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 1; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+SWEEP     fault after 3, BLOCK lost (1 cp) | skew  6 ms (   pole 3 late) | opened {2 3 4 } expected {2 3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p3 in LKO_PEND; p4 in ARMED;
+RTL-SIM   fault after 3, BLOCK lost (1 cp) F=3  FSK 1 copy 5 turns | opened {2 3 4 } | (outcome checked against the expected over-trip)
+DETAIL    fault after 3, BLOCK lost (1 cp) | p2 cause 0 lko_st 1 att 1 ack 46.442 ms lko tx 1 rx 0; p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 1; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+SWEEP     fault after 3, BLOCK lost (1 cp) | skew  7 ms (   pole 3 late) | opened {2 3 4 } expected {2 3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p3 in LKO_PEND; p4 in ARMED;
+RTL-SIM   fault after 3, BLOCK lost (1 cp) F=3  FSK 1 copy 5 turns | opened {2 3 4 } | (outcome checked against the expected over-trip)
+DETAIL    fault after 3, BLOCK lost (1 cp) | p2 cause 0 lko_st 1 att 1 ack 46.442 ms lko tx 1 rx 0; p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 1; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+SWEEP     fault after 3, BLOCK lost (1 cp) | skew  8 ms (   pole 3 late) | opened {2 3 4 } expected {2 3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p3 in LKO_PEND; p4 in ARMED;
+RTL-SIM   fault after 3, BLOCK lost (1 cp) F=3  FSK 1 copy 5 turns | opened {2 3 4 } | (outcome checked against the expected over-trip)
+DETAIL    fault after 3, BLOCK lost (1 cp) | p2 cause 0 lko_st 1 att 1 ack 46.442 ms lko tx 1 rx 0; p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 1; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+SWEEP     fault after 3, BLOCK lost (1 cp) | skew  9 ms (   pole 3 late) | opened {2 3 4 } expected {2 3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p3 in LKO_PEND; p4 in ARMED;
+RTL-SIM   fault after 3, BLOCK lost (2 cp) F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 84.999 ms | fault cleared 94.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL    fault after 3, BLOCK lost (2 cp) | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+SWEEP     fault after 3, BLOCK lost (2 cp) | skew  1 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM   fault after 3, BLOCK lost (2 cp) F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 85.999 ms | fault cleared 95.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL    fault after 3, BLOCK lost (2 cp) | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+SWEEP     fault after 3, BLOCK lost (2 cp) | skew  2 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM   fault after 3, BLOCK lost (2 cp) F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 86.999 ms | fault cleared 96.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL    fault after 3, BLOCK lost (2 cp) | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+SWEEP     fault after 3, BLOCK lost (2 cp) | skew  3 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM   fault after 3, BLOCK lost (2 cp) F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 87.999 ms | fault cleared 97.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL    fault after 3, BLOCK lost (2 cp) | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+SWEEP     fault after 3, BLOCK lost (2 cp) | skew  4 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM   fault after 3, BLOCK lost (2 cp) F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 88.999 ms | fault cleared 98.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL    fault after 3, BLOCK lost (2 cp) | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+SWEEP     fault after 3, BLOCK lost (2 cp) | skew  5 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM   fault after 3, BLOCK lost (2 cp) F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 89.999 ms | fault cleared 99.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL    fault after 3, BLOCK lost (2 cp) | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+SWEEP     fault after 3, BLOCK lost (2 cp) | skew  6 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM   fault after 3, BLOCK lost (2 cp) F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 90.999 ms | fault cleared 100.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL    fault after 3, BLOCK lost (2 cp) | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+SWEEP     fault after 3, BLOCK lost (2 cp) | skew  7 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM   fault after 3, BLOCK lost (2 cp) F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 91.999 ms | fault cleared 101.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL    fault after 3, BLOCK lost (2 cp) | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+SWEEP     fault after 3, BLOCK lost (2 cp) | skew  8 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM   fault after 3, BLOCK lost (2 cp) F=3  FSK 2 copy 5 turns | opened {3 4 } | W  84 ms | trip decision 92.999 ms | fault cleared 102.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 58.442 ms after relay command, 1 attempt(s)
+DETAIL    fault after 3, BLOCK lost (2 cp) | p3 cause 0 lko_st 1 att 1 ack 58.442 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 1
+SWEEP     fault after 3, BLOCK lost (2 cp) | skew  9 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM    fault after 3, SF6/SF7 fallback F=3  SF6 1 copy 5 turns | opened {3 4 } | W  94 ms | trip decision 94.999 ms | fault cleared 104.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 322.564 ms after relay command, 1 attempt(s)
+DETAIL     fault after 3, SF6/SF7 fallback | p3 cause 0 lko_st 1 att 1 ack 322.564 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP      fault after 3, SF6/SF7 fallback | skew  1 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM    fault after 3, SF6/SF7 fallback F=3  SF6 1 copy 5 turns | opened {3 4 } | W  94 ms | trip decision 95.999 ms | fault cleared 105.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 322.564 ms after relay command, 1 attempt(s)
+DETAIL     fault after 3, SF6/SF7 fallback | p3 cause 0 lko_st 1 att 1 ack 322.564 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP      fault after 3, SF6/SF7 fallback | skew  2 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM    fault after 3, SF6/SF7 fallback F=3  SF6 1 copy 5 turns | opened {3 4 } | W  94 ms | trip decision 96.999 ms | fault cleared 106.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 322.564 ms after relay command, 1 attempt(s)
+DETAIL     fault after 3, SF6/SF7 fallback | p3 cause 0 lko_st 1 att 1 ack 322.564 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP      fault after 3, SF6/SF7 fallback | skew  3 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM    fault after 3, SF6/SF7 fallback F=3  SF6 1 copy 5 turns | opened {3 4 } | W  94 ms | trip decision 97.999 ms | fault cleared 107.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 322.564 ms after relay command, 1 attempt(s)
+DETAIL     fault after 3, SF6/SF7 fallback | p3 cause 0 lko_st 1 att 1 ack 322.564 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP      fault after 3, SF6/SF7 fallback | skew  4 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM    fault after 3, SF6/SF7 fallback F=3  SF6 1 copy 5 turns | opened {3 4 } | W  94 ms | trip decision 98.999 ms | fault cleared 108.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 322.564 ms after relay command, 1 attempt(s)
+DETAIL     fault after 3, SF6/SF7 fallback | p3 cause 0 lko_st 1 att 1 ack 322.564 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP      fault after 3, SF6/SF7 fallback | skew  5 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM    fault after 3, SF6/SF7 fallback F=3  SF6 1 copy 5 turns | opened {3 4 } | W  94 ms | trip decision 99.999 ms | fault cleared 109.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 322.564 ms after relay command, 1 attempt(s)
+DETAIL     fault after 3, SF6/SF7 fallback | p3 cause 0 lko_st 1 att 1 ack 322.564 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP      fault after 3, SF6/SF7 fallback | skew  6 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM    fault after 3, SF6/SF7 fallback F=3  SF6 1 copy 5 turns | opened {3 4 } | W  94 ms | trip decision 100.999 ms | fault cleared 110.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 322.564 ms after relay command, 1 attempt(s)
+DETAIL     fault after 3, SF6/SF7 fallback | p3 cause 0 lko_st 1 att 1 ack 322.564 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP      fault after 3, SF6/SF7 fallback | skew  7 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM    fault after 3, SF6/SF7 fallback F=3  SF6 1 copy 5 turns | opened {3 4 } | W  94 ms | trip decision 101.999 ms | fault cleared 111.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 322.564 ms after relay command, 1 attempt(s)
+DETAIL     fault after 3, SF6/SF7 fallback | p3 cause 0 lko_st 1 att 1 ack 322.564 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP      fault after 3, SF6/SF7 fallback | skew  8 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;
+RTL-SIM    fault after 3, SF6/SF7 fallback F=3  SF6 1 copy 5 turns | opened {3 4 } | W  94 ms | trip decision 102.999 ms | fault cleared 112.999 ms | LOCKOUT ACK (LKO_UNVERIFIED) 322.564 ms after relay command, 1 attempt(s)
+DETAIL     fault after 3, SF6/SF7 fallback | p3 cause 0 lko_st 1 att 1 ack 322.564 ms lko tx 1 rx 0; p4 cause 4 lko_st 0 att 0 ack 0.000 ms lko tx 0 rx 1; frames lost on air (incl. forced drops) 0
+SWEEP      fault after 3, SF6/SF7 fallback | skew  9 ms (   pole 3 late) | opened {3 4 } expected {3 4 } |    SET OK | other checks failed 0 | LOCKOUT received: p4 in ARMED;

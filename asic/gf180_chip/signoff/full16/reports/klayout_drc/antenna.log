@@ -1,0 +1,80 @@
+2026-12-05 00:39:29 +0530: Memory Usage (421820K) : Starting running GF180MCU Klayout DRC runset on /opt/asic/lora_pole_chip/runs/full16/final/gds/lora_pole_chip.gds
+2026-12-05 00:39:29 +0530: Memory Usage (421820K) : Ruby Version for klayout: 3.0.7
+2026-12-05 00:39:30 +0530: Memory Usage (500792K) : Loading database to memory is complete.
+2026-12-05 00:39:30 +0530: Memory Usage (500792K) : GF180MCU Klayout antenna DRC runset output at: /opt/asic/lora_pole_chip/drc_klayout_full16/lora_pole_chip_antenna.lyrdb
+2026-12-05 00:39:30 +0530: Memory Usage (500792K) : Evaluate switches.
+2026-12-05 00:39:30 +0530: Memory Usage (500792K) : Number of threads to use 4
+2026-12-05 00:39:30 +0530: Memory Usage (500792K) : Verbose mode: false
+2026-12-05 00:39:30 +0530: Memory Usage (500792K) : deep mode is enabled.
+2026-12-05 00:39:30 +0530: Memory Usage (500792K) : METAL_TOP Selected is 11K
+2026-12-05 00:39:30 +0530: Memory Usage (500792K) : METAL_STACK Selected is 5LM
+2026-12-05 00:39:30 +0530: Memory Usage (500792K) : MIM Option selected: B
+2026-12-05 00:39:30 +0530: Memory Usage (500792K) : Read in polygons from layers.
+2026-12-05 00:39:30 +0530: Memory Usage (506040K) : nwell has 78177 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (506296K) : comp has 204385 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (506296K) : dualgate has 87092 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (506424K) : poly2 has 256127 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (506424K) : nplus has 88382 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (506424K) : pplus has 94566 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (508856K) : contact has 3132719 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (511160K) : metal1 has 835602 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (511160K) : metal1_label has 0 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (511160K) : metal1_slot has 0 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (511160K) : metal1_blk has 0 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (514744K) : via1 has 846392 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (517304K) : metal2 has 169344 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (517304K) : metal2_label has 55 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (517304K) : metal2_slot has 0 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (517304K) : metal2_blk has 0 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (519608K) : via2 has 1209737 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (520632K) : metal3 has 89218 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (520632K) : metal3_label has 1 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (520632K) : metal3_slot has 0 polygons
+2026-12-05 00:39:30 +0530: Memory Usage (520632K) : metal3_blk has 0 polygons
+2026-12-05 00:39:31 +0530: Memory Usage (524088K) : via3 has 4190336 polygons
+2026-12-05 00:39:31 +0530: Memory Usage (524088K) : metal4 has 59725 polygons
+2026-12-05 00:39:31 +0530: Memory Usage (524088K) : metal4_label has 30 polygons
+2026-12-05 00:39:31 +0530: Memory Usage (524088K) : metal4_slot has 0 polygons
+2026-12-05 00:39:31 +0530: Memory Usage (524088K) : metal4_blk has 0 polygons
+2026-12-05 00:39:31 +0530: Memory Usage (525496K) : via4 has 3497539 polygons
+2026-12-05 00:39:31 +0530: Memory Usage (525496K) : metal5 has 33065 polygons
+2026-12-05 00:39:31 +0530: Memory Usage (525496K) : metal5_label has 45 polygons
+2026-12-05 00:39:31 +0530: Memory Usage (525496K) : metal5_slot has 0 polygons
+2026-12-05 00:39:31 +0530: Memory Usage (525496K) : metal5_blk has 0 polygons
+2026-12-05 00:39:31 +0530: Memory Usage (525496K) : res_mk has 560 polygons
+2026-12-05 00:39:31 +0530: Memory Usage (525496K) : fusetop has 0 polygons
+2026-12-05 00:39:31 +0530: Memory Usage (525496K) : No polygons on fusetop layer, MIM antenna checks will be skipped.
+2026-12-05 00:39:31 +0530: Memory Usage (525496K) : Starting GF180MCU ANTENNA layer derivations.
+2026-12-05 00:39:35 +0530: Memory Usage (617652K) : Starting GF180MCU ANTENNA DRC rules.
+2026-12-05 00:39:35 +0530: Memory Usage (617652K) : Construct connectivity for POLY
+2026-12-05 00:39:35 +0530: Memory Usage (617780K) : Executing rule ANT.1
+2026-12-05 00:39:35 +0530: Memory Usage (626100K) : Construct connectivity for CONTACT
+2026-12-05 00:39:35 +0530: Memory Usage (626100K) : Executing rule ANT.8
+2026-12-05 00:39:36 +0530: Memory Usage (750988K) : Construct connectivity for METAL1
+2026-12-05 00:39:36 +0530: Memory Usage (740232K) : Executing rule ANT.16_i_ANT.2
+2026-12-05 00:39:40 +0530: Memory Usage (828168K) : Executing rule ANT.16_ii_ANT.2
+2026-12-05 00:39:41 +0530: Memory Usage (828168K) : Construct connectivity for VIA1
+2026-12-05 00:39:41 +0530: Memory Usage (812624K) : Executing rule ANT.16_i_ANT.9
+2026-12-05 00:39:45 +0530: Memory Usage (839120K) : Executing rule ANT.16_ii_ANT.9
+2026-12-05 00:39:46 +0530: Memory Usage (839120K) : Construct connectivity for METAL2
+2026-12-05 00:39:46 +0530: Memory Usage (839120K) : Executing rule ANT.16_i_ANT.3
+2026-12-05 00:39:51 +0530: Memory Usage (848592K) : Executing rule ANT.16_ii_ANT.3
+2026-12-05 00:39:52 +0530: Memory Usage (848592K) : Construct connectivity for VIA2
+2026-12-05 00:39:52 +0530: Memory Usage (848592K) : Executing rule ANT.16_i_ANT.10
+2026-12-05 00:39:58 +0530: Memory Usage (862160K) : Executing rule ANT.16_ii_ANT.10
+2026-12-05 00:39:59 +0530: Memory Usage (862160K) : Construct connectivity for METAL3
+2026-12-05 00:39:59 +0530: Memory Usage (862160K) : Executing rule ANT.16_i_ANT.4
+2026-12-05 00:40:06 +0530: Memory Usage (862160K) : Executing rule ANT.16_ii_ANT.4
+2026-12-05 00:40:07 +0530: Memory Usage (862160K) : Construct connectivity for VIA3
+2026-12-05 00:40:07 +0530: Memory Usage (862160K) : Executing rule ANT.16_i_ANT.11
+2026-12-05 00:40:16 +0530: Memory Usage (862160K) : Executing rule ANT.16_ii_ANT.11
+2026-12-05 00:40:23 +0530: Memory Usage (863016K) : Construct connectivity for METAL4
+2026-12-05 00:40:23 +0530: Memory Usage (863016K) : Executing rule ANT.16_i_ANT.5
+2026-12-05 00:40:36 +0530: Memory Usage (863016K) : Executing rule ANT.16_ii_ANT.5
+2026-12-05 00:40:37 +0530: Memory Usage (863016K) : Construct connectivity for VIA4
+2026-12-05 00:40:37 +0530: Memory Usage (863016K) : Executing rule ANT.16_i_ANT.12
+2026-12-05 00:40:52 +0530: Memory Usage (879912K) : Executing rule ANT.16_ii_ANT.12
+2026-12-05 00:40:58 +0530: Memory Usage (881780K) : Construct connectivity for METAL5
+2026-12-05 00:40:58 +0530: Memory Usage (881780K) : Executing rule ANT.16_i_ANT.7
+2026-12-05 00:41:15 +0530: Memory Usage (881780K) : Executing rule ANT.16_ii_ANT.7
+2026-12-05 00:41:16 +0530: Memory Usage (902004K) : Antenna DRC total Run time: 107.045624262 seconds

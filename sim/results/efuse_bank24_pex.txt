@@ -1,0 +1,11 @@
+# efuse_bank24 post-layout read check (SPICE): Magic extraction with parasitic capacitances (739 capacitors, cthresh 0.01 fF, no wire R), 1 Tohm node shunt; asic/efuse/spice/pex_read.py on /opt/asic/efuse_bank24/build13 (chip version, branch gf180-efuse-vpp5), 4 Dec 2026 23:50. No offset source: margins = raw SNS-REF differences at the strobe.
+PASS pex_typical_res_typical_27_3.3: Q -0.00/3.30/-0.00 V, intact SNS/REF 190/316 mV (margin 126), programmed 547/316 mV (margin 231), 1.0 us after select 126/231 mV
+PASS pex_ss_res_ss_-40_3.0: Q -0.00/3.00/-0.00 V, intact SNS/REF 131/248 mV (margin 117), programmed 375/248 mV (margin 128), 1.0 us after select 117/128 mV
+PASS pex_ss_res_ss_125_3.0: Q -0.00/3.00/-0.00 V, intact SNS/REF 179/290 mV (margin 111), programmed 427/290 mV (margin 136), 1.0 us after select 111/136 mV
+PASS pex_ff_res_ff_-40_3.6: Q -0.00/3.60/-0.00 V, intact SNS/REF 232/365 mV (margin 134), programmed 755/365 mV (margin 390), 1.0 us after select 134/390 mV
+PASS pex_ff_res_ff_125_3.6: Q 0.00/3.60/0.00 V, intact SNS/REF 286/403 mV (margin 118), programmed 800/403 mV (margin 396), 1.0 us after select 118/396 mV
+PASS pex_fs_res_typical_27_3.3: Q -0.00/3.30/-0.00 V, intact SNS/REF 171/289 mV (margin 118), programmed 506/289 mV (margin 217), 1.0 us after select 118/217 mV
+PASS pex_sf_res_typical_27_3.3: Q -0.00/3.30/-0.00 V, intact SNS/REF 215/349 mV (margin 134), programmed 597/349 mV (margin 248), 1.0 us after select 134/248 mV
+PASS pex_ss_res_ff_125_3.0: Q -0.00/3.00/-0.00 V, intact SNS/REF 243/321 mV (margin 77), programmed 584/321 mV (margin 263), 1.0 us after select 77/263 mV
+PASS pex_ff_res_ss_-40_3.6: Q -0.00/3.60/-0.00 V, intact SNS/REF 165/344 mV (margin 178), programmed 538/344 mV (margin 194), 1.0 us after select 178/194 mV
+SUMMARY pex: 9/9 PASS

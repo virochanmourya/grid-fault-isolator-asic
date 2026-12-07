@@ -1,0 +1,9 @@
+# chip_gls_tb (GLS, gls_full15_max_fuse): lora_pole_chip final netlist, 20 MHz, straps pole 0x5A, eol 1, chan 2
+- 'E' after reset, fuses intact (VALID 0 -> fused ID invalid -> straps): 'E 00010D 000000 000000 000012' (status 0, word 000000, flags 12): PASS
+- VPP on, 'P' 0x53 0xD0 'N' -> aborted: 'E 000D03 000003 000000 000012' (status 3, word 000000, flags 12): PASS
+- 'P' 0x55 0xD0 'Y' -> one pulse per 1-bit, verify read (ready, valid, crc_ok, fused): 'E 001A33 000001 73D055 000017' (status 1, word 73d055, flags 17): PASS
+- pole bytes 0x53 ('S') and 0x55 ('U') inside 'P' sequences masked: one V line (start-up only), no rearm ('S' line): PASS
+- reset pin pulsed -> fuses read again -> status line 'V 000001 000000 000055 000021 008CA0': fused pole 0x55, cfg 0x21 (EOL, chan 1) replace the straps 0x5A / 0x22: PASS
+- 'E' after the reset: 'E 002575 000000 73D055 000017' (status 0, word 73d055, flags 17): PASS
+- 6 UART lines in 28.5 ms
+PASS chip_gls_tb
