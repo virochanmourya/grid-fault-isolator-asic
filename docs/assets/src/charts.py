@@ -9,10 +9,12 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 sys.path.insert(0, os.path.dirname(__file__))
 from style import *
+import matplotlib as _mpl
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
 OUT = os.path.join(ROOT, "docs/assets")
 setup()
+_mpl.rcParams.update({'xtick.labelsize': 15, 'ytick.labelsize': 15, 'axes.labelsize': 14.5, 'axes.titlesize': 17})
 
 # --------------------------------------------------------------------------------------------
 def signoff():
@@ -22,9 +24,9 @@ def signoff():
     hold_ws = [m[f"timing__hold__ws__corner:{c}"] for c in corners]
     fig = plt.figure(figsize=(12.8, 5.6))
     gs = fig.add_gridspec(1, 3, width_ratios=[1.35, 1.35, 1], wspace=0.42, left=0.11, right=0.97, top=0.80, bottom=0.12)
-    fig.text(0.03, 0.93, "GF180MCU sign-off: run full16 at 20 MHz", fontsize=19, weight="semibold", color=TEXT)
+    fig.text(0.03, 0.93, "GF180MCU sign-off: run full16 at 20 MHz", fontsize=20.9, weight="semibold", color=TEXT)
     fig.text(0.03, 0.875, "Worst slack per STA corner (ns); all 9 corners positive. Source: asic/gf180_chip/signoff/full16/metrics.json",
-             fontsize=11.5, color=MUTED)
+             fontsize=14.4, color=MUTED)
     labels = [c.replace("_125C_3v00", " 125°C").replace("_025C_3v30", " 25°C").replace("_n40C_3v60", " -40°C") for c in corners]
     for k, (vals, title, worst_fn) in enumerate([(setup_ws, "Setup slack", min), (hold_ws, "Hold slack", min)]):
         ax = fig.add_subplot(gs[0, k])
@@ -33,8 +35,8 @@ def signoff():
         cols = [WARM if v == w else ACCENT for v in vals]
         ax.barh(y, vals, height=0.62, color=cols)
         for yi, v in zip(y, vals):
-            ax.text(v + max(vals) * 0.02, yi, f"+{v:.3f}", va="center", fontsize=10.5, color=TEXT if v == w else MUTED)
-        ax.set_yticks(y, labels if k == 0 else [""] * len(y), fontsize=10.5)
+            ax.text(v + max(vals) * 0.02, yi, f"+{v:.3f}", va="center", fontsize=13.1, color=TEXT if v == w else MUTED)
+        ax.set_yticks(y, labels if k == 0 else [""] * len(y), fontsize=13.1)
         ax.set_xlim(0, max(vals) * 1.28)
         ax.set_title(title, pad=10)
         ax.tick_params(axis="y", length=0)
@@ -45,19 +47,19 @@ def signoff():
     ax.set_title("Clean checks", pad=10)
     checks = [
         ("Magic DRC", f"{m['magic__drc_error__count']}"),
-        ("LVS (Netgen)", f"{m['design__lvs_error__count']} errors"),
+        ("LVS", f"{m['design__lvs_error__count']} errors"),
         ("Antenna", f"{m['antenna__violating__nets']} nets"),
         ("GDS XOR", f"{m['design__xor_difference__count']}"),
         ("Route DRC", f"{m['route__drc_errors']}"),
-        ("IR drop", f"{m['design_powergrid__drop__worst__net:VDD']*1e3:.2f} / {m['design_powergrid__drop__worst__net:VSS']*1e3:.2f} mV"),
+        ("IR drop", f"{m['design_powergrid__drop__worst__net:VDD']*1e3:.2f}/{m['design_powergrid__drop__worst__net:VSS']*1e3:.2f} mV"),
     ]
     for i, (name, val) in enumerate(checks):
         yy = 0.97 - i * 0.158
         ax.add_patch(FancyBboxPatch((0.0, yy - 0.115), 1.0, 0.13, boxstyle="round,pad=0,rounding_size=0.03",
                                     transform=ax.transAxes, facecolor=PANEL, edgecolor=GRID, linewidth=1))
-        ax.text(0.06, yy - 0.05, "✓", transform=ax.transAxes, color=ACCENT, fontsize=15, va="center", weight="bold")
-        ax.text(0.17, yy - 0.05, name, transform=ax.transAxes, color=TEXT, fontsize=12, va="center")
-        ax.text(0.95, yy - 0.05, val, transform=ax.transAxes, color=MUTED, fontsize=11.5, va="center", ha="right")
+        ax.text(0.06, yy - 0.05, "✓", transform=ax.transAxes, color=ACCENT, fontsize=16.5, va="center", weight="bold")
+        ax.text(0.17, yy - 0.05, name, transform=ax.transAxes, color=TEXT, fontsize=13.5, va="center")
+        ax.text(0.95, yy - 0.05, val, transform=ax.transAxes, color=MUTED, fontsize=12.5, va="center", ha="right")
     save(fig, f"{OUT}/chip_signoff.png")
 
 # --------------------------------------------------------------------------------------------
@@ -73,35 +75,35 @@ def soak():
     t = r[:, 1]
     fig = plt.figure(figsize=(12.8, 5.4))
     gs = fig.add_gridspec(1, 2, width_ratios=[1.7, 1], wspace=0.25, left=0.07, right=0.97, top=0.78, bottom=0.14)
-    fig.text(0.03, 0.92, "2-hour radio soak: two Basys 3 boards + SX1278 (Ra-02)", fontsize=19, weight="semibold")
+    fig.text(0.03, 0.92, "2-hour radio soak: two Basys 3 boards + SX1278 (Ra-02)", fontsize=20.9, weight="semibold")
     fig.text(0.03, 0.86, f"{len(r)} cycles in {t[-1]:.1f} min; each cycle sends 200 frames per channel per direction. "
-             "Source: sim/results/hw_soak_20261127_1459.md", fontsize=11.5, color=MUTED)
+             "Source: sim/results/hw_soak_20261127_1459.md", fontsize=14.4, color=MUTED)
     ax = fig.add_subplot(gs[0, 0])
     series = [("FSK A->B", 2, ACCENT, "-"), ("FSK B->A", 3, ACCENT, (0, (4, 2))), ("SF7 A->B", 4, COOL, "-"), ("SF7 B->A", 5, COOL, (0, (4, 2)))]
     for name, col, c, ls in series:
         lost = np.cumsum(200 - r[:, col])
         ax.step(t, lost, where="post", color=c, lw=2, ls=ls)
         if not name.startswith("FSK"):
-            ax.text(t[-1] + 1.5, lost[-1], name.replace("->", "→"), color=TEXT, fontsize=10.5, va="center")
-    ax.text(t[-1] + 1.5, 0.6, "FSK, both\ndirections", color=TEXT, fontsize=10.5, va="bottom")
+            ax.text(t[-1] + 1.5, lost[-1], name.replace("->", "→"), color=TEXT, fontsize=13.1, va="center")
+    ax.text(t[-1] + 1.5, 0.6, "FSK, both\ndirections", color=TEXT, fontsize=13.1, va="bottom")
     ax.set_xlim(0, t[-1] + 16); ax.set_ylim(-1, 40)
     ax.set_xlabel("minutes"); ax.set_ylabel("cumulative frames lost")
     ax.yaxis.grid(True); ax.set_axisbelow(True)
     ax.set_title("Frames lost over time (FSK protection channel: none)", pad=10)
     ax = fig.add_subplot(gs[0, 1]); ax.axis("off"); ax.set_title("Totals", pad=10)
-    ax.text(0.02, 0.9, "link", color=MUTED, fontsize=11, transform=ax.transAxes)
-    ax.text(0.58, 0.9, "sent", color=MUTED, fontsize=11, transform=ax.transAxes, ha="right")
-    ax.text(0.76, 0.9, "lost", color=MUTED, fontsize=11, transform=ax.transAxes, ha="right")
-    ax.text(0.98, 0.9, "PER", color=MUTED, fontsize=11, transform=ax.transAxes, ha="right")
+    ax.text(0.02, 0.9, "link", color=MUTED, fontsize=13.8, transform=ax.transAxes)
+    ax.text(0.56, 0.9, "sent", color=MUTED, fontsize=13.8, transform=ax.transAxes, ha="right")
+    ax.text(0.70, 0.9, "lost", color=MUTED, fontsize=13.8, transform=ax.transAxes, ha="right")
+    ax.text(0.98, 0.9, "PER", color=MUTED, fontsize=13.8, transform=ax.transAxes, ha="right")
     for i, (name, col, c, ls) in enumerate(series):
         sent, good, per = summ[name]
         y = 0.74 - i * 0.17
         ax.plot([0.02, 0.07], [y + 0.012] * 2, color=c, lw=3, ls=ls, transform=ax.transAxes)
-        ax.text(0.10, y, name.replace("->", "→"), fontsize=12, transform=ax.transAxes)
-        ax.text(0.58, y, f"{sent:,}".replace(",", " "), fontsize=12, transform=ax.transAxes, ha="right")
-        ax.text(0.76, y, f"{sent - good}", fontsize=12, transform=ax.transAxes, ha="right", color=ACCENT if sent == good else TEXT)
-        ax.text(0.98, y, f"{per} %", fontsize=12, transform=ax.transAxes, ha="right")
-    ax.text(0.02, 0.02, "0 radio re-inits on either board", color=MUTED, fontsize=11, transform=ax.transAxes)
+        ax.text(0.10, y, name.replace("->", "→"), fontsize=13.5, transform=ax.transAxes)
+        ax.text(0.56, y, f"{sent:,}".replace(",", " "), fontsize=13.5, transform=ax.transAxes, ha="right")
+        ax.text(0.70, y, f"{sent - good}", fontsize=13.5, transform=ax.transAxes, ha="right", color=ACCENT if sent == good else TEXT)
+        ax.text(0.99, y, f"{per} %", fontsize=13.5, transform=ax.transAxes, ha="right")
+    ax.text(0.02, 0.02, "0 radio re-inits on either board", color=MUTED, fontsize=13.8, transform=ax.transAxes)
     save(fig, f"{OUT}/soak.png")
 
 # --------------------------------------------------------------------------------------------
@@ -115,30 +117,30 @@ BACKUP = 471.000    # A's backup trip when blocked and the fault persists, sense
 
 def timeline():
     fig = plt.figure(figsize=(12.8, 7.6))
-    fig.text(0.03, 0.945, "How a fault is isolated: neighbour poles talk over a 50 kb/s FSK channel", fontsize=19, weight="semibold")
-    fig.text(0.03, 0.905, "Hardware-measured on two Basys 3 boards; ms after fault detection. "
-             "Sources: sim/results/hw_demo_20261127_final.md, sensed_demo_hw_20261201.md", fontsize=11, color=MUTED)
+    fig.text(0.03, 0.945, "How a fault is isolated: neighbour poles talk over a 50 kb/s FSK channel", fontsize=20.9, weight="semibold")
+    fig.text(0.03, 0.905, "Measured on two Basys 3 boards, ms after fault detection. "
+             "Sources: hw_demo_20261127_final.md, sensed_demo_hw_20261201.md", fontsize=13.8, color=MUTED)
     panels = [fig.add_axes([0.12, 0.52, 0.85, 0.29]), fig.add_axes([0.12, 0.09, 0.85, 0.29])]
     titles = ["①  Fault between pole A and pole B  →  A trips, B is locked out",
               "②  Fault beyond pole B  →  B trips, A is blocked (backup only)"]
     for ax, title in zip(panels, titles):
         ax.set_xlim(-4, 92); ax.set_ylim(-0.75, 1.6)
-        ax.set_yticks([1, 0], ["Pole A\n(upstream)", "Pole B\n(downstream)"], fontsize=12, color=TEXT)
+        ax.set_yticks([1, 0], ["Pole A\n(upstream)", "Pole B\n(downstream)"], fontsize=15, color=TEXT)
         ax.tick_params(axis="y", length=0)
         ax.spines["left"].set_visible(False)
-        ax.set_title(title, pad=10, fontsize=14)
+        ax.set_title(title, pad=10, fontsize=15.4)
         for y in (0, 1): ax.axhline(y, color=GRID, lw=1.2, zorder=0)
         ax.set_xticks([0, 20, 40, 60, 80])
-        ax.set_xlabel("ms after detection", fontsize=11)
+        ax.set_xlabel("ms after detection", fontsize=13.8)
 
     def window(ax, y, w=W_FSK):
         ax.add_patch(FancyBboxPatch((0, y - 0.13), w, 0.26, boxstyle="round,pad=0,rounding_size=0.6",
                                     facecolor=COOL, alpha=0.16, edgecolor=COOL, lw=1, zorder=1))
-        ax.text(9.5, y, f"listen window W = {w:.0f} ms", color=MUTED, fontsize=10, ha="center", va="center", zorder=2)
+        ax.text(w / 2, y, f"listen window W = {w:.0f} ms", color=MUTED, fontsize=12.5, ha="center", va="center", zorder=2)
     def dot(ax, x, y, color):
         ax.plot([x], [y], "o", ms=10, color=color, mec=BG, mew=2, zorder=5)
     def lab(ax, x, y, text, ha="center", va="top", color=TEXT, weight="semibold"):
-        ax.text(x, y, text, color=color, fontsize=10.8, ha=ha, va=va, weight=weight, zorder=6)
+        ax.text(x, y, text, color=color, fontsize=13.5, ha=ha, va=va, weight=weight, zorder=6)
     def arrow(ax, x0, y0, x1, y1, color):
         ax.annotate("", xy=(x1, y1), xytext=(x0, y0), zorder=4,
                     arrowprops=dict(arrowstyle="-|>", color=color, lw=2, mutation_scale=16, shrinkA=6, shrinkB=6))
@@ -162,13 +164,13 @@ def timeline():
     ax = panels[1]
     window(ax, 1); window(ax, 0)
     dot(ax, 0, 1, WARM); dot(ax, 0, 0, WARM)
-    lab(ax, 0, 1.17, "fault detected", va="bottom")
-    lab(ax, 0, -0.2, "fault detected")
+    lab(ax, -0.8, 1.17, "fault detected", va="bottom", ha="left")
+    lab(ax, -0.8, -0.2, "fault detected", ha="left")
     arrow(ax, BLK_RX - 2.6, 0, BLK_RX, 1, COOL); dot(ax, BLK_RX, 1, COOL)
     lab(ax, BLK_RX, 1.17, f"BLOCK heard {BLK_RX:.3f}", va="bottom")
     dot(ax, W_FSK, 1, COOL); lab(ax, W_FSK + 1.2, 0.78, "blocked: stays closed", ha="left")
     dot(ax, W_FSK, 0, WARM); lab(ax, W_FSK + 1.2, -0.2, f"trip at {W_FSK:.3f}", ha="left")
-    ax.text(91, 1.0, f"backup trip at {BACKUP:.0f} ms,\nonly if B fails to clear  →", color=TEXT, fontsize=10.8,
+    ax.text(91, 1.0, f"backup trip at {BACKUP:.0f} ms,\nonly if B fails to clear  →", color=TEXT, fontsize=13.5,
             ha="right", va="center", bbox=dict(boxstyle="round,pad=0.45", fc=PANEL, ec=GRID), zorder=6)
     lab(ax, 0, -0.55, f"With the SF6 fallback profile the window is {W_SF6:.0f} ms (decision {W_SF6:.3f} ms in 20/20 trials).",
         ha="left", color=MUTED, weight="normal")
@@ -201,23 +203,23 @@ def hwtests():
         rows.append(("H", g)); rows += [("R",) + it for it in items]
     n = len(rows); H_IN = 0.40 * n + 1.7
     fig = plt.figure(figsize=(12.8, H_IN))
-    fig.text(0.03, 1 - 0.42 / H_IN, "Hardware tests: every trial passed", fontsize=19, weight="semibold")
-    fig.text(0.03, 1 - 0.76 / H_IN, "One square per trial (HW-MEASURED board counters; lamp HW-OBSERVED). "
-             "Sources: sim/results/hw_demo_*.md, sensed_demo_hw_*.md, hw_theft_bolted_*.md", fontsize=11, color=MUTED)
+    fig.text(0.03, 1 - 0.42 / H_IN, "Hardware tests: every trial passed", fontsize=20.9, weight="semibold")
+    fig.text(0.03, 1 - 0.76 / H_IN, "One square per trial (board counters; lamp observed). "
+             "Sources: sim/results/hw_demo_*, sensed_demo_hw_*, hw_theft_bolted_*", fontsize=13.8, color=MUTED)
     ax = fig.add_axes([0.40, 0.04, 0.55, 1 - 1.15 / H_IN - 0.04])
     ax.set_xlim(-0.2, 34); ax.set_ylim(n - 0.5, -0.6); ax.axis("off")
     for i, r in enumerate(rows):
         if r[0] == "H":
             ax.annotate(r[1].upper(), xy=(0, i + 0.1), xytext=(0.03 * 12.8 * 72, 0), xycoords=("figure fraction", "data"),
-                        textcoords="offset points", color=MUTED, fontsize=10.5, weight="semibold", ha="left", va="center")
+                        textcoords="offset points", color=MUTED, fontsize=13.1, weight="semibold", ha="left", va="center")
             continue
         _, label, ok, run, txt, src = r
         ax.annotate(label, xy=(0, i), xytext=(0.045 * 12.8 * 72, 0), xycoords=("figure fraction", "data"),
-                    textcoords="offset points", color=TEXT, fontsize=12, ha="left", va="center")
+                    textcoords="offset points", color=TEXT, fontsize=15, ha="left", va="center")
         for k in range(run):
             ax.add_patch(FancyBboxPatch((k + 0.1, i - 0.28), 0.8, 0.56, boxstyle="round,pad=0,rounding_size=0.12",
                                         fc=ACCENT if k < ok else WARM, ec="none"))
-        ax.text(run + 0.5, i, txt, color=TEXT, fontsize=11.5, va="center", ha="left")
+        ax.text(run + 0.5, i, txt, color=TEXT, fontsize=14.4, va="center", ha="left")
     save(fig, f"{OUT}/hw_tests.png")
 
 if __name__ == "__main__":

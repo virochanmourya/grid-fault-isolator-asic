@@ -466,7 +466,7 @@ body.presenter #result .body { font-size: 1.08rem; }
         <button class="btn on" id="cam-auto" title="Camera follows the action">Follow</button>
       </div>
       <svg id="mini" viewBox="0 0 1560 960" preserveAspectRatio="xMidYMid meet" aria-label="Overview"></svg>
-      <div id="illus" role="note"><b>Interactive illustration.</b> Multi-transformer switching is the system-level vision; the hardware implements pole-level protection (BLOCK, LOCKOUT, ACK). Auto-reclose, the control centre and every number here are simulated; the timings follow the earlier metering-core rules (100 ms wait, 1 s backup), not the 36 ms radio window measured on the boards. <a href="https://github.com/virochanmourya/lora-pole-node" target="_blank" rel="noopener">The project</a><button id="illus-x" title="Hide">&times;</button></div>
+      <div id="illus" role="note"><b>Interactive illustration.</b> Multi-transformer switching is the system-level vision; the hardware implements pole-level protection (BLOCK, LOCKOUT, ACK). Auto-reclose, the control centre and every number here are simulated; the timings follow the earlier metering-core rules (100 ms wait, 1 s backup), not the 36 ms radio window measured on the boards, and here LOCKOUT waits for the control centre to locate the fault; on the boards the tripping pole sends it by itself, 27 ms after its trip. <a href="https://github.com/virochanmourya/lora-pole-node" target="_blank" rel="noopener">The project</a><button id="illus-x" title="Hide">&times;</button></div>
     </div>
     <div id="timeline">
       <button class="btn" id="tl-prev" title="Previous step (&larr;)">&#9664;</button>
