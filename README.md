@@ -54,7 +54,7 @@ Intended uses; so far the node has been tested on a bench only.
 - **Low-voltage distribution lines**, so that a fault takes out one span instead of the whole line.
 - **Faster fault finding and restoration** for utilities: the pole that opened marks where the fault is.
 - **Energy metering at every pole**, from the same measurements the protection uses.
-- **Theft detection:** a meter wired around its current sensor is noticed and disconnected.
+- **Theft detection:** current drawn around the meter's sensor is detected, and the supply is cut.
 - **Campus and microgrid networks** that run their own low-voltage lines.
 - **A small single-chip node for many poles**, each chip with its own ID burned into tiny on-chip fuses.
 
@@ -96,7 +96,7 @@ sequence, the radio settings and the timing of the 36 ms window.
 Two Basys 3 FPGA boards, each with an SX1278 LoRa radio, run the same design. Board A carries the metering PCB
 (current sensors, voltage divider, a Teensy sampling front end and a relay switching a 12 V lamp); board B is the
 next pole down the line. Every hardware test passed: injected and sensed faults, a 1 Ω bolted short, meter-bypass
-theft and radio-link loss.
+theft and loss of the meter link.
 
 <!-- PHOTO: two-board bench setup (both Basys 3 boards, Ra-02 modules, load board with the lamp) -->
 
@@ -118,7 +118,7 @@ theft and radio-link loss.
 
 `lora_pole_chip` is the same pole node, taken all the way to a finished chip layout with the open-source LibreLane
 3.0.17 flow on the GF180MCU process: 2.001 × 2.001 mm, 20 MHz, 34 875 standard cells. It passes every sign-off
-check, with a few accepted waivers on the foundry's own cells.
+check, with a few accepted waivers listed in [docs/SILICON.md](docs/SILICON.md#accepted-waivers).
 
 <p align="center">
   <img src="docs/assets/chip_signoff.png" alt="Sign-off: setup and hold slack for all nine corners, and clean checks" width="92%">

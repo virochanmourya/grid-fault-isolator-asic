@@ -91,7 +91,8 @@ slot so that two poles never transmit at once (`rtl/lora_node.sv`, lines 5-12; `
 | W, two BLOCK rounds (BLK2X) | 68 ms | 148 ms |
 | LOCKOUT turn offset | 12 ms | 78 ms (SF7) |
 
-A slot covers 3 ms of detection skew between poles, 0.5 ms radio turnaround and 2 ms margin. The backup time grows
+A slot is the BLOCK frame's own time on air plus 3 ms of detection skew between poles, 0.5 ms radio turnaround
+and 2 ms margin, rounded up to whole milliseconds (`window_v03` in `model/lora_pkt_model.py`). The backup time grows
 with the pole's distance from the line end, W + 85 ms + (8 - min(pos, 8)) × 50 ms, so poles further upstream wait
 longer; on the bench this gives the 471 ms backup trip.
 
