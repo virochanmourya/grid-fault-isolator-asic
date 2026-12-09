@@ -121,7 +121,7 @@ over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp
 ## Silicon (GF180MCU)
 
 <p align="center">
-  <img src="docs/assets/chip_layout.png" alt="lora_pole_chip layout with the core, pad ring, eFuse bank and 5 V VPP section labelled" width="78%">
+  <img src="docs/assets/chip_layout.png" alt="lora_pole_chip layout with the core, pad ring, eFuse bank and 5 V VPP section labelled, and a 30 by 30 micrometre inset of the core showing standard cells and routing" width="100%">
 </p>
 
 `lora_pole_chip` is the same pole node, taken all the way to a finished chip layout with the open-source LibreLane

@@ -5,7 +5,7 @@ results, the eFuse ID bank and its 5 V VPP pad section, the accepted waivers, an
 re-run the flow: [REPRODUCE.md](REPRODUCE.md#asic-part-gf180mcu-librelane-3017).
 
 <p align="center">
-  <img src="assets/chip_layout.png" alt="lora_pole_chip layout with the core, pad ring, eFuse bank and 5 V VPP section labelled" width="78%">
+  <img src="assets/chip_layout.png" alt="lora_pole_chip layout with the core, pad ring, eFuse bank and 5 V VPP section labelled, and a 30 by 30 micrometre inset of the core showing standard cells and routing" width="100%">
 </p>
 
 ## The chip

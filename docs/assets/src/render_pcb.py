@@ -88,4 +88,4 @@ ax = fig.add_axes([0.0, 0.0, 1.0, 12.8 * bh / bw / Hh]); ax.imshow(board_img); a
 fig.text(0.03, 1 - 0.42 / Hh, "Smart-meter PCB (board A): copper side, v5 design", fontsize=19, weight="semibold")
 fig.text(0.03, 1 - 0.74 / Hh, "130 x 100 mm, single-sided FR4, isolation-milled; rendered from the v5 lab Gerber and drill files "
          "(200 holes)", fontsize=11.5, color=MUTED)
-save(fig, OUT, dpi=118)
+save(fig, OUT, dpi=160)  # about 2050 px: at least 2x the README display width

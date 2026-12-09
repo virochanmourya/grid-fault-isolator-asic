@@ -1,4 +1,4 @@
-"""Hero banner (1280x400) and GitHub social preview (1280x640): name, pitch and the chip layout.
+"""Hero banner (2560x800, shown at 1280x400 or less) and GitHub social preview (1280x640, GitHub's size): name, pitch and the chip layout.
 
     python3 docs/assets/src/make_banner.py            (run from the repository root; needs KLayout)
 """
@@ -21,8 +21,8 @@ def chip_tile(chip, size):
     t = Image.fromarray(chip).resize((size, size), Image.LANCZOS).convert("RGBA")
     return t
 
-def card(W, H, chip, title, pitch, chips, stats=None, path=None):
-    S = 2  # supersample
+def card(W, H, chip, title, pitch, chips, stats=None, path=None, scale=1):
+    S = 2 * scale  # supersample; the output is W*scale x H*scale
     im = Image.new("RGBA", (W * S, H * S), hexrgb(BG) + (255,))
     # chip on the right, fading into the background on its left edge
     size = int(H * S * (0.86 if stats is None else 0.52))
@@ -52,8 +52,9 @@ def card(W, H, chip, title, pitch, chips, stats=None, path=None):
         for big, small in stats:
             d.text((x, y), big, font=font("SemiBold", 40 * S), fill=hexrgb(ACCENT))
             d.text((x, y + 54 * S), small, font=font("Regular", 18 * S), fill=hexrgb(MUTED)); x += colw
-    out = im.resize((W, H), Image.LANCZOS)
-    mask = Image.new("L", (W, H), 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, W - 1, H - 1], radius=18, fill=255)
+    out = im.resize((W * scale, H * scale), Image.LANCZOS)
+    mask = Image.new("L", out.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, out.size[0] - 1, out.size[1] - 1], radius=18 * scale, fill=255)
     if stats is None: out.putalpha(mask)
     out.save(path, optimize=True); print("wrote", path, out.size, os.path.getsize(path))
 
@@ -69,7 +70,7 @@ def main():
     pitch = ["Selective fault isolation for low-voltage distribution poles:",
              "neighbour poles agree by radio who trips, 36 ms after detection."]
     chips = ["SystemVerilog RTL", "2× Basys 3 + SX1278", "GF180MCU chip, signed off"]
-    card(1280, 400, chip, title, pitch, chips, path=f"{OUT}/banner.png")
+    card(1280, 400, chip, title, pitch, chips, path=f"{OUT}/banner.png", scale=2)  # 2560 x 800 for high-DPI screens
     card(1280, 640, chip, title, pitch, chips, path=f"{OUT}/social_preview.png", stats=STATS)
 
 # Social-preview numbers, verbatim from the result files (sources: docs/VERIFICATION.md)
