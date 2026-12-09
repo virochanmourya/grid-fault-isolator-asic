@@ -4,8 +4,11 @@ Start with the project page: the [top-level README](../README.md) (what the proj
 
 | Document | What it covers |
 |---|---|
+| [HOW_IT_WORKS.md](HOW_IT_WORKS.md) | The pole node's block diagram; selective trip, lockout and backup with the message sequence; radio profiles and channels; the TDMA window and its timing |
+| [HARDWARE.md](HARDWARE.md) | The two-board bench, the measured protection timings, every hardware test case, the 2 h radio soak |
+| [SILICON.md](SILICON.md) | The GF180MCU chip: sign-off results, the eFuse ID bank and its 5 V VPP pad section, accepted waivers, status |
 | [REPRODUCE.md](REPRODUCE.md) | Requirements and environment variables; flash, rebuild and simulate the FPGA part; run the GF180 chip flow and the gate-level simulations; the 5 V VPP section; sign-off waivers; folder map; provenance |
-| [VERIFICATION.md](VERIFICATION.md) | Every result with its label (HW-MEASURED, HW-OBSERVED, RTL-SIM, GLS, SIGN-OFF, SPICE, NOT RUN) and the file that holds the evidence; limitations |
+| [VERIFICATION.md](VERIFICATION.md) | Every result with its label (HW-MEASURED, HW-OBSERVED, RTL-SIM, GLS, SIGN-OFF, SPICE, NOT RUN) and the file that holds the evidence, grouped by area (hardware tests, radio soak, RTL simulation, FPGA builds, chip sign-off, gate-level simulation, eFuse bank, silicon); limitations |
 | [FPGA_GUIDE.md](FPGA_GUIDE.md) | Operating guide for the two Basys 3 boards: builds and flashing, every switch / button / LED / display digit per build, Pmod pinouts, wiring, power-up order, every demo case step by step, common problems |
 | [DEMO_CHECKLIST.md](DEMO_CHECKLIST.md) | The hardware-session checklists as used on 27 Nov - 1 Dec 2026 (pass criteria fixed before each session) |
 | [BOARD_A_PINMAP.md](BOARD_A_PINMAP.md) | Board A with the smart-meter PCB: which PCB net reaches which Pmod pin, relay, divider, calibration values |
