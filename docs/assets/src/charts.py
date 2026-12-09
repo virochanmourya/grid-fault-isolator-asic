@@ -178,20 +178,20 @@ def timeline():
 # Trials per hardware case: (label, passed, run, source file:line). Copied verbatim.
 HW = [
  ("Injected faults: 2 boards, wired fault strobe", [
-   ("Case 1  fault beyond B", 30, 30, "hw_demo_20261127_final.md:7 (20) + hw_demo_20261130_relay.md:7 (10)"),
-   ("Case 2  fault between A and B", 30, 30, "hw_demo_20261127_final.md:38 (20) + hw_demo_20261130_relay.md:28 (10)"),
-   ("Case 3  case 2 + every other frame dropped", 30, 30, "hw_demo_20261127_final.md:70 (20) + hw_demo_20261130_relay.md:50 (10)"),
-   ("Case 4  SF6 fallback window", 30, 30, "hw_demo_20261127_final.md:102 (20) + hw_demo_20261130_relay.md:72 (10)"),
-   ("Rearm after trip (relay + lamp)", 5, 5, "hw_demo_20261130_relay.md:121"),
+   ("Case 1  fault beyond B", 30, 30, "20/20 + 10/10", "hw_demo_20261127_final.md:7 (20) + hw_demo_20261130_relay.md:7 (10)"),
+   ("Case 2  fault between A and B", 30, 30, "20/20 + 10/10", "hw_demo_20261127_final.md:38 (20) + hw_demo_20261130_relay.md:28 (10)"),
+   ("Case 3  case 2 + every other frame dropped", 30, 30, "20/20 + 10/10", "hw_demo_20261127_final.md:70 (20) + hw_demo_20261130_relay.md:50 (10)"),
+   ("Case 4  SF6 fallback window", 30, 30, "20/20 + 10/10", "hw_demo_20261127_final.md:102 (20) + hw_demo_20261130_relay.md:72 (10)"),
+   ("Rearm after trip (relay + lamp)", 5, 5, "5/5", "hw_demo_20261130_relay.md:121"),
  ]),
  ("Sensed on 12 V AC: real currents through the CTs", [
-   ("S1  overload (SOC), 5 Ω", 5, 5, "sensed_demo_hw_20261201.md:37"),
-   ("S2  short (IOC), 3.3 Ω", 5, 5, "sensed_demo_hw_20261201.md:38"),
-   ("S3  fault beyond B → backup", 2, 2, "sensed_demo_hw_20261201.md:39"),
-   ("S4  meter link loss", 2, 2, "sensed_demo_hw_20261201.md:40"),
-   ("1 Ω bolted short (≈10 A), fuse held", 5, 5, "hw_theft_bolted_20261201.md:30"),
-   ("CT-bypass theft, neutral CT", 2, 2, "hw_theft_bolted_20261201.md:28"),
-   ("CT-bypass theft, line CT", 2, 2, "hw_theft_bolted_20261201.md:29"),
+   ("S1  overload (SOC), 5 Ω", 5, 5, "5/5", "sensed_demo_hw_20261201.md:37"),
+   ("S2  short (IOC), 3.3 Ω", 5, 5, "5/5", "sensed_demo_hw_20261201.md:38"),
+   ("S3  fault beyond B → backup", 2, 2, "2/2", "sensed_demo_hw_20261201.md:39"),
+   ("S4  meter link loss", 2, 2, "2/2", "sensed_demo_hw_20261201.md:40"),
+   ("1 Ω bolted short (≈10 A), fuse held", 5, 5, "5/5", "hw_theft_bolted_20261201.md:30"),
+   ("CT-bypass theft, neutral CT", 2, 2, "2/2", "hw_theft_bolted_20261201.md:28"),
+   ("CT-bypass theft, line CT", 2, 2, "2/2", "hw_theft_bolted_20261201.md:29"),
  ]),
 ]
 
@@ -211,13 +211,13 @@ def hwtests():
             ax.annotate(r[1].upper(), xy=(0, i + 0.1), xytext=(0.03 * 12.8 * 72, 0), xycoords=("figure fraction", "data"),
                         textcoords="offset points", color=MUTED, fontsize=10.5, weight="semibold", ha="left", va="center")
             continue
-        _, label, ok, run, src = r
+        _, label, ok, run, txt, src = r
         ax.annotate(label, xy=(0, i), xytext=(0.045 * 12.8 * 72, 0), xycoords=("figure fraction", "data"),
                     textcoords="offset points", color=TEXT, fontsize=12, ha="left", va="center")
         for k in range(run):
             ax.add_patch(FancyBboxPatch((k + 0.1, i - 0.28), 0.8, 0.56, boxstyle="round,pad=0,rounding_size=0.12",
                                         fc=ACCENT if k < ok else WARM, ec="none"))
-        ax.text(run + 0.5, i, f"{ok}/{run}", color=TEXT, fontsize=11.5, va="center", ha="left")
+        ax.text(run + 0.5, i, txt, color=TEXT, fontsize=11.5, va="center", ha="left")
     save(fig, f"{OUT}/hw_tests.png")
 
 if __name__ == "__main__":

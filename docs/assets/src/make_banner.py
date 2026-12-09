@@ -67,7 +67,7 @@ def main():
         shutil.rmtree(tmp)
     title = "LoRa Pole Node"
     pitch = ["Selective fault isolation for low-voltage distribution poles:",
-             "neighbouring poles agree who trips over an SX1278 LoRa radio, in 36 ms."]
+             "neighbour poles agree by radio who trips, 36 ms after detection."]
     chips = ["SystemVerilog RTL", "2× Basys 3 + SX1278", "GF180MCU chip, signed off"]
     card(1280, 400, chip, title, pitch, chips, path=f"{OUT}/banner.png")
     card(1280, 640, chip, title, pitch, chips, path=f"{OUT}/social_preview.png", stats=STATS)

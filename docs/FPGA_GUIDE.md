@@ -36,7 +36,7 @@ The same RTL runs on both boards. Only the six radio pins differ between the A a
 | bring-up | `basys3_radio_bringup` (`fpga/bringup/basys3_radio_bringup.sv:21`) | `fpga/bitstreams/bringup/A/basys3_radio_bringup_A.bit` | `fpga/bitstreams/bringup/B/basys3_radio_bringup_B.bit` | radio link tests: RegVersion, frames, RSSI, profile switch, soak (`fpga/bringup/basys3_radio_bringup.sv:2-19`) |
 | demo | `basys3_lora_node` (`fpga/demo/basys3_lora_node.sv:39`) | `fpga/bitstreams/demo/A/basys3_lora_node_A.bit` | `fpga/bitstreams/demo/B/basys3_lora_node_B.bit` | protection demo: metering core + LoRa node, relay, fault strobe (`fpga/demo/basys3_lora_node.sv:2-37`) |
 
-These four files are the hardware-tested bitstreams (built 27 Nov 2026 from commit 15afb9d RTL; every `.sv`, `.vh` and
+These four files are the hardware-tested bitstreams (built 27 Nov 2026 from the RTL in this repository; every `.sv`, `.vh` and
 `.xdc` file in `rtl/` and `fpga/` is identical to that source, only the build / program Tcl scripts were edited:
 comments and the default bitstream folder). md5 in `fpga/bitstreams/MD5SUMS`; each folder also holds the timing, utilization and DRC reports
 and the build log. Check the md5 before flashing (`docs/DEMO_CHECKLIST.md:4-5`):

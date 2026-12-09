@@ -15,7 +15,8 @@
 </p>
 
 **A protection node for low-voltage distribution poles, written as RTL.** When a line fault happens, neighbouring
-poles exchange a few radio messages so that only the pole nearest the fault opens its relay, within 36 ms.
+poles exchange a few radio messages so that only the pole nearest the fault opens its relay; the decision comes
+36 ms after the fault is detected.
 The same SystemVerilog runs on two FPGA boards tested on real hardware, and is signed off as a GF180MCU chip.
 
 ## The problem
@@ -46,7 +47,7 @@ each pole to know whether the fault is in front of it or behind it, and that nee
 
 | | Result | How it was measured |
 |---|---|---|
-| Selective trip decision | **36.000 ms** after detection, in every trial | HW-MEASURED, board µs counters |
+| Selective trip decision | **36.000 ms** after detection, in every trial (76.000 ms with the SF6 fallback window) | HW-MEASURED, board µs counters |
 | LOCKOUT acknowledged | **34.586 ms** after the trip, first attempt | HW-MEASURED |
 | Backup trip (pole blocked, fault persists) | **471.000 ms** | HW-MEASURED |
 | Protection radio link, 2 h soak | **0 of 28 200** FSK frames lost, each way | HW-MEASURED |

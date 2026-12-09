@@ -3,7 +3,7 @@
 Written 21 Nov 2026 from the PCB files, which are read-only. The rows below come from the netlist and
 the assembly documents of the board as milled. Source key:
 
-| Key | File (under `Final_Year_Project/`) |
+| Key | Source file (PCB project files, not part of this repository) |
 |---|---|
 | NET | `Layout/pstxnet.dat` (logical netlist; v5 = v4 tracks, "no netlist change", RM) |
 | PRT / CHP | `Layout/pstxprt.dat`, `Layout/pstchip.dat` (parts, values) |
@@ -11,7 +11,7 @@ the assembly documents of the board as milled. Source key:
 | RM | `PCB_FINAL_2026-11-04/1_SEND_TO_LAB_v5_2026-11-12_BIGPADS/README_FOR_LAB.txt` |
 | ASM | `PCB_FINAL_2026-11-04/4_NOTES/ASSEMBLY_NOTES.txt` |
 | F1/F2/F5 | `PCB_FINAL_2026-11-04/5_REPORT_FIGURES/Fig1/Fig2/Fig5*.svg` |
-| XDC-PL | `Metering_Core` branch `pcb-live`, `fpga/basys3.xdc` (the bitstream used with this PCB on 18 Nov) |
+| XDC-PL | the metering-core project's Basys 3 constraints, `fpga/basys3.xdc` (the bitstream used with this PCB on 18 Nov) |
 | BRM | Basys 3 reference manual (`Datasheets/basys3_rm.pdf`, Table 6): the Pmod pin to FPGA pin table matched for all 40 pins |
 
 `Schematic_PDF/` (26 Oct) is older than the layout and disagrees with it in several places (relay DK2a-5V,
@@ -54,7 +54,7 @@ The PCB plugs into **Pmod JA** through two 6-pin rows: J_PMOD_TOP1 = JA1–6 and
 | JA9 | H2 | N_JA9 → R_JA17 → FPGA_UART_TX → ESP32 dock J_ESP_J3.10 (RX2) |
 | JA10 | G3 | N_JA10 → R_JA18 → FPGA_UART_RX → ESP32 dock J_ESP_J3.9 (TX2) |
 
-Nothing on the PCB connects to JB, JC or JXADC. The pcb-live XDC (XDC-PL) agrees with this board:
+Nothing on the PCB connects to JB, JC or JXADC. The metering-core XDC (XDC-PL) agrees with this board:
 - teensy_rx = J2 (JA3);
 - relay_en = K2 (JA8);
 - esp_rx = G3 (JA10);
@@ -132,7 +132,7 @@ cannot latch. This is checked in demo_tb case D3.
 
 - **Where the two values appear:**
   - 180k: the PCB files (PRT, NET, PT, ASM "CHANGE 5 Nov", F1 "div 19").
-  - 150k: the student's notes (Report 04, RUNLOG 18 Nov) and the 21 Nov statement.
+  - 150k: the bench notes of 18 Nov and the 21 Nov statement.
   - PT p.4 also says "180k not in your kit: buy (or 220k + recalibrate)".
   - **This document takes 150k as fitted.**
 - **The calibration that is actually used was measured on the real board:**
