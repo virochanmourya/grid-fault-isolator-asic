@@ -76,6 +76,9 @@ The signed-off netlist simulated with its SDF timing.
 ## Limitations
 
 Limitations recorded in the result files: the metering data does not leave the chip (telemetry UART not bonded);
-the demo switches are tied off in the chip; the two-board demo's fault is injected (cases 1-4) or sensed on board A
-and copied to B over a wire, so the A-B detection skew is not the field skew; antennas were about 60 cm apart (no
+the demo switches are tied off in the chip; antennas were about 60 cm apart (no
 range claim).
+
+On the bench only board A has sensors (PCB, CTs, Teensy), so A's fault-detect signal is wired to board B to
+stand in for B's own CTs; every protection message (BLOCK, LOCKOUT, ACK) between the poles goes over the radio.
+Because both boards see the fault at the same instant, the detection skew is not that of a real line.

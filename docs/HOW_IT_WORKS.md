@@ -34,6 +34,23 @@ flowchart LR
 beyond it. Each pole that sees it listens for 36 ms, in TDMA slots, for a BLOCK from its downstream neighbour; the
 pole that hears none is the last one before the fault, and it trips.
 
+```mermaid
+flowchart LR
+    TX["Feeder<br/>transformer"] --- U["Upstream pole<br/>BLOCKED: stays closed"]
+    U --- A["Pole A<br/>TRIPS"]
+    A --- F{{"fault"}}
+    F --- B["Pole B<br/>LOCKED OUT"]
+    B --- H["Rest of the line"]
+    A -. "BLOCK" .-> U
+    A -. "LOCKOUT" .-> B
+    classDef trip fill:#f0883e,stroke:#f0883e,color:#0d1117
+    classDef lock fill:#2fbfae,stroke:#2fbfae,color:#0d1117
+    classDef fault fill:#0d1117,stroke:#f0883e,color:#f0883e
+    class A trip
+    class B lock
+    class F fault
+```
+
 **Lockout.** The tripping pole then sends a LOCKOUT to its downstream neighbour, which opens and stays open until it
 is rearmed, so the faulted span is cut off from both sides. A pole that only received a LOCKOUT never forwards it.
 
@@ -95,6 +112,26 @@ A slot is the BLOCK frame's own time on air plus 3 ms of detection skew between 
 and 2 ms margin, rounded up to whole milliseconds (`window_v03` in `model/lora_pkt_model.py`). The backup time grows
 with the pole's distance from the line end, W + 85 ms + (8 - min(pos, 8)) × 50 ms, so poles further upstream wait
 longer; on the bench this gives the 471 ms backup trip.
+
+## Design evolution
+
+The first version used an ESP32 microcontroller as a bridge between the FPGA and the radio. The metering PCB still
+has its dock: the PCB's own Ra-02 socket is wired to it, so on the bench board A's radio is a separate Ra-02 module on
+a Pmod port ([BOARD_A_PINMAP.md](BOARD_A_PINMAP.md), [FPGA_GUIDE.md](FPGA_GUIDE.md#61-radios)). The radio side then
+moved into the RTL:
+
+| | First version | Now |
+|---|---|---|
+| Radio control (SPI, reset, profiles, receive) | ESP32 on the PCB's dock, linked to the FPGA by a UART | `sx127x_ctl` drives the SX1278 over SPI |
+| Building and parsing frames | ESP32 firmware | `lora_frame_tx`, `lora_frame_rx` (BLOCK, LOCKOUT, ACK, EVENT, TEST) |
+| CRC | ESP32 firmware | the radio's CRC is switched on; `sx127x_ctl` drops and counts frames with a bad CRC |
+| ACK, timeout, retries | ESP32 firmware | `lora_node`: ACK timeout 15 ms (FSK) / 60 ms (SF7), 3 retries |
+| Protection decision | `pole_prot` in the metering core: a fixed wait, BLOCKs repeated | `prot_fsm` with the TDMA window of `lora_node` (one BLOCK per turn) |
+| Processor in the radio and protection path | the ESP32 | none |
+
+The metering core (from the earlier metering project, see [PROVENANCE.md](PROVENANCE.md)) still measures and detects;
+the only microcontroller left is the Teensy that samples the sensors. Radio behaviour that the move to RTL had to
+handle on real hardware: [HW_FINDINGS.md](HW_FINDINGS.md).
 
 ## Packet spec
 

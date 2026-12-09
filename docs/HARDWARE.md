@@ -11,6 +11,21 @@ voltage divider, Teensy front end, relay driving a 12 V lamp load); board B is t
 
 <!-- PHOTO: two-board bench setup (both Basys 3 boards, Ra-02 modules, load board with the lamp) -->
 
+## The load board
+
+The sensed-fault, theft and bolted-short tests ran on a load board at **12 V AC, not mains**:
+
+- a 230 V → 12 V, 5 A isolation transformer feeds board A's metering PCB (DC does not work: the CTs give nothing);
+- power resistors are switched through the real CTs and voltage divider: S1 10 Ω (about 1.3 A, healthy), S3 5 Ω
+  (overload), PB1 3.3 Ω (short), PB2 1 Ω (bolted short, about 10 A);
+- S4 / S5 route the current through the meter or around it (CT-bypass theft);
+- a 12 V lamp outside the CTs shows whether the relay is closed.
+
+The injected-fault cases 1-4 ran from a 12 V bench supply with the same lamp on the relay. Switch settings and the
+safety rules used on the bench: [FPGA_GUIDE.md](FPGA_GUIDE.md#64-load-board-and-supply).
+
+<!-- PHOTO: load board with lamp -->
+
 <p align="center">
   <img src="assets/pcb_copper.png" alt="Copper side of the smart-meter PCB, rendered from the v5 Gerber files" width="80%">
 </p>
@@ -61,8 +76,9 @@ re-initialisation. Result file: [`hw_soak_20261127_1459.md`](../sim/results/hw_s
 
 ## Limits of the bench
 
-- On the bench the fault is injected on both boards by one wire, or sensed on board A and copied to B, so the
-  detection skew between poles is not the skew of a real line.
+- On the bench only board A has sensors (PCB, CTs, Teensy), so A's fault-detect signal is wired to board B to
+  stand in for B's own CTs; every protection message (BLOCK, LOCKOUT, ACK) between the poles goes over the radio.
+  Because both boards see the fault at the same instant, the detection skew is not that of a real line.
 - The antennas were about 60 cm apart on one table; no range claim is made.
 
 Radio behaviour that showed up only on hardware, and the fixes: [HW_FINDINGS.md](HW_FINDINGS.md).

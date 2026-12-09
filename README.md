@@ -64,29 +64,18 @@ Intended uses; so far the node has been tested on a bench only.
 beyond it. Each pole that sees it listens for 36 ms, in turns, for a BLOCK from its downstream neighbour; the pole
 that hears none is the last one before the fault, and it trips.
 
-```mermaid
-flowchart LR
-    TX["Feeder<br/>transformer"] --- U["Upstream pole<br/>BLOCKED: stays closed"]
-    U --- A["Pole A<br/>TRIPS"]
-    A --- F{{"fault"}}
-    F --- B["Pole B<br/>LOCKED OUT"]
-    B --- H["Rest of the line"]
-    A -. "BLOCK" .-> U
-    A -. "LOCKOUT" .-> B
-    classDef trip fill:#f0883e,stroke:#f0883e,color:#0d1117
-    classDef lock fill:#2fbfae,stroke:#2fbfae,color:#0d1117
-    classDef fault fill:#0d1117,stroke:#f0883e,color:#f0883e
-    class A trip
-    class B lock
-    class F fault
-```
-
 <p align="center">
   <img src="docs/assets/protection_timeline.png" alt="Measured protection timeline for the two fault positions" width="92%">
 </p>
 
 The figure shows the two cases measured on the two-board bench: a fault between the poles (A trips, B is locked out),
 and a fault beyond B (B trips, A is blocked and trips only as backup).
+
+**Design evolution.** The first version used an ESP32 microcontroller as a bridge to the radio, and the metering PCB
+still has its (now unused) dock. The radio side moved into the RTL: message framing (`lora_frame_tx`,
+`lora_frame_rx`), CRC checking and radio control (`sx127x_ctl`), and retries (`lora_node`). So there is no processor
+in the radio and protection path, on the FPGA or on the chip; the only microcontroller left is the Teensy that
+samples the sensors.
 
 **Read more →** [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md): the block diagram of a pole node, the message
 sequence, the radio settings and the timing of the 36 ms window.
@@ -98,7 +87,12 @@ Two Basys 3 FPGA boards, each with an SX1278 LoRa radio, run the same design. Bo
 next pole down the line. Every hardware test passed: injected and sensed faults, a 1 Ω bolted short, meter-bypass
 theft and loss of the meter link.
 
+**Tested on a load board at 12 V AC, not mains.** A 230 V → 12 V AC isolation transformer feeds board A's metering
+PCB. Power resistors switched through the real current sensors (CTs) and voltage divider make the real
+over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp shows whether the relay is closed.
+
 <!-- PHOTO: two-board bench setup (both Basys 3 boards, Ra-02 modules, load board with the lamp) -->
+<!-- PHOTO: load board with lamp -->
 
 <p align="center">
   <img src="docs/assets/pcb_copper.png" alt="Copper side of the smart-meter PCB, rendered from the v5 Gerber files" width="80%">
@@ -181,8 +175,9 @@ All documents: [docs/README.md](docs/README.md).
 
 ## Limitations and next steps
 
-- **Field skew.** On the bench the fault is injected on both boards by one wire, or sensed on board A and copied to
-  B, so the detection skew between poles is not the skew of a real line. Next: two independently sensing poles.
+- **Field skew.** On the bench only board A has sensors (PCB, CTs, Teensy), so A's fault-detect signal is wired to board B to
+  stand in for B's own CTs; every protection message (BLOCK, LOCKOUT, ACK) between the poles goes over the radio.
+  Because both boards see the fault at the same instant, the detection skew is not that of a real line. Next: two independently sensing poles.
 - **Range.** The antennas were about 60 cm apart on one table; no range claim is made. Next: a line-of-sight test
   between poles.
 - **Telemetry.** The metering data does not leave the chip (the telemetry UART is not bonded out), and the demo
