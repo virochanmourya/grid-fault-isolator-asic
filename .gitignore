@@ -28,3 +28,6 @@ __pycache__/
 # raw hardware logs written by the host tools (tools/*.py); not part of the project
 sim/results/hw_logs/*
 !sim/results/hw_logs/.gitkeep
+# assistant / tooling notes (never part of the project)
+CLAUDE.md
+IEEE_Paper*
