@@ -17,6 +17,13 @@ radio within 36 ms which one should cut the power, and only the faulty section g
 The node is written in SystemVerilog, tested on two FPGA boards with a real metering PCB, and signed off as a
 GF180MCU chip.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/concept_dark.png">
+    <img src="docs/assets/concept_light.png" alt="Today one fault darkens the whole line; with smart poles the two poles next to the fault agree by radio, one trips, the next locks out, and only the faulted span goes dark" width="100%">
+  </picture>
+</p>
+
 <!-- GIF: docs/assets/demo.gif — the trip moment on the two-board bench (15-30 s, about 12 fps) -->
 <!-- PHOTO: populated PCB -->
 
@@ -60,6 +67,13 @@ Intended uses; so far the node has been tested on a bench only.
 
 ## How it works
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture_dark.png">
+    <img src="docs/assets/architecture_light.png" alt="Four steps: 1 Sense current and voltage, 2 Detect over-current or theft, 3 Agree with the neighbour poles by radio (BLOCK, LOCKOUT, ACK) in 36 ms, 4 Isolate: the relay opens. The same SystemVerilog runs on two Basys 3 FPGA boards and as a GF180MCU chip" width="100%">
+  </picture>
+</p>
+
 **Selective trip.** A fault current flows through every pole between the transformer and the fault, and through none
 beyond it. Each pole that sees it listens for 36 ms, in turns, for a BLOCK from its downstream neighbour; the pole
 that hears none is the last one before the fault, and it trips.
@@ -75,7 +89,7 @@ and a fault beyond B (B trips, A is blocked and trips only as backup).
 still has its (now unused) dock. The radio side moved into the RTL: message framing (`lora_frame_tx`,
 `lora_frame_rx`), CRC checking and radio control (`sx127x_ctl`), and retries (`lora_node`). So there is no processor
 in the radio and protection path, on the FPGA or on the chip; the only microcontroller left is the Teensy that
-samples the sensors.
+samples the sensors ([before and after](docs/HOW_IT_WORKS.md#design-evolution)).
 
 **Read more →** [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md): the block diagram of a pole node, the message
 sequence, the radio settings and the timing of the 36 ms window.
