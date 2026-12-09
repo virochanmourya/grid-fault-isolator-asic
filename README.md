@@ -94,6 +94,24 @@ samples the sensors ([before and after](docs/HOW_IT_WORKS.md#design-evolution)).
 **Read more →** [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md): the block diagram of a pole node, the message
 sequence, the radio settings and the timing of the 36 ms window.
 
+## Interactive grid demo
+
+<p align="center">
+  <a href="https://virochanmourya.github.io/lora-pole-node/demo/"><img alt="Try the interactive grid demo" src="https://img.shields.io/badge/%E2%96%B6%20Try%20the%20interactive%20grid%20demo-2fbfae?style=for-the-badge"></a>
+  <br>
+  <sub>A street with three transformers in your browser: drop a tree on a line and watch the poles find and cut off the
+  faulted span. An illustration of the system-level idea; the hardware implements the pole-level protection.</sub>
+</p>
+
+<p align="center">
+  <a href="https://virochanmourya.github.io/lora-pole-node/demo/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/grid_demo_dark.png">
+      <img src="docs/assets/grid_demo.png" alt="Screenshot of the interactive grid demo: a fault on S2, P2 tripped and P3 locked out, the healthy sections fed from a neighbouring transformer" width="92%">
+    </picture>
+  </a>
+</p>
+
 ## Hardware
 
 Two Basys 3 FPGA boards, each with an SX1278 LoRa radio, run the same design. Board A carries the metering PCB
@@ -116,7 +134,7 @@ over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp
   <img src="docs/assets/hw_tests.png" alt="Hardware tests: trials passed per case" width="88%">
 </p>
 
-**Read more →** [docs/HARDWARE.md](docs/HARDWARE.md): every test case, the measured timings and the 2 h radio soak.
+**Read more →** [docs/HARDWARE.md](docs/HARDWARE.md): the load board, every test case, the measured timings and the 2 h radio soak.
 
 ## Silicon (GF180MCU)
 
