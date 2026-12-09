@@ -6,78 +6,63 @@
   <img alt="RTL: SystemVerilog" src="https://img.shields.io/badge/RTL-SystemVerilog-2fbfae?style=flat-square&labelColor=161b22">
   <img alt="PDK: GF180MCU" src="https://img.shields.io/badge/PDK-GF180MCU-2fbfae?style=flat-square&labelColor=161b22">
   <img alt="Flow: LibreLane 3.0.17" src="https://img.shields.io/badge/flow-LibreLane%203.0.17-2fbfae?style=flat-square&labelColor=161b22">
-  <img alt="Vivado 2026.1" src="https://img.shields.io/badge/Vivado-2026.1-8b949e?style=flat-square&labelColor=161b22">
-  <img alt="FPGA: Basys 3" src="https://img.shields.io/badge/FPGA-Basys%203-8b949e?style=flat-square&labelColor=161b22">
-  <img alt="Radio: SX1278" src="https://img.shields.io/badge/radio-SX1278-8b949e?style=flat-square&labelColor=161b22">
-  <a href="docs/VERIFICATION.md"><img alt="sign-off: clean" src="https://img.shields.io/badge/sign--off-clean-2fbfae?style=flat-square&labelColor=161b22"></a>
   <a href="docs/VERIFICATION.md"><img alt="HW-tested" src="https://img.shields.io/badge/HW-tested-2fbfae?style=flat-square&labelColor=161b22"></a>
   <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-8b949e?style=flat-square&labelColor=161b22"></a>
 </p>
 
-**A protection node for low-voltage distribution poles, written as RTL.** When a line fault happens, neighbouring
-poles exchange a few radio messages so that only the pole nearest the fault opens its relay; the decision comes
-36 ms after the fault is detected.
-The same SystemVerilog runs on two FPGA boards tested on real hardware, and is signed off as a GF180MCU chip.
+When a wire faults on a street's power line today, the protection at the transformer cuts the whole line, and a
+crew searches for the fault pole by pole. Here, a small node on each pole measures the current, the poles agree by
+radio within 36 ms which one should cut the power, and only the faulty section goes dark.
+
+The node is written in SystemVerilog, tested on two FPGA boards with a real metering PCB, and signed off as a
+GF180MCU chip.
+
+<!-- GIF: docs/assets/demo.gif — the trip moment on the two-board bench (15-30 s, about 12 fps) -->
+<!-- PHOTO: populated PCB -->
+
+<p align="center">
+  <b>36 ms</b> trip decision &nbsp;·&nbsp; <b>0 / 28 200</b> protection frames lost in 2 h &nbsp;·&nbsp;
+  <b>9 / 9</b> timing corners met &nbsp;·&nbsp; <b>2.0 × 2.0 mm</b> chip
+</p>
 
 ## The problem
 
-On a low-tension (LT) distribution feeder, one fault (a fallen conductor, a short at a service connection) usually
-trips the protection at the transformer, and every customer on the feeder loses supply. Finding the faulted span is
-then slow and manual: a crew patrols the line pole by pole. Isolating only the faulted section, automatically, needs
-each pole to know whether the fault is in front of it or behind it, and that needs the poles to talk to each other.
+On a low-voltage (LT) distribution line, one fault (a fallen wire, a short at a house connection) usually trips the
+protection at the transformer, and every customer on the line loses power. Finding the faulted span is then slow and
+manual: a crew patrols the line pole by pole. To cut off only the faulted section, automatically, each pole has to
+know whether the fault is in front of it or behind it, and for that the poles have to talk to each other.
 
 ## What it does
 
-- **Measures and detects at every pole.** Current transformers and a voltage divider feed a Teensy 4.0 ADC front end
-  (6400 samples/s); the metering core computes RMS, power and energy, and flags instantaneous over-current (IOC, two
-  consecutive samples over the threshold) and sustained over-current (SOC, one 20 ms RMS block).
-- **Decides who trips, by radio.** Every pole that sees the fault opens a 36 ms TDMA window and sends a BLOCK to its
-  upstream neighbour. A pole that hears no BLOCK from downstream is the one nearest the fault: it trips.
-- **Isolates both sides of the fault.** The tripping pole sends a LOCKOUT downstream; that pole opens, stays locked
-  out and acknowledges. Upstream poles stay closed and trip only as backup (471 ms) if the nearest pole fails.
-- **Drives the radio from RTL.** `sx127x_ctl` talks to the SX1278 (Ra-02) over SPI: FSK at 50 kb/s for protection,
-  LoRa SF7 for meter and controller traffic, an SF6 / SF7 fallback profile, and self-checks that re-initialise the
-  radio if it loses its registers.
-- **Is one design in two forms:** two Basys 3 boards with a real metering PCB and relay, and a 2.001 × 2.001 mm
-  GF180MCU chip with its own 24-fuse eFuse ID bank.
+- **Measures at every pole.** Current sensors and a voltage divider are sampled 6400 times a second. The node
+  works out current, power and energy, and spots over-current: a sudden spike, or a current that stays too high for
+  20 ms.
+- **Decides by radio which pole cuts the power.** Each pole that sees the fault tells the pole before it "the fault
+  is past me, stay on" (a BLOCK message). The pole that hears no BLOCK from further down the line is the one closest
+  to the fault: it opens its relay, the switch that cuts the power.
+- **Cuts the fault off from both sides.** That pole tells the next pole down to open too (a LOCKOUT); it opens, stays
+  open and confirms. Poles further up stay on, and open only as a backup (after 471 ms) if the nearest pole fails.
+- **Runs its own radio.** The design drives an off-the-shelf LoRa (long-range) radio module directly: a fast mode for protection
+  messages, a long-range mode for meter traffic, and a reset if the radio ever loses its settings.
+- **Is one design in two forms:** two FPGA boards with a real metering PCB and relay, and a 2.0 × 2.0 mm chip with
+  its own built-in ID.
 
-<!-- GIF: docs/assets/demo.gif — the trip moment on the two-board bench (15-30 s, about 12 fps) -->
+## Where it's useful
 
-## Highlights
+Intended uses; so far the node has been tested on a bench only.
 
-| | Result | How it was measured |
-|---|---|---|
-| Selective trip decision | **36.000 ms** after detection, in every trial (76.000 ms with the SF6 fallback window) | HW-MEASURED, board µs counters |
-| LOCKOUT acknowledged | **34.586 ms** after the trip, first attempt | HW-MEASURED |
-| Backup trip (pole blocked, fault persists) | **471.000 ms** | HW-MEASURED |
-| Protection radio link, 2 h soak | **0 of 28 200** FSK frames lost, each way | HW-MEASURED |
-| Hardware fault tests | **every trial passed**: injected, sensed SOC / IOC on 12 V AC, 1 Ω bolted short, CT-bypass theft, link loss | HW-MEASURED / HW-OBSERVED |
-| RTL regression | **27 / 27** PASS (unit, 2- and 5-node line, sensed, lint) | RTL-SIM |
-| Chip timing at 20 MHz | **9 / 9** corners met; worst setup **+5.181 ns**, worst hold **+0.149 ns** | SIGN-OFF |
-| Chip physical checks | DRC **0**, LVS **clean**, antenna **0**, XOR **0**, IR drop **0.20 mV** | SIGN-OFF |
-
-The evidence file behind each result is listed in [docs/VERIFICATION.md](docs/VERIFICATION.md).
+- **Low-voltage distribution lines**, so that a fault takes out one span instead of the whole line.
+- **Faster fault finding and restoration** for utilities: the pole that opened marks where the fault is.
+- **Energy metering at every pole**, from the same measurements the protection uses.
+- **Theft detection:** a meter wired around its current sensor is noticed and disconnected.
+- **Campus and microgrid networks** that run their own low-voltage lines.
+- **A small single-chip node for many poles**, each chip with its own ID burned into tiny on-chip fuses.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    TE["CTs + divider<br/>Teensy 4.0 ADC<br/>6400 samples/s"] -- "UART" --> MC
-    subgraph RTL["Pole node RTL (Basys 3 or GF180MCU chip)"]
-        MC["Metering core<br/>RMS, energy<br/>IOC / SOC"] --> PF["Protection<br/>FSM"]
-        PF <--> LN["LoRa node<br/>core, TDMA"]
-        LN <--> SX["sx127x_ctl<br/>SPI driver"]
-    end
-    PF --> RL["Relay"]
-    SX <--> RF["SX1278<br/>radio"]
-    RF <-. "BLOCK<br/>LOCKOUT<br/>ACK" .-> NB["Neighbour<br/>poles"]
-    classDef accent fill:#2fbfae,stroke:#2fbfae,color:#0d1117
-    class PF,LN accent
-```
-
 **Selective trip.** A fault current flows through every pole between the transformer and the fault, and through none
-beyond it. Each pole that sees it listens for 36 ms, in TDMA slots, for a BLOCK from its downstream neighbour; the
-pole that hears none is the last one before the fault, and it trips.
+beyond it. Each pole that sees it listens for 36 ms, in turns, for a BLOCK from its downstream neighbour; the pole
+that hears none is the last one before the fault, and it trips.
 
 ```mermaid
 flowchart LR
@@ -96,40 +81,24 @@ flowchart LR
     class F fault
 ```
 
-**Lockout.** The tripping pole then sends a LOCKOUT to its downstream neighbour, which opens and stays open until it
-is rearmed, so the faulted span is cut off from both sides. A pole that only received a LOCKOUT never forwards it.
-**Backup trip.** An upstream pole that heard a BLOCK stays closed, but if the fault is still there after its backup
-time (471 ms on the bench) it trips anyway.
-
-```mermaid
-sequenceDiagram
-    participant U as Upstream pole
-    participant A as Pole A
-    participant B as Pole B (downstream)
-    Note over U,B: Fault between A and B: U and A carry the fault current, B does not
-    A->>U: BLOCK (in A's TDMA slot)
-    Note over U: BLOCK heard: stays closed, backup trip only if the fault persists
-    Note over A: no BLOCK from B within W = 36 ms: trip at 36.000 ms
-    A->>B: LOCKOUT (27.000 ms after the trip)
-    Note over B: relay opens, locked out until rearm
-    B-->>A: ACK (A receives it 34.586 ms after the trip)
-```
-
 <p align="center">
   <img src="docs/assets/protection_timeline.png" alt="Measured protection timeline for the two fault positions" width="92%">
 </p>
 
 The figure shows the two cases measured on the two-board bench: a fault between the poles (A trips, B is locked out),
-and a fault beyond B (B trips, A is blocked and trips only as backup). The LOCKOUT is delayed by the relay's release
-time plus a per-pole turn offset, so that poles that trip together do not transmit at the same moment.
+and a fault beyond B (B trips, A is blocked and trips only as backup).
+
+**Read more →** [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md): the block diagram of a pole node, the message
+sequence, the radio settings and the timing of the 36 ms window.
 
 ## Hardware
 
-Two Basys 3 boards, each with an SX1278 (Ra-02) module, run the same RTL. Board A carries the metering PCB (CTs,
-voltage divider, Teensy front end, relay driving a 12 V lamp load); board B is the downstream pole.
+Two Basys 3 FPGA boards, each with an SX1278 LoRa radio, run the same design. Board A carries the metering PCB
+(current sensors, voltage divider, a Teensy sampling front end and a relay switching a 12 V lamp); board B is the
+next pole down the line. Every hardware test passed: injected and sensed faults, a 1 Ω bolted short, meter-bypass
+theft and radio-link loss.
 
 <!-- PHOTO: two-board bench setup (both Basys 3 boards, Ra-02 modules, load board with the lamp) -->
-<!-- PHOTO: populated PCB -->
 
 <p align="center">
   <img src="docs/assets/pcb_copper.png" alt="Copper side of the smart-meter PCB, rendered from the v5 Gerber files" width="80%">
@@ -139,22 +108,7 @@ voltage divider, Teensy front end, relay driving a 12 V lamp load); board B is t
   <img src="docs/assets/hw_tests.png" alt="Hardware tests: trials passed per case" width="88%">
 </p>
 
-Tested on hardware:
-
-- **Injected faults**, four cases × (20 + 10) trials: fault beyond B, fault between A and B, the same with every other
-  frame dropped (the LOCKOUT is retried and ACKed at 64.790 ms), and the SF6 fallback window (76.000 ms).
-- **Sensed faults on 12 V AC** through the real CTs: healthy for 10 min (no trips), sustained over-current (SOC) 5/5,
-  instantaneous over-current (IOC) 5/5, fault beyond B with a backup trip 2/2, meter-link loss 2/2.
-- **1 Ω bolted short** (about 10 A) 5/5, tripped selectively with the board fuse intact.
-- **CT-bypass theft** on the neutral CT and on the line CT, 2/2 each: the meter opens the relay and stays open.
-- **Rearm, reset and recovery** on both boards, and boot-open: the relay stays open after any reset until rearmed.
-
-<p align="center">
-  <img src="docs/assets/soak.png" alt="Two-hour radio soak: frames lost per channel" width="88%">
-</p>
-
-The 2 h soak ran on the shipped bring-up bitstreams: 141 cycles of 200 frames per channel and direction. The FSK
-protection channel lost nothing; LoRa SF7 lost 0.057 % and 0.124 %, with no radio re-initialisation.
+**Read more →** [docs/HARDWARE.md](docs/HARDWARE.md): every test case, the measured timings and the 2 h radio soak.
 
 ## Silicon (GF180MCU)
 
@@ -162,60 +116,35 @@ protection channel lost nothing; LoRa SF7 lost 0.057 % and 0.124 %, with no radi
   <img src="docs/assets/chip_layout.png" alt="lora_pole_chip layout with the core, pad ring, eFuse bank and 5 V VPP section labelled" width="78%">
 </p>
 
-`lora_pole_chip` is the same pole node, taken from RTL to a signed-off GDS with the open-source LibreLane 3.0.17 flow
-on the GF180MCU PDK: 2.001 × 2.001 mm, 20 MHz, 34 875 standard cells, 34.1 mW (typical corner), a 3.3 V
-`gf180mcu_fd_io` pad ring, and the protection, radio and metering logic of the FPGA build with straps in place of the
-board switches.
+`lora_pole_chip` is the same pole node, taken all the way to a finished chip layout with the open-source LibreLane
+3.0.17 flow on the GF180MCU process: 2.001 × 2.001 mm, 20 MHz, 34 875 standard cells. It passes every sign-off
+check, with a few accepted waivers on the foundry's own cells.
 
 <p align="center">
   <img src="docs/assets/chip_signoff.png" alt="Sign-off: setup and hold slack for all nine corners, and clean checks" width="92%">
 </p>
 
-**The eFuse ID bank.** Each chip needs a unique pole ID, so the design has its own 24-fuse bank (`efuse_bank24`, own
-layout around the PDK fuse cell), read at reset and programmed only through a UART command sequence. Blowing a fuse
-needs about 5 V on VPP, and a 5 V pin on a 3.3 V pad ring would forward-bias the pad's ESD diode into the 3.3 V
-supply. So the south side of the ring has its own section, `brk5 | DVSS | VPP | DVDD5 | brk5`: the break cells cut
-the ring supplies and leave an isolated 5 V net for VPP.
+**A built-in ID for every chip.** Every pole needs its own address. The chip carries a bank of 24 eFuses, tiny links
+that are blown once and stay blown, holding that ID. The ID is read at every reset and can be written only through
+a deliberate command sequence on the serial port. Blowing a fuse needs 5 V, so the chip has a separate, isolated 5 V
+pad section for it.
 
-<p align="center">
-  <img src="docs/assets/chip_vpp_section.png" alt="5 V VPP pad section: brk5, DVSS, VPP, DVDD5, brk5" width="56%">
-</p>
-<p align="center">
-  <img src="docs/assets/chip_efuse_bank.png" alt="eFuse ID bank: 24 fuses inside the core" width="92%">
-</p>
-
-**Status, honestly.** The chip is signed off, not fabricated: no silicon exists. The fuse bank and its read path are
+**Project status.** The chip is signed off, not fabricated: no silicon exists. The fuse bank and its read path are
 verified in SPICE, layout checks and gate-level simulation, but programming (the fuse blow itself) is not verified;
 that needs silicon.
 
-<details>
-<summary>Accepted waivers in the sign-off</summary>
-
-- KLayout CUP.3 (464) inside the unmodified `gf180mcu_fd_io` pad cells, and OFFGRID (348) in the PDK eFuse cell:
-  foundry cells, not drawn here.
-- Max slew on 7 output pads against an assumed 10 pF board load, one core net +2.1 % at the slow corner; 75 max-fanout
-  warnings on clock-tree buffers and input pads.
-
-Details: [docs/REPRODUCE.md](docs/REPRODUCE.md#waivers-sign-off-full16) and
-[sim/results/gf180_chip_stages.md](sim/results/gf180_chip_stages.md).
-</details>
+**Read more →** [docs/SILICON.md](docs/SILICON.md): sign-off numbers, the eFuse bank and its 5 V pad section, and the
+accepted waivers.
 
 ## Verification
 
-| What | Result | Label |
-|---|---|---|
-| Radio link, FSK and SF7, 200 frames each way | 200 / 200 | HW-MEASURED |
-| Injected protection cases 1-4 | 20 + 10 trials per case, all PASS | HW-MEASURED / HW-OBSERVED |
-| Sensed faults, bolted short, CT-bypass theft (12 V AC) | all PASS | HW-MEASURED / HW-OBSERVED |
-| FPGA regression `FULL=1 sim/run_all.sh` | 27 / 27 PASS | RTL-SIM |
-| Metering core at the chip clock (T01-T20) | 45 / 45 PASS | RTL-SIM |
-| Chip sign-off, run full16: timing, DRC, LVS, antenna, XOR, IR drop | clean | SIGN-OFF |
-| Gate-level sim of the signed-off netlist (fuse program + read; two chips exchanging a BLOCK) | 6 / 6 and 2 / 2 PASS, 0 timing violations | GLS |
-| eFuse programming on silicon | needs silicon | NOT RUN |
-
-Labels: HW-MEASURED (board counters, instruments), HW-OBSERVED (operator), RTL-SIM (xsim on RTL), GLS (xsim on the
-signed-off netlist with SDF), SIGN-OFF (flow checks). The full table, with the evidence file for every row:
-**[docs/VERIFICATION.md](docs/VERIFICATION.md)**.
+Every number on this page comes from a result file in the repository. On the boards, [every hardware test
+passed](docs/VERIFICATION.md#hardware-tests) and the [2 h radio soak](sim/results/hw_soak_20261127_1459.md) lost 0
+of 28 200 protection frames each way. In simulation, the [RTL regression](docs/VERIFICATION.md#rtl-simulation)
+passes 27 / 27, and the [signed-off netlist](docs/VERIFICATION.md#gate-level-simulation) passes its gate-level tests
+with 0 timing violations. The chip's [sign-off reports](asic/gf180_chip/signoff/full16/reports/) show timing met in
+all 9 corners and clean DRC, LVS and antenna checks. The one thing not verified is eFuse programming, which needs
+silicon. Every result with its evidence file: **[docs/VERIFICATION.md](docs/VERIFICATION.md)**.
 
 ## Repository layout
 
@@ -229,7 +158,7 @@ sim/       regression, lint and gate-level scripts; results/ = every result file
 tools/     Python host tools over the boards' USB-UARTs (demo, soak, bring-up)
 model/     Python packet / timing model and test vectors
 firmware/  Teensy 4.0 front-end sketch
-docs/      guides, verification table, reproduction steps, README figures
+docs/      how it works, hardware, silicon, verification, reproduction, README figures
 ```
 
 ## Tech stack
@@ -259,7 +188,7 @@ All documents: [docs/README.md](docs/README.md).
 - **Telemetry.** The metering data does not leave the chip (the telemetry UART is not bonded out), and the demo
   switches are tied off.
 - **Silicon.** Signed off, not fabricated; eFuse programming needs silicon to verify. The KLayout OFFGRID waiver needs
-  the foundry's (or a re-gridded) fuse cell before any tape-out.
+  the foundry's (or a re-gridded) fuse cell before any tape-out ([docs/SILICON.md](docs/SILICON.md#accepted-waivers)).
 
 ## Author
 

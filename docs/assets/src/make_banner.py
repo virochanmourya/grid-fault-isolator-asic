@@ -72,7 +72,7 @@ def main():
     card(1280, 400, chip, title, pitch, chips, path=f"{OUT}/banner.png")
     card(1280, 640, chip, title, pitch, chips, path=f"{OUT}/social_preview.png", stats=STATS)
 
-# Social-preview numbers, verbatim from the result files (see the README "Highlights" sources)
+# Social-preview numbers, verbatim from the result files (sources: docs/VERIFICATION.md)
 STATS = [("36.000 ms", "selective trip decision (HW)"), ("0 / 28 200", "FSK frames lost each way, 2 h"),
          ("9 / 9", "timing corners met, 20 MHz")]
 
