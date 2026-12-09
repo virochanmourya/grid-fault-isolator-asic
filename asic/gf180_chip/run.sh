@@ -9,7 +9,7 @@ cd "$(dirname "$0")/../.."
 tag="${1:?run tag}"; shift
 RUN_ROOT="${RUN_ROOT:-/opt/asic/lora_pole_chip}"
 export PDK_ROOT="${PDK_ROOT:-/opt/pdk}"
-# docker wrapper that adds the memory cap (--memory=10g --memory-swap=10g) to every container (README, ASIC section)
+# docker wrapper that adds the memory cap (--memory=10g --memory-swap=10g) to every container (docs/REPRODUCE.md, ASIC part)
 export LIBRELANE_CONTAINER_ENGINE="${LIBRELANE_CONTAINER_ENGINE:-$HOME/.local/bin/librelane-docker}"
 python3 asic/gf180_chip/gen_chip_top.py
 mkdir -p "$RUN_ROOT/src/include"
