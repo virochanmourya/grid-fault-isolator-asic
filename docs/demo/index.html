@@ -1788,6 +1788,7 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
       for (i = 0; i < objs.length; i++) { o = objs[i]; var evs = o.core.take(); for (var j = 0; j < evs.length; j++) this.onCore(o, evs[j]); }
       for (var pk2 in this.pole) this.ocToNode(this.pole[pk2], tn);
       if (tn >= this.nextTelT - 1e-9) { this.telemetry(tn); this.nextTelT = tn + NET.TEL_MS; }
+      if (this.haltNow) { this.haltNow = false; break; }   // the UI asked to stop at a packet send (haltOn)
     }
   };
   // the next instant at which anything can happen (queue event, block end, a core's own wake), for event stepping
@@ -1887,6 +1888,7 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
     if (dropped) this.drop[kind]--;
     var p = { id: this.seq++, from: from, to: to, kind: kind, t0: t, t1: t + (dt || NET.LORA_MS), data: data || {}, lost: !!(lost || dropped), dropped: dropped };
     this.packets.push(p);
+    if (this.haltOn && this.haltOn(p)) this.haltNow = true;
     this.fire({ type: 'PACKET', src: from, to: to, kind: kind, t: t, quiet: true, packet: p });
     this.at(p.t1, function (ta) {
       var i = self.packets.indexOf(p);
@@ -3261,8 +3263,10 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
     PERIODS.forEach(function (p) { if (hr >= p[0] && hr < p[1]) lab = p[2]; });
     $('clkp').textContent = lab + ' · load ' + Math.round(G.curve(hr) * 100) + ' %' + (scrub.active ? ' · REWOUND' : '');
     var b = $('slowbadge');
-    var x = curSlowX(), bt = (x === 1 ? 'Real time ×1' : 'Slow motion ×' + x) + (paused ? ' · paused' : '') + ': protection acting';
-    b.classList.toggle('hidden', !(slowNow || (paused && activity())));
+    var x = curSlowX(), act = slowNow || (paused && activity());
+    var bt = act ? (x === 1 ? 'Real time ×1' : 'Slow motion ×' + x) + (pktSlow ? ' · frame in the air ×' + pktSlow : '') + (paused ? ' · paused' : '') + ': protection acting'
+      : 'Radio frame in the air: ×' + pktSlow + ' slower';
+    b.classList.toggle('hidden', !(act || pktSlow));
     if (b.textContent !== bt) b.textContent = bt;
   }
 
@@ -3338,14 +3342,10 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
       return true;
     });
     vis.packets = vis.packets.filter(function (v) {
+      // drawn on simulation time: the frame reaches the node exactly when the node acts on it
       var simP = (eng.t - v.p.t0) / (v.p.t1 - v.p.t0);
-      if (v.first === undefined) v.first = simP;
-      if (!shot && v.first >= 1) { v.g.remove(); return false; }
-      var realP = (now - v.real0) / 900;
-      var pr = shot ? simP : Math.min(Math.max(simP, 0), realP);
-      if (shot && (simP < 0 || simP >= 1)) { v.g.remove(); return false; }
-      if (!shot && simP >= 1 && realP >= 1) { v.g.remove(); return false; }
-      pr = Math.min(Math.max(pr, 0), 1);
+      if (simP < 0 || simP >= 1) { v.g.remove(); return false; }
+      var pr = Math.min(Math.max(simP, 0), 1);
       if (v.p.lost && pr > 0.5) {
         if (!v.burst) { v.burst = true; v.g.querySelector('text').textContent = '✕ LOST'; }
         v.g.setAttribute('opacity', Math.max(0, 1 - (pr - 0.5) * 2).toFixed(2));
@@ -4609,6 +4609,20 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
   // ---------------------------------------------------------------------------
   // main loop, controls
   // ---------------------------------------------------------------------------
+  // radio frames drawn on the map (INFO reports and the feeder head's unheard BLOCK are rings only)
+  var PKT_VIS_MS = 600, pktSlow = 0;
+  function drawnPkt(p) { return p.kind !== 'INFO' && !(p.kind === 'BLK' && p.to === 'CC'); }
+  function pktLimit() {
+    var lim = Infinity;
+    eng.packets.forEach(function (p) { if (drawnPkt(p) && eng.t < p.t1) lim = Math.min(lim, (p.t1 - p.t0) / PKT_VIS_MS); });
+    return lim;
+  }
+  // advance to the target, but stop at the instant a drawn frame is sent, so the next frames show its whole flight
+  function advanceSynced(target) {
+    if (pktLimit() < Infinity) { eng.advance(target); return; }
+    eng.haltOn = drawnPkt; eng.haltNow = false;
+    try { eng.advance(target); } finally { eng.haltOn = null; eng.haltNow = false; }
+  }
   function curSlowX() { return eng && eng.t < forcedSlowUntil ? Math.max(settings.slowX, 50) : settings.slowX; }
   // protection is acting: a pole-to-pole frame in the air, fault current, a node window / LOCKOUT / ACK, a relay moving
   function activity() {
@@ -4657,8 +4671,11 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
     if (!paused && !skipping && !shot && eng) {
       slowNow = activity();
       var eff = slowNow ? 1 / curSlowX() : speed;
+      var lim = pktLimit();                 // a drawn radio frame in the air: slow down so its flight lasts PKT_VIS_MS
+      pktSlow = lim < eff ? Math.round(1 / lim) : 0;
+      if (lim < eff) eff = lim;
       var target = eng.t + dt * 1000 * eff;
-      try { applyScript(target); eng.advance(target); } catch (err) { console.error(err); paused = true; setSpeedButtons(); toast('Simulation error: ' + err.message, 6000, true); }
+      try { applyScript(target); advanceSynced(target); } catch (err) { console.error(err); paused = true; setSpeedButtons(); toast('Simulation error: ' + err.message, 6000, true); }
     } else slowNow = false;
     camStep(now);
     render(now);
@@ -4853,6 +4870,7 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
   // UI test (#uitest): real pointer and keyboard events, hit-tested like a user's click
   function uiTest() {
     var res = [], fails = 0, uiT0 = 0;
+    var uiSync = { seen: false, bad: false };
     function check(name, ok) { res.push((ok ? 'PASS ' : 'FAIL ') + name); if (!ok) fails++; }
     function center(n) { var r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
     function ptr(type, target, xy) { target.dispatchEvent(new PointerEvent(type, { clientX: xy[0], clientY: xy[1], bubbles: true, pointerId: 1, isPrimary: true, button: 0 })); }
@@ -4877,6 +4895,13 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
         var n0 = eng.log.length; click(center($('b-step'))); check('Step advances to the next event while paused', paused && eng.log.length > n0 && eng.t > t0);
         click(center($('b-theme'))); setSpeed(0); },
       { until: function () { return eng.log.some(function (e) { return e.type === 'TRIP' && e.src === 'P9' && e.kind === 'pole'; }); }, max: 15000, name: 'P9 trips in the real-time loop (slow motion)' },
+      { until: function () {
+          var flying = vis.packets.filter(function (v) { return v.p.kind === 'LOCKOUT' && v.p.to === 'P10'; });
+          if (flying.length) uiSync.seen = true;
+          if (flying.some(function (v) { return eng.t >= v.p.t1; }) || (flying.length && eng.pole.P10.node.q === 'LOCKED')) uiSync.bad = true;
+          return eng.pole.P10.node.q === 'LOCKED';
+        }, max: 20000, name: 'P10 locks out in the real-time loop' },
+      function () { check('the LOCKOUT frame was drawn in flight and P10 opened only when it arrived (synced)', uiSync.seen && !uiSync.bad); },
       function () { check('the BLOCK went from P9 to P8 and from P8 to P7', eng.log.some(function (e) { return e.type === 'BLK' && e.src === 'P9' && e.to === 'P8'; }) && eng.log.some(function (e) { return e.type === 'BLK' && e.src === 'P8' && e.to === 'P7'; })); },
       function () { check('narrator names P9 and the BLOCKED poles', /P9/.test($('story-sum').textContent) && /P8/.test($('story-sum').textContent)); check('log shows "W = 36.000 ms"', /W = 36\.000 ms/.test($('log').textContent)); check('timeline has steps', document.querySelectorAll('#tl-steps .tl').length >= 4); var b = document.querySelectorAll('#tl-steps .tl')[2]; b.click(); check('click a timeline step rewinds (paused, REWOUND)', paused && scrub.active); },
       function () { $('tl-live').click(); check('Live resumes', !paused && !scrub.active); var t0 = eng.incidents[eng.incidents.length - 1].t0; $('tl-replay').click(); check('Replay (slow) rewinds before the fault and plays', !paused && eng.t < t0 && scrub.script.length >= 1); },
