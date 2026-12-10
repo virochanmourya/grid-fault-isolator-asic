@@ -15,7 +15,7 @@ Start with the project page: the [top-level README](../README.md) (what the proj
 | [HW_FINDINGS.md](HW_FINDINGS.md) | Radio behaviour found on hardware that the behavioural model did not show, and the fixes |
 | [PROVENANCE.md](PROVENANCE.md) | Files copied from the metering-core project and the packet spec, with every change made to the copies |
 | [spec_v0.2_README.md](spec_v0.2_README.md) | Support files of the over-the-air packet spec v0.2 |
-| [demo/](demo/) | The interactive grid demo: one static HTML page (an illustration; served by GitHub Pages at https://virochanmourya.github.io/lora-pole-node/demo/) |
+| [demo/](demo/) | The interactive grid demo: one static HTML page (an illustration; served by GitHub Pages at https://virochanmourya.github.io/grid-fault-isolator-asic/demo/) |
 | [assets/](assets/) | README figures; `assets/src/` holds the scripts that generate them from the result files |
 | [../sim/results/gf180_chip_stages.md](../sim/results/gf180_chip_stages.md) | GF180 chip: every physical-design stage, numbers, problems and fixes, sign-off (full12, then full16 with the eFuse bank), GLS (one and two chips), KLayout DRC |
 | [../asic/efuse/README.md](../asic/efuse/README.md), [../asic/efuse/DESIGN.md](../asic/efuse/DESIGN.md) | eFuse ID bank: programming condition, design, SPICE and layout results, waiver |

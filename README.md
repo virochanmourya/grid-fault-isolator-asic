@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="LoRa Pole Node: selective fault isolation for low-voltage distribution poles, with the GF180MCU chip layout" width="100%">
+  <img src="docs/assets/banner.png" alt="Low-Tension Grid Fault Isolator ASIC: selective fault isolation for low-voltage distribution poles, with the GF180MCU chip layout" width="100%">
 </p>
 
 <p align="center">
@@ -97,13 +97,13 @@ sequence, the radio settings and the timing of the 36 ms window.
 ## Interactive grid demo
 
 <p align="center">
-  <a href="https://virochanmourya.github.io/lora-pole-node/demo/"><img alt="Try the interactive grid demo" src="https://img.shields.io/badge/%E2%96%B6%20Try%20the%20interactive%20grid%20demo-2fbfae?style=for-the-badge"></a>
+  <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/demo/"><img alt="Try the interactive grid demo" src="https://img.shields.io/badge/%E2%96%B6%20Try%20the%20interactive%20grid%20demo-2fbfae?style=for-the-badge"></a>
   <br>
   <sub>Drop a tree on a line and watch the poles find and cut off the faulted span. A browser illustration of the system-level idea; the hardware implements the pole-level protection.</sub>
 </p>
 
 <p align="center">
-  <a href="https://virochanmourya.github.io/lora-pole-node/demo/"><img src="docs/assets/grid_demo.png" alt="Screenshot of the interactive grid demo: a fault on S2, P2 tripped and P3 locked out, the healthy sections fed from a neighbouring transformer" width="92%"></a>
+  <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/demo/"><img src="docs/assets/grid_demo.png" alt="Screenshot of the interactive grid demo: a fault on S2, P2 tripped and P3 locked out, the healthy sections fed from a neighbouring transformer" width="92%"></a>
 </p>
 
 ## Hardware

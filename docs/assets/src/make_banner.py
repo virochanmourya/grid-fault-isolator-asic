@@ -21,7 +21,7 @@ def chip_tile(chip, size):
     t = Image.fromarray(chip).resize((size, size), Image.LANCZOS).convert("RGBA")
     return t
 
-def card(W, H, chip, title, pitch, chips, stats=None, path=None, scale=1):
+def card(W, H, chip, kicker, title, pitch, chips, stats=None, path=None, scale=1):
     S = 2 * scale  # supersample; the output is W*scale x H*scale
     im = Image.new("RGBA", (W * S, H * S), hexrgb(BG) + (255,))
     # chip on the right, fading into the background on its left edge
@@ -35,7 +35,12 @@ def card(W, H, chip, title, pitch, chips, stats=None, path=None, scale=1):
     im.alpha_composite(tile, (x0, y0))
     d = ImageDraw.Draw(im)
     L = int(0.055 * W * S)
-    ty = int((0.23 if stats is None else 0.16) * H * S)
+    ty = int((0.23 if stats is None else 0.16) * H * S) + 14 * S
+    # the full title on two levels: a small accent line ("LOW-TENSION") over the large short form, which keeps the
+    # 64 px title clear of the chip tile (the full name on one line is about 1.4x too wide)
+    f = font("SemiBold", 21 * S); x = L
+    for ch in kicker:   # letter-spaced
+        d.text((x, ty - 30 * S), ch, font=f, fill=hexrgb(ACCENT)); x += d.textlength(ch, font=f) + 3 * S
     d.text((L, ty), title, font=font("Bold", 64 * S), fill=hexrgb(TEXT))
     d.rectangle([L, ty + 92 * S, L + 70 * S, ty + 97 * S], fill=hexrgb(ACCENT))
     y = ty + 122 * S
@@ -66,12 +71,12 @@ def main():
         chip = compose(gds, tmp, "full", 1400, 1400)
     finally:
         shutil.rmtree(tmp)
-    title = "LoRa Pole Node"
+    kicker, title = "LOW-TENSION", "Grid Fault Isolator ASIC"   # display title: Low-Tension Grid Fault Isolator ASIC
     pitch = ["Selective fault isolation for low-voltage distribution poles:",
              "neighbour poles agree by radio who trips, 36 ms after detection."]
     chips = ["SystemVerilog RTL", "2× Basys 3 + SX1278", "GF180MCU chip, signed off"]
-    card(1280, 400, chip, title, pitch, chips, path=f"{OUT}/banner.png", scale=2)  # 2560 x 800 for high-DPI screens
-    card(1280, 640, chip, title, pitch, chips, path=f"{OUT}/social_preview.png", stats=STATS)
+    card(1280, 400, chip, kicker, title, pitch, chips, path=f"{OUT}/banner.png", scale=2)  # 2560 x 800 for high-DPI screens
+    card(1280, 640, chip, kicker, title, pitch, chips, path=f"{OUT}/social_preview.png", stats=STATS)
 
 # Social-preview numbers, verbatim from the result files (sources: docs/VERIFICATION.md)
 STATS = [("36.000 ms", "selective trip decision (HW)"), ("0 / 28 200", "FSK frames lost each way, 2 h"),
