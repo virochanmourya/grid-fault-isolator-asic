@@ -12,7 +12,8 @@
 
 When a wire faults on a street's power line today, the protection at the transformer cuts the whole line, and a
 crew searches for the fault pole by pole. Here, a small node on each pole measures the current, the poles agree by
-radio within 36 ms which one should cut the power, and only the faulty section goes dark.
+radio within 36 ms which one should cut the power, and only the two poles at the fault open: the line stays on up
+to the fault instead of going dark from the transformer.
 
 The node is written in SystemVerilog, tested on two FPGA boards with a real metering PCB, and signed off as a
 GF180MCU chip.
@@ -20,7 +21,7 @@ GF180MCU chip.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/concept_dark.png">
-    <img src="docs/assets/concept_light.png" alt="Today one fault darkens the whole line; with smart poles the two poles next to the fault agree by radio, one trips, the next locks out, and only the faulted span goes dark" width="100%">
+    <img src="docs/assets/concept_light.png" alt="Today one fault darkens the whole line; with smart poles the two poles next to the fault agree by radio, one trips, the next locks out, and the line stays on up to the fault; re-feeding the spans past it from a second supply is the system-level vision shown in the grid demo" width="100%">
   </picture>
 </p>
 
@@ -58,8 +59,8 @@ know whether the fault is in front of it or behind it, and for that the poles ha
 
 Intended uses; so far the node has been tested on a bench only.
 
-- **Low-voltage distribution lines**, so that a fault takes out one span instead of the whole line.
-- **Faster fault finding and restoration** for utilities: the pole that opened marks where the fault is.
+- **Low-voltage distribution lines**, so that a fault opens only the poles next to it instead of the whole line.
+- **Faster fault finding** for utilities: the pole that opened marks where the fault is.
 - **Energy metering at every pole**, from the same measurements the protection uses.
 - **Theft detection:** current drawn around the meter's sensor is detected, and the supply is cut.
 - **Campus and microgrid networks** that run their own low-voltage lines.
@@ -103,7 +104,7 @@ sequence, the radio settings and the timing of the 36 ms window.
 </p>
 
 <p align="center">
-  <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/demo/"><img src="docs/assets/grid_demo.png" alt="Screenshot of the interactive grid demo: a fault on S2, P2 tripped and P3 locked out, the healthy sections fed from a neighbouring transformer" width="92%"></a>
+  <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/demo/"><img src="docs/assets/grid_demo.png" alt="Screenshot of the interactive grid demo: a fault on S2, P2 tripped and P3 locked out, and the healthy sections re-fed from a neighbouring transformer (the system-level vision; the hardware does the isolation)" width="92%"></a>
 </p>
 
 ## Hardware
