@@ -67,14 +67,17 @@ AS_BUILT = {                    # ref: (fitted, netlist)
     "C_BIAS4": ("470 µF", "10 µF"),
     "R_GPD1": ("1k", "10k"),
     "K1": ("LeOne SC5SDC, 5 V DC coil", "SRD-05VDC-SL-C"),
-    "D3": ("wire link (to confirm)", "1N5819"),
     "C_LORA1": ("not fitted", "10 µF"),
     "R_LORA_RX1": ("not fitted", "220"),
 }
 # Text that must not appear in any output: the netlist values replaced above and the relays of older files.
 STALE = [r"180\s?k", r"22\s?nF", r"R_VDIV1\s+180", r"C_VFILT1\s+22", r"C_BIAS4\s+10\s?[uµ]F", r"R_GPD1\s+10\s?k",
-         r"SRD-05", r"DK2", r"Songle", r"Navinex", r"C_LORA1\s+10", r"R_LORA_RX1\s+220"]
-TO_CONFIRM = {"D3": "wire link?", "F2": "holder: to confirm", "HW_122_L1": "", "HW_122_R1": ""}
+         r"SRD-05", r"DK2", r"Songle", r"Navinex", r"C_LORA1\s+10", r"R_LORA_RX1\s+220", r"(?i)wire\s+link"]
+# Values checked on the real board (10 Dec 2026): each label must read exactly this.
+REQUIRED = {"C1": "100 µF", "C_ESP1": "10 µF", "C6": "100 µF", "C_REL_DEC3": "100 nF", "C_BIAS3": "100 nF",
+            "C_BIAS4": "470 µF", "D3": "1N5819"}
+ELECTROLYTIC = {"C1", "C6", "C_BIAS4", "C_ESP1", "C_LORA1"}     # the others are ceramic / film (non-polar)
+TO_CONFIRM = {"F2": "holder: to confirm", "HW_122_L1": "", "HW_122_R1": ""}
 NOT_FITTED = {"C_LORA1", "R_LORA_RX1"}
 UNUSED = {"J_ESP_J2", "J_ESP_J3", "C_ESP1", "J_LORA_L1", "J_LORA_R1", "R_LCS1", "R_JA17", "R_JA18", "R_JA11"}
 
@@ -338,12 +341,16 @@ def check_pads_vs_copper():
 
 
 def check_stale(svg, name):
-    text = " ".join(html.unescape(t) for t in re.findall(r"<text[^>]*>([^<]*)</text>", svg))
+    # the label texts themselves (not their outline copies), in drawing order
+    text = " ".join(html.unescape(t) for t in re.findall(r"<text(?![^>]*stroke=)[^>]*>([^<]*)</text>", svg))
     for pat in STALE:
         m = re.search(pat, text)
         if m: sys.exit(f"{name}: stale value {m.group(0)!r}")
     for ref, (fitted, _) in AS_BUILT.items():
-        if fitted not in text and ref not in ("K1", "D3"): sys.exit(f"{name}: {ref} {fitted} not shown")
+        if fitted not in text and ref != "K1": sys.exit(f"{name}: {ref} {fitted} not shown")
+    for ref, v in REQUIRED.items():
+        if not re.search(rf"(?<![\w]){ref}\s+{re.escape(v)}", text): sys.exit(f"{name}: {ref} is not labelled {v}")
+        if value(ref) != v: sys.exit(f"{ref}: value {value(ref)!r}, board has {v}")
 
 
 def check_pmod():
@@ -451,8 +458,6 @@ def board_svg(c, lab=LAB):
             g += (f'<line x1="{-L / 2}" y1="0" x2="{L / 2}" y2="0" stroke="{c["diode_s"]}" stroke-width="0.35"/>'
                   f'<rect x="{-bl / 2}" y="-1.3" width="{bl}" height="2.6" rx="0.4" fill="{c["diode"]}" stroke="{c["diode_s"]}" stroke-width="{sw}"/>'
                   f'<rect x="{bl / 2 - 1.1}" y="-1.3" width="0.7" height="2.6" fill="{c["band"]}"/>')        # band at pin 2 = cathode
-        elif kind == "LINK":
-            g += f'<line x1="{-L / 2}" y1="0" x2="{L / 2}" y2="0" stroke="{c["changed"]}" stroke-width="0.6"/>'
         elif kind == "C":
             fill, st = (c["ghost_fill"], c["ghost"]) if nf else (c["cap"], c["cap_s"])
             g += (f'<rect x="{-L / 2 - 1.5}" y="-1.4" width="{L + 3}" height="2.8" rx="1.4" fill="{fill}" stroke="{st}" stroke-width="{sw}"/>')
@@ -511,8 +516,7 @@ def board_svg(c, lab=LAB):
     # --- bodies
     for ref in PARTS:
         k = PARTS[ref]["netlist_part"]
-        if ref == "D3": two_pin(ref, "LINK")
-        elif k.startswith("R_"): two_pin(ref, "R")
+        if k.startswith("R_"): two_pin(ref, "R")
         elif k.startswith("D1N5819"): two_pin(ref, "D")
         elif k.startswith("C_") and ref in ELEC_D: two_pin(ref, "E")
         elif k.startswith("C_"): two_pin(ref, "C")
@@ -569,11 +573,10 @@ def board_svg(c, lab=LAB):
     # --- labels
     for ref in PARTS:
         if ref in ("K1", "F2") or not PARTS[ref]["label_x"]: continue
-        col = c["changed"] if ref in AS_BUILT or ref == "D3" else c["text"]
+        col = c["changed"] if ref in AS_BUILT else c["text"]
         if ref in NOT_FITTED or ref in UNUSED: col = c["ghost"]
         txt = f"{ref} {value(ref)}".strip()
         if ref in NOT_FITTED: txt = f"{ref} not fitted"
-        if ref == "D3": txt = "D3: wire link (to confirm)"
         if ref == "JP_NGND1": txt = "JP_NGND1 jumper ON"
         if ref == "J_PMOD_BOT1": txt = "J_PMOD_BOT1 → JA7-12"
         if ref == "J_PMOD_TOP1": txt = "J_PMOD_TOP1 → JA1-6"
@@ -673,8 +676,8 @@ def callouts():
 
 LEGEND = [
     "View from the PARTS side: the mirror of the copper render in hardware/pcb/. J_AC_IN1 is at the top left; the Teensy's USB end faces the bottom edge.",
-    "Square pad = pin 1. Diode band = cathode (pin 2). + = electrolytic positive (pin 1).",
-    "Orange = built differently from the netlist (list: hardware/README.md, As built): R_VDIV1 150k, C_VFILT1 20 nF, C_BIAS4 470 µF (+ to VBIAS), R_GPD1 1k; D3 is a wire link (to confirm).",
+    "Square pad = pin 1. Diode band = cathode (pin 2). Round blue = electrolytic, + = its positive (pin 1); yellow = ceramic / film capacitor (non-polar).",
+    "Orange = built differently from the netlist (list: hardware/README.md, As built): R_VDIV1 150k, C_VFILT1 20 nF, C_BIAS4 470 µF (+ to VBIAS), R_GPD1 1k.",
     "Grey = not fitted or unused. Pink dashed = insulated wire on the copper side.",
     "No ZMPT101B: the netlist has no footprint for it; the voltage is sensed by R_VDIV1 / R_VDIV2.",
 ]
@@ -868,6 +871,7 @@ def placement(theme="light", S=8.0, m=10.0):
 
 
 def main():
+    if set(ELEC_D) != ELECTROLYTIC: sys.exit("electrolytic set differs")
     n_holes = check_drill(); n_nets = check_copper(); check_wiring_pins(); check_pmod(); n_refs, extra = check_board_refs()
     n_sols, n_geo = check_placement(); pad_err, offsets = check_pads_vs_copper()
     os.makedirs(OUT, exist_ok=True); os.makedirs(SVG, exist_ok=True)

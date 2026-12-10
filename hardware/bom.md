@@ -25,17 +25,16 @@ header or socket is fitted but nothing is plugged in; *not fitted* = the holes s
 | R_G1, R_JA13, R_JA16 | 100 Ω | resistor, axial | AXRC05 | 3 | fitted | Q1 gate; Pmod JA3 (Teensy TX1); Pmod JA8 (relay gate) |
 | R_JA11, R_JA17, R_JA18 | 100 Ω | resistor, axial | AXRC05 | 3 | fitted | Pmod JA1, JA9, JA10: routed to the Teensy RX1 and the ESP32 dock, unused |
 | R_LORA_RX1 | – | resistor, axial | AXRC05 | 0 | **not fitted** | |
-| C1, C6 | 100 µF | electrolytic capacitor | CAP196 (radial) | 2 | fitted | +5V_IN and +5V_RELAY; + = pin 1 (square pad) |
+| C1, C6 | 100 µF | electrolytic capacitor | CAP196 (radial) | 2 | fitted | +5V_IN (C1) and +5V_RELAY (C6); + = pin 1 (square pad). Checked on the board |
 | C_BIAS4 | **470 µF**, ≥ 6.3 V (as built) | electrolytic capacitor | CAP196 (radial) | 1 | fitted | VBIAS decoupling; **+ to VBIAS** (pin 1, square pad). 470 µF removes a false CT current from VBIAS ripple |
-| C_ESP1 | 10 µF | electrolytic capacitor | CAP196 (radial) | 1 | fitted | ESP32 dock supply (dock unused); + = pin 1 |
+| C_ESP1 | 10 µF | electrolytic capacitor | CAP196 (radial) | 1 | fitted | +5V_IN at the ESP32 dock (dock unused); + = pin 1 (square pad). Checked on the board |
 | C_LORA1 | – | electrolytic capacitor | CAP196 (radial) | 0 | **not fitted** | its pin 1 hole carries wire W2 |
-| C_BIAS3, C_REL_DEC3 | 100 nF | capacitor | CAP196 | 2 | fitted | VBIAS and relay-rail decoupling |
+| C_BIAS3, C_REL_DEC3 | 100 nF | ceramic capacitor (non-polar) | CAP196 | 2 | fitted | VBIAS and relay-rail decoupling. Checked on the board |
 | C_VFILT1 | **20 nF** (as built) | capacitor | CAP196 | 1 | fitted | voltage-channel filter |
 | C_LFILT1, C_NFILT1 | 33 nF | capacitor | CAP196 | 2 | fitted | current-channel filters |
-| D2, D4, D_TNSY2 | 1N5819 | Schottky diode | DO-204AL (axial) | 3 | fitted | 5 V OR-ing: adapter (D2), relay rail (D4), Teensy VIN (D_TNSY2). Band = cathode = pin 2 |
+| D2, D3, D4, D_TNSY2 | 1N5819 | Schottky diode | DO-204AL (axial) | 4 | fitted | 5 V path: adapter (D2, then D3 to +5V_IN), relay rail (D4), Teensy VIN (D_TNSY2). Band = cathode = pin 2 (round pad) |
 | D_FLY1 | 1N5819 | Schottky diode | DO-204AL (axial) | 1 | fitted | relay coil flyback, cathode to +5V_RELAY |
 | D_CIA1, D_CIA2, D_CIB1, D_CIB2, D_CV1, D_CV2 | 1N5819 | Schottky diode | DO-204AL (axial) | 6 | fitted | ADC input clamps to +3V3_TNSY and GND |
-| D3 | wire link: **to confirm** | wire link | DO-204AL holes | 1 | fitted | +5V_PRI to +5V_IN. The 12 Nov 2026 placement drawing (PCB project files, not in this repository) shows a wire link; [BOARD_A_PINMAP.md lines 201-202](../docs/BOARD_A_PINMAP.md) calls the fitted part unknown |
 | Q1 | IRLZ44N | N-channel MOSFET | TO-220 (TO254P1054X469X1930-3) | 1 | fitted | relay coil driver; metal tab to the right, printed face towards K1 |
 | K1 | LeOne SC5SDC, 5 V DC coil (as built) | relay | 5-pin relay footprint | 1 | fitted | COM = L after the fuse, NO = L out; NC is not routed |
 | F2 | 5×20 mm fuse holder (**to confirm**) with a T2.5 A fuse | fuse holder + fuse | FUSE_4628 | 1 | fitted | line fuse. Holder: the Datasheets folder holds the BLX-A; the footprint is Keystone 4628 |

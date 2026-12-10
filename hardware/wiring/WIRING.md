@@ -57,8 +57,9 @@ and MOSFET. Fit R_LCS1 before the LoRa sockets, because it sits under them (ASM)
 
 | Part | Rule |
 |---|---|
-| Electrolytics C1, C6, C_BIAS4, C_ESP1 | + = pin 1 = the square pad. C_BIAS4's + goes to VBIAS |
-| Diodes (1N5819) | the band (cathode) = pin 2 = the round pad |
+| Electrolytics C1, C6 (100 µF), C_ESP1 (10 µF), C_BIAS4 (470 µF) | + = pin 1 = the square pad. C_BIAS4's + goes to VBIAS |
+| Ceramics C_BIAS3, C_REL_DEC3 (100 nF) | non-polar: either way round |
+| Diodes (1N5819, including D3) | the band (cathode) = pin 2 = the round pad |
 | Q1 IRLZ44N (TO-220) | metal tab to the right, printed face towards the relay K1; pins G, D, S from the top |
 | K1 relay | fits one way only (5 pins: coil A1, A2; contacts COM, NO, NC). From the copper: A1 = +5V_RELAY, A2 = Q1 drain |
 | Teensy 4.0 | docked in J_TNSY_R2 / J_TNSY_L2, USB end towards the bottom edge |
@@ -73,7 +74,6 @@ the sources are in [../README.md, "As built"](../README.md#as-built).
 | C_VFILT1 | **20 nF** |
 | C_BIAS4 | **470 µF**, + to VBIAS |
 | R_GPD1 | **1 kΩ** |
-| D3 | wire link: **to confirm** |
 | C_LORA1, R_LORA_RX1 | **not fitted** |
 | K1 | LeOne SC5SDC, 5 V DC coil |
 | ESP32 dock, LoRa sockets | fitted, left **empty** |
@@ -193,7 +193,7 @@ nothing on DC (GUIDE section 6.4). Fuse T2.5 A: CHECKLIST lines 82-84.
 
 | J_EXT_DC1 pin | Net | Path |
 |---|---|---|
-| 1 (square) | +5V_EXT | D2 → D3 (wire link, to confirm) → +5V_IN |
+| 1 (square) | +5V_EXT | D2 → D3 → +5V_IN |
 | 2 | GND | |
 
 This is the PCB's only supply. No laptop USB on the Teensy: its VUSB pad is not cut (CHECKLIST line 85).
@@ -211,8 +211,7 @@ This is the PCB's only supply. No laptop USB on the Teensy: its VUSB pad is not 
 Board unpowered, socket OFF:
 
 - [ ] C1, C6, C_BIAS4, C_ESP1: + on the square pad. Every diode band on the round pad. Q1's tab to the right.
-- [ ] D3 fitted (link or diode, see "As built"); wires W1 and W2 on the copper side; C_LORA1 and R_LORA_RX1 empty;
-      the jumper on JP_NGND1.
+- [ ] Wires W1 and W2 on the copper side; C_LORA1 and R_LORA_RX1 empty; the jumper on JP_NGND1.
 - [ ] Teensy docked with its USB end towards the bottom edge; the ESP32 dock and the LoRa sockets empty.
 - [ ] Continuity: J_PMOD_TOP1.3 to Teensy TX1 through R_JA13; J_PMOD_BOT1.2 to Q1's gate through R_JA16 and R_G1;
       J_PMOD_TOP1.5 and J_PMOD_BOT1.5 to GND. The netlist is the logical one, so check the copper by continuity

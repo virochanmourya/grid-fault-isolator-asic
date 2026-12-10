@@ -45,11 +45,13 @@ netlist values; every drawing and list shows the fitted values (the drawing gene
 | C_BIAS4 (VBIAS decoupling) | 10 µF | **470 µF**: fixes a false CT current caused by VBIAS ripple | [teensy_frontend.ino line 77](../firmware/teensy/teensy_frontend/teensy_frontend.ino); the 12 Nov 2026 placement drawing (PCB project files, not in this repository) |
 | C_VFILT1 (voltage-channel filter) | 22 nF | **20 nF** | builder's as-built record (10 Dec 2026) |
 | R_GPD1 (Q1 gate pull-down) | 10 kΩ | **1 kΩ** | builder's as-built record (10 Dec 2026) |
-| D3 (5 V path) | 1N5819 | wire link: **to confirm** | the 12 Nov 2026 placement drawing (PCB project files, not in this repository) ("D3 = wire link"); [BOARD_A_PINMAP.md lines 201-202](../docs/BOARD_A_PINMAP.md) calls it unknown |
 | C_LORA1, R_LORA_RX1 | 10 µF, 220 Ω | **not fitted** | the 12 Nov 2026 placement drawing (PCB project files, not in this repository) (grey = not fitted) |
 | Relay K1 | SRD-05VDC-SL-C footprint | a LeOne SC5SDC (5 V DC coil) in that footprint | builder's as-built record; [BOARD_A_PINMAP.md lines 110-111](../docs/BOARD_A_PINMAP.md) |
 | Wires W1, W2 | – | two insulated wires on the copper side close the only two gaps in the copper (+3V3_TNSY, +3V3_RF) | the board's assembly notes; checked against the copper by [make_assembly.py](../docs/assets/src/make_assembly.py) |
 | ESP32 dock and LoRa sockets | ESP32 bridges the radio | **unused**: the RTL drives the Ra-02 directly, jumper-wired to board A's Pmod JB | [README, design evolution](../README.md#how-it-works); [FPGA_GUIDE.md section 6.1](../docs/FPGA_GUIDE.md#61-radios) |
+
+Checked on the board (10 Dec 2026), the same as the netlist: C1 and C6 100 µF and C_ESP1 10 µF (electrolytic),
+C_BIAS3 and C_REL_DEC3 100 nF (ceramic), D3 1N5819 (a diode, band on its pin 2 pad, +5V_IN).
 
 ## Bring-up checklist
 

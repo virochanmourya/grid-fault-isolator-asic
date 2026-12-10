@@ -198,7 +198,6 @@ After the wiring:
 
 - **Netlist, not copper:** NET is the logical netlist exported on 4 Nov, not parsed from the copper. RM says
   v5 has the same tracks as v4, but the copper itself was not checked here.
-- **Unknown fitted parts:** which D3 part is fitted (1N5819 or a wire link) is unknown. It affects +5V_IN
-  only, not the rows above.
+- **D3:** fitted as a 1N5819 diode (checked on the board, 10 Dec 2026). It affects +5V_IN only, not the rows above.
 - **Schematic differences:** Report 01 gives R_GPD1 = 1 kΩ and C_VFILT1 = 20 nF. The PCB files give 10 kΩ and 22 nF.
   As built (10 Dec 2026): 1 kΩ and 20 nF ([hardware/README.md](../hardware/README.md#as-built)).
