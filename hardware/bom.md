@@ -37,7 +37,7 @@ header or socket is fitted but nothing is plugged in; *not fitted* = the holes s
 | D_CIA1, D_CIA2, D_CIB1, D_CIB2, D_CV1, D_CV2 | 1N5819 | Schottky diode | DO-204AL (axial) | 6 | fitted | ADC input clamps to +3V3_TNSY and GND |
 | Q1 | IRLZ44N | N-channel MOSFET | TO-220 (TO254P1054X469X1930-3) | 1 | fitted | relay coil driver; metal tab to the right, printed face towards K1 |
 | K1 | LeOne SC5SDC, 5 V DC coil (as built) | relay | 5-pin relay footprint | 1 | fitted | COM = L after the fuse, NO = L out; NC is not routed |
-| F2 | BLX-A 5×20 mm fuse holder (as built) with a T2.5 A fuse | fuse holder + fuse | FUSE_4628 (Keystone 4628) | 1 | fitted | line fuse. The BLX-A sits in the board's Keystone 4628 footprint (size mismatch with the BLX-A's own pattern) |
+| F2 | Selittel BLX-A 5×20 mm fuse holder (as built) with a T2.5 A fuse | fuse holder + fuse | FUSE_4628 (Keystone 4628) | 1 | fitted | line fuse. The BLX-A sits in the board's Keystone 4628 footprint (size mismatch with the BLX-A's own pattern) |
 | J_AC_IN1 | – | 2-pin screw terminal, 5.08 mm (TE 282837-2) | TE_282837-2 | 1 | fitted | 12 V AC in: pin 1 L, pin 2 N |
 | J_LOAD1 | – | 2-pin screw terminal, 5.08 mm (TE 282837-2) | TE_282837-2 | 1 | fitted | to the load board: pin 1 L out (K1 NO), pin 2 N |
 | J_EXT_DC1 | – | 2-pin screw terminal, 5.08 mm (TE 282837-2) | TE_282837-2 | 1 | fitted | 5 V adapter: pin 1 +5 V, pin 2 GND |

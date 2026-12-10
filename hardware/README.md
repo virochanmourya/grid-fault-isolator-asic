@@ -94,7 +94,8 @@ is docked. CT leads: SCT013_L1 white on pin 1, red on pin 2; SCT013_N1 red on pi
 
 ## Datasheets
 
-Manufacturers' pages (links only; no datasheet files are kept in this repository).
+Manufacturers' pages, or a seller's datasheet where the maker publishes none online (links only; no datasheet files
+are kept in this repository).
 
 | Part | Link |
 |---|---|
@@ -106,8 +107,8 @@ Manufacturers' pages (links only; no datasheet files are kept in this repository
 | 1N5819 Schottky diode (onsemi, 1N5817-1N5819 series) | https://www.onsemi.com/products/discrete-power-modules/schottky-diodes-schottky-rectifiers/1n5819 |
 | Basys 3 (Digilent) | link to add |
 | 282837-2 screw terminal (TE Connectivity) | link to add |
-| Relay K1 (LeOne SC5SDC, 5 V DC coil) | link to add |
-| 3.3 V module (HW-122, AMS1117-3.3) | link to add |
-| BLX-A 5×20 mm fuse holder | link to add |
+| Relay K1 (LeOne SC5SDC, 5 V DC coil) | https://5.imimg.com/data5/SELLER/Doc/2026/1/578342789/JL/KV/OV/258597000/leone-sc5-s-sugar-cube-relay.pdf (LeOne SC5-S datasheet, uploaded by a seller) |
+| 3.3 V module (HW-122, AMS1117-3.3) | https://ekostra.com/product/ams1117-3-3v-power-module-board-hw-122/ (seller's product page) |
+| BLX-A 5×20 mm fuse holder (Selittel) | https://en.selittel.com/products/cartridge-fuses-holder/blx-a |
 
 The ZMPT101B voltage sensor is not used: the voltage is sensed with the resistive divider R_VDIV1 / R_VDIV2.
