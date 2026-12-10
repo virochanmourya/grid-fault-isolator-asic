@@ -36,3 +36,7 @@ IEEE_Paper*
 ~*.lck
 *-backups/
 fp-info-cache
+# Blender backup files (hardware/3d/blender)
+*.blend1
+# pcb2blender importer's unpacked .pcb3d (made when the scene is built)
+hardware/3d/blender/pcb/
