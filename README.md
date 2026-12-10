@@ -99,17 +99,11 @@ sequence, the radio settings and the timing of the 36 ms window.
 <p align="center">
   <a href="https://virochanmourya.github.io/lora-pole-node/demo/"><img alt="Try the interactive grid demo" src="https://img.shields.io/badge/%E2%96%B6%20Try%20the%20interactive%20grid%20demo-2fbfae?style=for-the-badge"></a>
   <br>
-  <sub>Runs in your browser; or locally: <code>python3 -m http.server -d docs 8000</code> → <code>localhost:8000/demo/</code></sub>
-  <br>
-  <sub>A street with three transformers in your browser: drop a tree on a line and watch the poles find and cut off the
-  faulted span. An illustration of the system-level idea; the hardware implements the pole-level protection.</sub>
+  <sub>Drop a tree on a line and watch the poles find and cut off the faulted span. A browser illustration of the system-level idea; the hardware implements the pole-level protection.</sub>
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/grid_demo_dark.png">
-    <img src="docs/assets/grid_demo.png" alt="Screenshot of the interactive grid demo: a fault on S2, P2 tripped and P3 locked out, the healthy sections fed from a neighbouring transformer" width="92%">
-  </picture>
+  <a href="https://virochanmourya.github.io/lora-pole-node/demo/"><img src="docs/assets/grid_demo.png" alt="Screenshot of the interactive grid demo: a fault on S2, P2 tripped and P3 locked out, the healthy sections fed from a neighbouring transformer" width="92%"></a>
 </p>
 
 ## Hardware
