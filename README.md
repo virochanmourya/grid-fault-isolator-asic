@@ -99,17 +99,17 @@ sequence, the radio settings and the timing of the 36 ms window.
 <p align="center">
   <a href="https://virochanmourya.github.io/lora-pole-node/demo/"><img alt="Try the interactive grid demo" src="https://img.shields.io/badge/%E2%96%B6%20Try%20the%20interactive%20grid%20demo-2fbfae?style=for-the-badge"></a>
   <br>
+  <sub>Runs in your browser; or locally: <code>python3 -m http.server -d docs 8000</code> → <code>localhost:8000/demo/</code></sub>
+  <br>
   <sub>A street with three transformers in your browser: drop a tree on a line and watch the poles find and cut off the
   faulted span. An illustration of the system-level idea; the hardware implements the pole-level protection.</sub>
 </p>
 
 <p align="center">
-  <a href="https://virochanmourya.github.io/lora-pole-node/demo/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/grid_demo_dark.png">
-      <img src="docs/assets/grid_demo.png" alt="Screenshot of the interactive grid demo: a fault on S2, P2 tripped and P3 locked out, the healthy sections fed from a neighbouring transformer" width="92%">
-    </picture>
-  </a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/grid_demo_dark.png">
+    <img src="docs/assets/grid_demo.png" alt="Screenshot of the interactive grid demo: a fault on S2, P2 tripped and P3 locked out, the healthy sections fed from a neighbouring transformer" width="92%">
+  </picture>
 </p>
 
 ## Hardware
@@ -140,6 +140,23 @@ over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp
 
 <p align="center">
   <img src="docs/assets/chip_layout.png" alt="lora_pole_chip layout with the core, pad ring, eFuse bank and 5 V VPP section labelled, and a 30 by 30 micrometre inset of the core showing standard cells and routing" width="100%">
+  <br>
+  <sub>Rendered from the signed-off GDS (<a href="asic/gf180_chip/signoff/full16/">asic/gf180_chip/signoff/full16</a>)
+  with KLayout in batch mode, full hierarchy; layer masks blended in a palette based on the GF180 PDK colours (metals
+  recoloured for contrast); script: <a href="docs/assets/src/render_chip.py">docs/assets/src/render_chip.py</a>.
+  PDK colours as shipped: <a href="docs/SILICON.md#unstyled-klayout-view">unstyled KLayout view</a>.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/assets/chip_efuse_bank.png" alt="eFuse ID bank: 24 fuses inside the core, shown in two halves" width="92%">
+  <br>
+  <sub>The eFuse ID bank: 24 one-time fuses that hold the chip's pole ID, so every pole on the line has its own address.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/assets/chip_vpp_section.png" alt="5 V VPP pad section: brk5, DVSS, VPP, DVDD5, brk5" width="56%">
+  <br>
+  <sub>The 5 V VPP pad section: break cells isolate the 5 V fuse-programming supply from the 3.3 V pad ring.</sub>
 </p>
 
 `lora_pole_chip` is the same pole node, taken all the way to a finished chip layout with the open-source LibreLane

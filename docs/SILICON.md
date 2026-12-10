@@ -1,8 +1,8 @@
 # Silicon: the GF180MCU chip
 
 `lora_pole_chip` is the pole node taken from RTL to a signed-off layout (GDS). This page covers the sign-off
-results, the eFuse ID bank and its 5 V VPP pad section, the accepted waivers, and what is not yet verified. How to
-re-run the flow: [REPRODUCE.md](REPRODUCE.md#asic-part-gf180mcu-librelane-3017).
+results, the eFuse ID bank and its 5 V VPP pad section, an unstyled KLayout view, the accepted waivers, and what is
+not yet verified. How to re-run the flow: [REPRODUCE.md](REPRODUCE.md#asic-part-gf180mcu-librelane-3017).
 
 <p align="center">
   <img src="assets/chip_layout.png" alt="lora_pole_chip layout with the core, pad ring, eFuse bank and 5 V VPP section labelled, and a 30 by 30 micrometre inset of the core showing standard cells and routing" width="100%">
@@ -53,6 +53,16 @@ the pad's ESD diode into the 3.3 V supply. So the south side of the ring has its
 Programming condition, SPICE and layout results: [REPRODUCE.md](REPRODUCE.md#5-v-vpp-section-and-the-efuse-bank),
 [asic/efuse/README.md](../asic/efuse/README.md), [asic/efuse/DESIGN.md](../asic/efuse/DESIGN.md),
 [VERIFICATION.md](VERIFICATION.md#efuse-id-bank).
+
+## Unstyled KLayout view
+
+For comparison with the styled figure above: a plain KLayout batch screenshot of the whole chip, with the PDK's
+`gf180mcu.lyp` layer colours as shipped, full hierarchy and KLayout's default view settings; no compositing,
+recolouring or sharpening. Script: [render_chip_raw.py](assets/src/render_chip_raw.py).
+
+<p align="center">
+  <img src="assets/chip_layout_klayout.png" alt="Unstyled KLayout view of lora_pole_chip with the GF180MCU PDK layer properties, full hierarchy" width="80%">
+</p>
 
 ## Accepted waivers
 

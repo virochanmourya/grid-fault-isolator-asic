@@ -3,8 +3,10 @@ halves, 5 V VPP section zoom.
 
     python3 docs/assets/src/render_chip.py            (run from the repository root; needs KLayout on PATH)
 
-KLayout draws one white-on-black mask per layer; the masks are alpha-blended here with the GF180MCU
-layer colours of the PDK's gf180mcu.lyp on the GitHub-dark background. The GDS is unpacked to a temp dir.
+KLayout (batch mode, full hierarchy) draws one white-on-black mask per layer; the masks are alpha-blended here on the
+GitHub-dark background in a palette based on the PDK's gf180mcu.lyp colours (Nwell, COMP, Poly2 and MetalTop as in the
+.lyp; Metal1-5 and Pad recoloured for contrast), then lightly sharpened. A plain KLayout view with the .lyp as shipped:
+render_chip_raw.py. The GDS is unpacked to a temp dir.
 """
 import gzip, os, shutil, subprocess, sys, tempfile
 import numpy as np
