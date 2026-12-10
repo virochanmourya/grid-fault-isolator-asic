@@ -374,8 +374,6 @@ table.rules tr.bad td { color: var(--faulted); }
 #tour-box p { margin: 0 0 .6rem; line-height: 1.45; font-size: .97rem; }
 #tour-box .row { display: flex; gap: .5rem; align-items: center; }
 #tour-box .row .grow { flex: 1; color: var(--faint); font-size: .84rem; }
-.tour-progress { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; margin-bottom: .6rem; }
-.tour-progress i { display: block; height: 100%; background: var(--accent); width: 0; }
 #selftest, #uitest, #livetest { position: fixed; left: 1rem; bottom: 4rem; z-index: 99; background: var(--text); color: var(--panel); padding: .6rem .9rem; border-radius: 10px; font: 600 13px/1.4 ui-monospace, Menlo, Consolas, monospace; max-width: 60vw; max-height: 60vh; overflow: auto; }
 .noanim *, .noanim *::before, .noanim *::after { transition: none !important; }
 
@@ -4465,7 +4463,7 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
   var TOUR = [
     { el: '#map', title: 'A real street, simulated', text: 'Three 100 kVA transformers, three feeders, six sections each. Squares on the line: a node in <b>pole mode</b>. Small squares on the service wires: a node in <b>meter mode</b>. Wheel to zoom, drag to pan.', ms: 6000 },
     { el: '#tools', title: 'You are the troublemaker', text: 'Drag a tool onto the map, or click it and then click a highlighted target.', ms: 4500 },
-    { el: 'sec:' + MAIN, title: 'Try it: drag the tree onto ' + MAIN, text: 'Drop it on the highlighted line (or wait: I will do it for you).', ms: 7000, waitDrop: true, auto: function () { if (s2Faulted()) return; userAction(); eng.lineFault(MAIN, { tool: 'tree', permanent: false, bolted: false }); } },
+    { el: 'sec:' + MAIN, title: 'Try it: drag the tree onto ' + MAIN, text: 'Drop it on the highlighted line (or press Next: I will do it for you).', ms: 7000, waitDrop: true, auto: function () { if (s2Faulted()) return; userAction(); eng.lineFault(MAIN, { tool: 'tree', permanent: false, bolted: false }); } },
     { el: '#mapwrap', title: 'Watch the BLOCK', text: 'Every pole that sees the fault current opens a <b>36 ms</b> window and sends a <b>BLOCK</b> to the pole above in its TDMA slot. The pole that hears no BLOCK from below trips at 36 ms and sends <b>LOCKOUT</b> to the pole below; the <b>ACK</b> comes back.', ms: 7000 },
     { el: '#slowctl', title: 'Real timings, slow motion', text: 'Everything runs on real milliseconds (the log shows <b>t = 36.000 ms</b> and so on); the picture plays <b>×50</b> slower. Pick ×1 to ×200, pause with Space and step event by event with <b>N</b>.', ms: 6000 },
     { el: '#flisr', title: 'The loop, stage by stage', text: 'This strip tracks the incident: <b>fault</b>, <b>BLOCKs</b>, the <b>trip</b> at W, <b>LOCKOUT + ACK</b>, then <b>restored</b> from another transformer (system-level vision), repaired, normal.', ms: 6500 },
@@ -4478,7 +4476,7 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
     tour = { i: -1 };
     h('div', { id: 'tour-hole' }, document.body);
     var box = h('div', { id: 'tour-box' }, document.body);
-    box.innerHTML = '<div class="tour-progress"><i></i></div><h3></h3><p></p><div class="row"><span class="grow"></span><button class="btn" id="tour-skip">Skip tour</button><button class="btn primary" id="tour-next">Next</button></div>';
+    box.innerHTML = '<h3></h3><p></p><div class="row"><span class="grow"></span><button class="btn" id="tour-skip">Skip tour</button><button class="btn primary" id="tour-next">Next</button></div>';
     $('tour-skip').onclick = function () { tourEnd(); store.set('toured2', '1'); };
     $('tour-next').onclick = function () { var s = TOUR[tour.i]; if (s && s.waitDrop && !s.done) { s.done = true; s.auto(); } tourNext(); };
     tourNext();
@@ -4508,11 +4506,8 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
     if (by + bh > window.innerHeight - 10) by = Math.max(10, r.top - bh - 14);
     if (s.el === '#map' || s.el === '#mapwrap') { bx = r.left + r.width / 2 - bw / 2; by = r.top + 20; }
     box.style.left = bx + 'px'; box.style.top = Math.max(10, by) + 'px';
-    var bar = box.querySelector('.tour-progress i');
-    bar.style.transition = 'none'; bar.style.width = '0';
-    setTimeout(function () { bar.style.transition = 'width ' + s.ms + 'ms linear'; bar.style.width = '100%'; }, 30);
-    box.querySelector('.grow').textContent = 'about ' + Math.round(TOUR.slice(tour.i).reduce(function (a, x) { return a + x.ms; }, 0) / 1000) + ' s left';
-    tour.timer = setTimeout(function () { if (s.waitDrop && !s.done) { s.done = true; s.auto(); } tourNext(); }, s.ms);
+    // no timer: the tour moves on only with Next (or a drop on the highlighted line); Skip tour ends it
+    $('tour-next').textContent = tour.i === TOUR.length - 1 ? 'Done' : 'Next';
   }
   function tourEnd() {
     if (tour) clearTimeout(tour.timer);
