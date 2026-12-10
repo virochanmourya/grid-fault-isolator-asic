@@ -1425,7 +1425,7 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
   var HEATER = { k: 'heater', name: 'Room heater (dropped)', w: 3000 };
   var ACTIONS = ['lineFault', 'failTransformer', 'theft', 'heavy', 'houseShort', 'toggleAppliance', 'fixHouse', 'coolStreet',
     'radioDown', 'setHour', 'setMmTrip', 'setGuard', 'setMeterUvDly', 'setRestoreMode', 'chooseSource', 'ccDecide',
-    'rearmPole', 'stuckRelay', 'dropNext'];
+    'rearmPole', 'stuckRelay', 'dropNext', 'rearmMeter', 'fixCause'];
 
   function fmtA(a) { return a >= 1000 ? (a / 1000).toFixed(2) + ' kA' : a.toFixed(0) + ' A'; }
   function fmtHour(h) { h = ((h % 24) + 24) % 24; var hh = Math.floor(h), mm = Math.round((h - hh) * 60); if (mm === 60) { hh = (hh + 1) % 24; mm = 0; } return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm; }
@@ -2040,6 +2040,46 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
     var evs = h.core.take();
     for (var j = 0; j < evs.length; j++) this.onCore(h, evs[j]);
     this.fire({ type: 'HOUSE_FIXED', src: hid });
+  };
+  // what would trip a house meter again right after a rearm (the customer must remove it first)
+  Engine.prototype.meterBlockers = function (hid) {
+    var h = this.house[hid], out = [];
+    if (!h) return out;
+    var socW = h.core.thr.SOC_THR / 1000 * NET.V_SRC;          // SOC threshold as power at the nominal voltage
+    if (h.wNom > socW) out.push({ what: 'overload', msg: 'Still overloaded: ' + (h.wNom / 1000).toFixed(2) + ' kW is switched on and the meter trips above ' + (socW / 1000).toFixed(1) + ' kW. Reduce the load (switch appliances off), then press rearm.' });
+    if (h.short) out.push({ what: 'short', msg: 'The faulty appliance is still connected: repair it first, or the meter trips again at once.' });
+    if (h.theft) out.push({ what: 'theft', msg: 'The bypass wire is still fitted: remove it first, or the meter trips again on the IA / IB mismatch.' });
+    return out;
+  };
+  // the customer presses the meter's rearm button: only a rearm, nothing is switched off or repaired by it
+  Engine.prototype.rearmMeter = function (hid) {
+    this.rec('rearmMeter', arguments);
+    var h = this.house[hid];
+    if (!h) return { ok: false, msg: 'Unknown house.' };
+    if (h.core.st !== ST.LOCKOUT && h.core.st !== ST.TRIP_AR) return { ok: false, msg: hid + '\'s meter is not tripped.' };
+    var bl = this.meterBlockers(hid);
+    if (bl.length) {
+      var msg = hid + ' not re-armed. ' + bl.map(function (b) { return b.msg; }).join(' ');
+      this.fire({ type: 'REFUSED', src: 'PLAYER', text: msg, house: hid });
+      return { ok: false, msg: msg, blockers: bl };
+    }
+    h.core.command(this.t, 'REARM', h.m);
+    var evs = h.core.take();
+    for (var j = 0; j < evs.length; j++) this.onCore(h, evs[j]);
+    this.fire({ type: 'HOUSE_REARM', src: hid });
+    return { ok: true, msg: hid + ' re-armed: the meter closes after 1 s of healthy voltage' };
+  };
+  // the customer removes one cause: 'heater' (the dropped heater), 'short' (repairs the appliance), 'theft' (the bypass)
+  Engine.prototype.fixCause = function (hid, what) {
+    this.rec('fixCause', arguments);
+    var h = this.house[hid];
+    if (!h) return;
+    if (what === 'heater') h.extra = [];
+    else if (what === 'short') h.short = false;
+    else if (what === 'theft') { h.theft = null; h.ccTheft = false; h.imbSince = null; h.mmAlarm = false; }
+    else return;
+    this.updateLoads(); this.dirty = true;
+    this.fire({ type: 'HOUSE_CAUSE', src: hid, what: what });
   };
   Engine.prototype.coolStreet = function (sid) { this.rec('coolStreet', arguments); this.sec[sid].street.extraW = 0; this.updateLoads(); };
   Engine.prototype.radioDown = function (pid, down) {
@@ -3448,6 +3488,8 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
       case 'REPAIRED': return 'Repair finished: ' + (e.section || G.TR_NAME[e.tr]);
       case 'NORMAL': return 'Back to normal: every relay closed, every tie open.';
       case 'HOUSE_FIXED': return 'Customer removed the cause and pressed the meter\'s re-arm button';
+      case 'HOUSE_REARM': return 'Customer pressed the meter\'s rearm button: it closes after 1 s of healthy voltage';
+      case 'HOUSE_CAUSE': return e.what === 'heater' ? 'Customer switched the heater off' : e.what === 'short' ? 'Customer repaired the faulty appliance' : 'The bypass wire was removed';
       case 'SETTING': return e.text;
       case 'REFUSED': return e.text;
       case 'ERROR': return 'ERROR: ' + e.text;
@@ -3942,6 +3984,7 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
     else if (eng.tr[id]) popTr(id, ev);
     else if (/street/.test(id)) popStreet(id.replace('-street', ''), ev);
   }
+  var popMsg = {};   // last refusal shown in a house popover
   function popHouse(hid, ev) {
     var p = openPop(ev, hid + ' <span class="tag"></span>'), body = h('div', null, p);
     var draw = function () {
@@ -3959,13 +4002,21 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
       G.APPLIANCES.forEach(function (a) { html += '<div class="app' + (hs.appl[a.k] ? ' on' : '') + '" data-k="' + a.k + '"><span>' + a.name + '</span><small>' + (a.w >= 1000 ? (a.w / 1000) + ' kW' : a.w + ' W') + '</small></div>'; });
       html += '</div>';
       if (hs.extra.length) html += '<div class="note">Dropped: ' + hs.extra.map(function (x) { return x.name + ' ' + (x.w / 1000) + ' kW'; }).join(', ') + '</div>';
-      var cause = hs.theft ? 'remove the bypass' : hs.short ? 'repair the faulty appliance' : hs.extra.length ? 'switch off the heater' : '';
-      html += '<div class="row">' + ((c.st !== ST.CLOSED || cause) ? '<button class="btn primary" data-a="fix">' + (cause ? 'Fix (' + cause + ') and re-arm' : 'Press re-arm') + '</button>' : '') + '</div>';
+      var socW = c.thr.SOC_THR / 1000 * NET.V_SRC, tripped = c.st === ST.LOCKOUT || c.st === ST.TRIP_AR;
+      html += '<div class="note">Switched on: <b' + (hs.wNom > socW ? ' style="color:var(--tripped)"' : '') + '>' + fmtW(hs.wNom) + '</b> (the meter trips above ' + fmtW(socW) + ')</div>';
+      html += '<div class="row">' + (hs.extra.length ? '<button class="btn" data-a="heater">Switch off the heater</button>' : '') +
+        (hs.short ? '<button class="btn" data-a="short">Repair the faulty appliance</button>' : '') +
+        (hs.theft ? '<button class="btn" data-a="theft">Remove the bypass</button>' : '') +
+        (tripped ? '<button class="btn primary" data-a="rearm">Press rearm</button>' : '') + '</div>';
+      if (popMsg[hid]) html += '<div class="note" style="color:var(--tripped);font-weight:650">' + popMsg[hid] + '</div>';
       html += '<div class="note">Sanctioned 2 kW: trips above 3.0 kW (SOC), on a short (IOC) or if IA and IB differ by more than 20 % (MM). UV_DLY ' + c.r.UV_DLY + ' cycles. Tariff: example slabs.</div>';
       body.innerHTML = html;
-      Array.prototype.forEach.call(body.querySelectorAll('.app'), function (b) { b.addEventListener('click', function () { userAction(); eng.toggleAppliance(hid, b.getAttribute('data-k')); draw(); }); });
-      var fx = body.querySelector('[data-a=fix]');
-      if (fx) fx.addEventListener('click', function () { userAction(); eng.fixHouse(hid); draw(); });
+      Array.prototype.forEach.call(body.querySelectorAll('.app'), function (b) { b.addEventListener('click', function () { userAction(); popMsg[hid] = ''; eng.toggleAppliance(hid, b.getAttribute('data-k')); draw(); }); });
+      var on = function (a, fn) { var b = body.querySelector('[data-a=' + a + ']'); if (b) b.addEventListener('click', function () { userAction(); fn(); draw(); }); };
+      on('heater', function () { popMsg[hid] = ''; eng.fixCause(hid, 'heater'); });
+      on('short', function () { popMsg[hid] = ''; eng.fixCause(hid, 'short'); });
+      on('theft', function () { popMsg[hid] = ''; eng.fixCause(hid, 'theft'); });
+      on('rearm', function () { var r = eng.rearmMeter(hid); popMsg[hid] = r.ok ? '' : r.msg; if (r.ok) toast(r.msg); });
       var tg = p.querySelector('.tag'); tg.className = 'tag ' + c.st; tg.textContent = c.st;
     };
     draw(); p._redraw = draw;
@@ -4829,6 +4880,12 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
       function () { key('r'); check('R in the middle of an animation resets cleanly', eng.incidents.length === 0 && vis.packets.length === 0); view('S8'); clickPlace('tree', 'section', 'S8'); check('the tree is refused on an underground cable', eng.faults.length === 0); },
       function () { var t = document.querySelector('.tool[data-tool=thief]'), a = center(t); ptr('pointerdown', t, a); ptr('pointerup', window, a); check('click arms the thief', tool === 'thief'); view('S3'); click(center(V.house.H6.g)); check('click on H6 places the bypass', !!eng.house.H6.theft && tool === null); },
       function () { check('H6 meter tripped on MM', eng.house.H6.core.first === FC.MM); key('8'); check('key 8 drops the heater on H3', eng.house.H3.extra.length === 1); },
+      function () { view('S2'); click(center(V.house.H3.g)); var pop = document.querySelector('.pop'), rb = pop && pop.querySelector('[data-a=rearm]');
+        check('H3 tripped on the heater, popover offers rearm', eng.houseState('H3') === 'overload' && !!rb);
+        if (rb) rb.click(); pop = document.querySelector('.pop');
+        check('rearm into the overload is refused with "reduce the load", nothing switched off', /Still overloaded/.test(pop ? pop.textContent : '') && /Reduce the load/.test(pop.textContent) && eng.house.H3.extra.length === 1 && eng.house.H3.core.st === ST.LOCKOUT);
+        var hb = pop && pop.querySelector('[data-a=heater]'); if (hb) hb.click(); pop = document.querySelector('.pop'); var rb2 = pop && pop.querySelector('[data-a=rearm]'); if (rb2) rb2.click();
+        check('after "Switch off the heater" the rearm is accepted', eng.house.H3.extra.length === 0 && eng.house.H3.core.st === ST.WAIT_V); key('Escape'); },
       function () { view('S1'); click(center(V.house.H1.g)); var pop = document.querySelector('.pop'); check('click on H1 opens its popover', !!pop); var w0 = eng.house.H1.wNom, kettle = pop && pop.querySelector('.app[data-k=kettle]'); if (kettle) kettle.dispatchEvent(new MouseEvent('click', { bubbles: true })); check('kettle adds 1.5 kW', Math.abs(eng.house.H1.wNom - w0 - 1500) < 1); key('Escape'); check('Esc closes it', !document.querySelector('.pop')); },
       function () { key('r'); view('S4'); drag('link', 'pole', 'P4'); check('LoRa-down tool on P4', eng.pole.P4.radioDown); click(center(V.pole.P4.g)); check('pole popover shows the state', !!document.querySelector('.pop .bigstate')); key('Escape'); },
       function () { key('r'); click(center(document.querySelector('#slowctl [data-x="200"]'))); check('slow-motion control ×200', settings.slowX === 200); click(center(document.querySelector('#slowctl [data-x="50"]'))); key('o'); check('O switches to operator mode', eng.cc.mode === 'operator'); key('2'); setSpeed(100); },
