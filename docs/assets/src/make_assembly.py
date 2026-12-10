@@ -24,7 +24,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from make_diagrams import THEMES                      # noqa: E402
-from make_wiring import check as check_wiring_pins, xdc_pins   # noqa: E402
+from make_wiring import check as check_wiring_pins, xdc_pins, RADIO_A, RADIO_B, STROBE, RA_NAME   # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "../../.."))
 GERBER = os.path.join(ROOT, "hardware/pcb/gerber/grid_fault_isolator_pcb_")
@@ -438,18 +438,17 @@ BADGES = {
 # ------------------------------------------------------------------ callouts
 
 def callouts():
-    ja = PMOD_JA
+    # radio and strobe pins come from make_wiring's lists, which check() tests against the two demo XDCs
+    b_by_port = {port: (pm, fp) for port, pm, fp in RADIO_B}
+    so, si = STROBE
     return {
         "1": ("Ra-02 radios → Basys 3 (off the PCB)", [
-            ("table", [("Ra-02", "Board A, Pmod JB", "Board B, Pmod JA")] + [
-                (n, f"{pa} ({fa})", f"{pb} ({fb})") for n, (pa, fa), (pb, fb) in [
-                    ("NSS", ("JB1", "A14"), ("JA1", ja["JA1"])), ("MOSI", ("JB2", "A16"), ("JA2", ja["JA2"])),
-                    ("SCK", ("JB4", "B16"), ("JA4", ja["JA4"])), ("MISO", ("JB7", "A15"), ("JA7", ja["JA7"])),
-                    ("RESET", ("JB9", "C15"), ("JA9", ja["JA9"])), ("DIO0", ("JB10", "C16"), ("JA10", ja["JA10"]))]]
+            ("table", [("Ra-02", "Board A, Pmod JB", "Board B, Pmod JA")]
+             + [(RA_NAME[port], f"{pm} ({fp})", "{} ({})".format(*b_by_port[port])) for port, pm, fp in RADIO_A]
              + [("GND", "JB5", "JA5"), ("3.3 V", "JB6 (from the Basys)", "JA6 (from the Basys)")]),
             "8 jumper wires per radio; antennas on both. Hands off board A's harness during a run."]),
         "2": ("Fault-detect wire between the boards (off the PCB)", [
-            "Board A JC1 (K17, strobe_out) → board A JC2 AND board B JC2 (M18, strobe_in); a breadboard row works.",
+            f"Board A {so[1]} ({so[2]}, {so[0]}) → board A {si[1]} AND board B {si[1]} ({si[2]}, {si[0]}); a breadboard row works.",
             "Common ground: board A JC5 → board B JC5.",
             "Both Basys 3 boards on the laptop USB (power, JTAG, UART)."]),
         "3a": ("PCB → board A Pmod JA, pins 1-6 (J_PMOD_TOP1)", [
@@ -493,6 +492,7 @@ LEGEND = [
     "Square pad = pin 1. Diode band = cathode (pin 2). + = electrolytic positive (pin 1).",
     "Orange = fitted value differs from the netlist: R_VDIV1 150k (180k), C_VFILT1 20 nF (22 nF), C_BIAS4 470 µF (10 µF, + to VBIAS), R_GPD1 1k (10k); D3 is a wire link (to confirm).",
     "Grey = not fitted or unused. Pink dashed = insulated wire on the copper side.",
+    "No ZMPT101B: the netlist has no footprint for it; the voltage is sensed by R_VDIV1 / R_VDIV2.",
 ]
 
 
@@ -657,26 +657,37 @@ def sheet(theme, layout):
     return svg
 
 
+REF_TOKEN = re.compile(r"^(?:[RCDJ]_\w+|JP_\w+|HW_\w+|SCT013_\w+|[CDQKFW]\d+)$")
+
+
+def check_board_refs():
+    """Every netlist reference must be written on the board itself as a whole word, and every reference-shaped word on
+    the board must be a netlist part (the copper-side wires W1, W2 are the only extras)."""
+    texts = re.findall(r"<text[^>]*>([^<]*)</text>", board_svg(palette("light")))
+    words = {w for t in texts for w in re.split(r"[\s:,()/→]+", html.unescape(t)) if w}
+    missing = sorted(set(PARTS) - words)
+    extra = sorted(w for w in words if REF_TOKEN.match(w) and w not in PARTS)
+    if missing: sys.exit(f"netlist parts not labelled on the board: {missing}")
+    if extra != [w for w, _, _ in WIRES]: sys.exit(f"references on the board that are not netlist parts: {extra}")
+    return len(PARTS), extra
+
+
 def main():
-    n_holes = check_drill(); n_nets = check_copper(); check_wiring_pins(); check_pmod()
+    n_holes = check_drill(); n_nets = check_copper(); check_wiring_pins(); check_pmod(); n_refs, extra = check_board_refs()
     os.makedirs(OUT, exist_ok=True); os.makedirs(SVG, exist_ok=True)
     for theme in ("dark", "light"):
         src = sheet(theme, "screen")
-        for ref in PARTS:
-            if ref not in src: sys.exit(f"{ref} is not drawn")
         p = os.path.join(SVG, f"assembly_parts_side_{theme}.svg"); open(p, "w").write(src)
         png = os.path.join(OUT, f"assembly_parts_side_{theme}.png")
         subprocess.run(["rsvg-convert", "-z", "2.5", "-o", png, p], check=True); print("wrote", png)
         if theme == "dark":
             thumbnail(png, os.path.join(OUT, "assembly_parts_side_thumb.png")); print("wrote the thumbnail")
     src = sheet("light", "print")
-    for ref in PARTS:
-        if ref not in src: sys.exit(f"{ref} is not drawn on the print sheet")
     p = os.path.join(SVG, "assembly_parts_side_print.svg"); open(p, "w").write(src)
     pdf = os.path.join(OUT, "assembly_parts_side_print.pdf")
     subprocess.run(["rsvg-convert", "-f", "pdf", "-d", "72", "-p", "72", "-o", pdf, p], check=True); print("wrote", pdf)   # 72 dpi: 1 mm = 72/25.4 pt
     print(f"checks: {len(PINS)} pads = {n_holes} drill holes; {n_nets} nets match the copper except {sorted(EXPECTED_GAPS)}; "
-          f"{len(PARTS)} parts drawn; FPGA pins match the XDCs")
+          f"{n_refs} of {len(PARTS)} netlist parts labelled on the board, extra references {extra}; FPGA pins match the XDCs")
 
 
 if __name__ == "__main__":
