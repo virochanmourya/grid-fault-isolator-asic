@@ -57,6 +57,22 @@ COPPER = {"name": "copper", "pbrMetallicRoughness": {"baseColorFactor": [0.80, 0
                                                      "roughnessFactor": 0.35}, "doubleSided": True}
 
 
+def pbr(mat):
+    """kicad-cli leaves metallicFactor out of the part materials, and glTF then means fully metallic: plastics, resistor
+    bodies and bands would look like tinted metal. Silver and gold colours (leads, pins, clips, tabs) stay metal; the
+    rest is plastic."""
+    m = json.loads(json.dumps(mat))
+    c = m.setdefault("pbrMetallicRoughness", {})
+    if "metallicFactor" in c: return m
+    r, g, b = c.get("baseColorFactor", [1, 1, 1, 1])[:3]
+    hi, lo = max(r, g, b), min(r, g, b)
+    sat = (hi - lo) / hi if hi else 0
+    silver = sat < 0.12 and hi > 0.4
+    gold = r > 0.6 and 0.4 < g < 0.8 and b < 0.35 and g / r > 0.6
+    c["metallicFactor"], c["roughnessFactor"] = (0.85, 0.35) if silver or gold else (0.0, 0.55)
+    return m
+
+
 def board_material(mat):
     c = mat["pbrMetallicRoughness"]
     if c.get("metallicFactor", 1.0) >= 0.99: return "copper"                # tracks, pads and hole walls
@@ -112,7 +128,7 @@ def pack(src, dst, stl=None, stl_skip=()):
         return len(views) - 1
 
     stl_tris = []
-    mats = list(j["materials"])
+    mats = [pbr(m) for m in j["materials"]]
     extra = {"fr4": FR4, "copper": COPPER}
     keymap = {}
     for k in groups:

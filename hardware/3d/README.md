@@ -13,6 +13,11 @@ its reference, value, type and rating.
 </p>
 
 <p align="center">
+  <img src="../../docs/assets/pcb_3d_top.png" alt="3D render of the metering PCB from directly above, parts side: every part with its reference and fitted value on the silkscreen, polarity marks and the empty pads of the parts not fitted" width="49%">
+  <img src="../../docs/assets/pcb_3d_relay_driver.png" alt="3D close-up of the relay driver: Pmod header J_PMOD_BOT1, R_JA16, R_G1 and the R_GPD1 pull-down, the IRLZ44N MOSFET Q1, the flyback diode D_FLY1, relay K1 and the fuse F2 in its holder" width="49%">
+</p>
+
+<p align="center">
   <img src="../../docs/assets/pcb_3d_turntable.gif" alt="The board turning once around, 3D render" width="60%">
 </p>
 
