@@ -3,7 +3,7 @@
 # solve_placement(): the drill holes of hardware/pcb/gerber/*_drill.drl, the copper islands of *_bottom_copper.gbl, each
 # footprint's pad pitch and hole size, and the nets above. The solution is unique except for three pairs of capacitors
 # with the same nets and footprint (C1/C_ESP1, C6/C_REL_DEC3, C_BIAS3/C_BIAS4); those follow the 12 Nov 2026 placement
-# drawing. x_mm/y_mm: PARTS-SIDE view = the drill file mirrored about the vertical centre line (x = 130 - drill X),
+# drawing, confirmed on the real board (10 Dec 2026). x_mm/y_mm: PARTS-SIDE view = the drill file mirrored about the vertical centre line (x = 130 - drill X),
 # origin at the top-left corner seen from the parts side, y down (y = 100 - drill Y).
 ref,pin,net,x_mm,y_mm,hole_mm
 C1,1,+5V_IN,29.139,73.330,0.914

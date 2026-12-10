@@ -192,7 +192,8 @@ FOOTPRINT = [("R_AXRC05", "2", 7.62, 0.8), ("C_CAP196", "2", 2.54, 0.914), ("D1N
              ("CON2_TE_282837", "2", 5.08, 1.32), ("4628_FUSE", "2", 22.5, 1.32), ("CON", "row", 2.54, None),
              ("IRLZ44N", "row", 2.54, None), ("SRD-05VDC", "relay", None, None)]
 RELAY = {"A1": (0.0, 0.0), "A2": (0.0, -12.0), "COM": (2.0, -6.0), "NO": (-12.2, -12.0), "NC": (-12.2, 0.0)}
-SAME_NETS = [{"C1", "C_ESP1"}, {"C6", "C_REL_DEC3"}, {"C_BIAS3", "C_BIAS4"}]     # same nets and footprint: geometry cannot tell
+SAME_NETS = [{"C1", "C_ESP1"}, {"C6", "C_REL_DEC3"}, {"C_BIAS3", "C_BIAS4"}]     # same nets and footprint: geometry cannot tell;
+# their positions in pcb_pins.csv were checked on the real board (10 Dec 2026)
 
 
 def copper_islands(holes):
