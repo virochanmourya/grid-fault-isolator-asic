@@ -512,7 +512,7 @@ def turntable_frames():
 
 
 def turntable():
-    """docs/assets/pcb_3d_turntable.gif (12 fps, 7 s, 720 px) and .notes/pcb3d/pcb_3d_turntable.mp4 (24 fps, for posts;
+    """docs/assets/pcb_3d_turntable_kicad.gif (12 fps, 7 s, 720 px) and .notes/pcb3d/pcb_3d_turntable_kicad.mp4 (24 fps;
     not committed) from the frames of turntable_frames(), each labelled as a render."""
     src = os.path.join(BUILD, "turntable")
     comp = os.path.join(BUILD, "turntable_comp")
@@ -529,8 +529,8 @@ def turntable():
         d.text((36, 26), "Metering PCB (board A), as built", font=ft, fill=hexrgb(style.TEXT))
         d.text((W - 36 - d.textlength(LABEL, font=fl), H - 52), LABEL, font=fl, fill=hexrgb(style.MUTED))
         c.convert("RGB").save(os.path.join(comp, f))
-    gif = os.path.join(ASSETS, "pcb_3d_turntable.gif")
-    mp4 = os.path.join(ROOT, ".notes/pcb3d/pcb_3d_turntable.mp4")
+    gif = os.path.join(ASSETS, "pcb_3d_turntable_kicad.gif")
+    mp4 = os.path.join(ROOT, ".notes/pcb3d/pcb_3d_turntable_kicad.mp4")
     pat = os.path.join(comp, "f%03d.png")
     kicad(f"ffmpeg -y -loglevel error -framerate 24 -i '{pat}' -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p "
           f"-movflags +faststart '{mp4}'")
@@ -624,19 +624,19 @@ def stills():
     hero = crop_alpha(hero, 40)
     card(hero, "Metering PCB (board A): the board as built, in 3D",
          "130 × 100 mm, 1.6 mm FR4, copper on the bottom; every part on its own pads, with the values as fitted",
-         os.path.join(ASSETS, "pcb_3d_hero.png"))
+         os.path.join(ASSETS, "pcb_3d_hero_kicad.png"))
     im, (ox, oy, s) = top_render()
     pad = 30
     top = im.crop((int(ox - pad), int(oy - pad), int(ox + BW * s + pad), int(oy + BH * s + pad)))
     card(top, "Metering PCB (board A): parts side, top view",
          "Reference and fitted value next to every part (labels added for the render: the milled board has none)",
-         os.path.join(ASSETS, "pcb_3d_top.png"))
+         os.path.join(ASSETS, "pcb_3d_top_kicad.png"))
     cu = render("closeup_raw.png", "--perspective --floor --rotate '-35,0,-10' --zoom 1.85 --pivot '-3.2,2.6,0'", 2600, 1640)
     card(cu, "Relay driver close-up: Q1 IRLZ44N, K1 relay, D_FLY1 flyback diode",
          "JA8 → R_JA16 → R_G1 100 Ω → Q1 gate (R_GPD1 1 kΩ pull-down); Q1 switches K1's coil; F2 T2.5 A on the line side",
-         os.path.join(ASSETS, "pcb_3d_relay_driver.png"))
-    annotate((im, (ox, oy, s)))
-    for f in ("pcb_3d_hero.png", "pcb_3d_top.png", "pcb_3d_relay_driver.png"):
+         os.path.join(ASSETS, "pcb_3d_relay_driver_kicad.png"))
+    annotate((im, (ox, oy, s)))           # pcb_3d_annotated_kicad.png
+    for f in ("pcb_3d_hero_kicad.png", "pcb_3d_top_kicad.png", "pcb_3d_relay_driver_kicad.png"):
         q = os.path.join(ASSETS, f); print(f"{f:26s} {Image.open(q).size} {os.path.getsize(q) / 1e6:.2f} MB")
 
 
@@ -671,7 +671,7 @@ def callout_text(ref):
     return f"{ref}  {value(ref)}"
 
 
-def annotate(top=None):
+def annotate(top=None, name="pcb_3d_annotated_kicad.png"):
     """Annotated hero: the top view with a callout for every part, colour-coded by type, and a legend. Each part's
     callout goes to the nearest side of the board that still has room (columns left / right, rows above / below)."""
     if TEENSY_C is None: footprint_specs(gerber_copper()[1])
@@ -788,10 +788,10 @@ def annotate(top=None):
     for t in [callout_text(r) for r in refs]:
         for pat in A.STALE:
             if re.search(pat, t): probs.append(f"stale text in a callout: {t!r}")
-    out = os.path.join(ASSETS, "pcb_3d_annotated.png")
+    out = os.path.join(ASSETS, name)
     c.save(out); style.round_corners(out); shrink(out)
     n = {sd: sum(1 for r in refs if side[r] == sd) for sd in "LRTB"}
-    print(f"pcb_3d_annotated.png {c.size} {os.path.getsize(out) / 1e6:.2f} MB, {len(boxes)} callouts {n}, {len(probs)} problems")
+    print(f"{name} {c.size} {os.path.getsize(out) / 1e6:.2f} MB, {len(boxes)} callouts {n}, {len(probs)} problems")
     for p_ in probs: print("  ", p_)
     return probs
 
@@ -799,10 +799,17 @@ def annotate(top=None):
 # ------------------------------------------------------------------ interactive viewer (docs/pcb3d/)
 
 MV = "https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"
-CAPTION = "3D render generated from the design files; values as fitted"
+CAPTION = "3D model from the design files, as built (bare FR4, no soldermask or silkscreen); values as fitted"
+PAGE_URL = "https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"
 
 
-def hotspot_data():
+# the Blender scene (make_pcb3d_blender.py, blender_scene.py) changes two things for the renders and its GLB: the fuse
+# holder's lid is closed (1.6 mm on top of the holder) and the ceramic discs stand 1.6 mm higher on their legs
+BLENDER_LIFT = {"fuse": 0.0016, "ceramic": 0.0016}
+
+
+def hotspot_data(lift=None):
+    lift = lift or {}
     import glb_pack
     if TEENSY_C is None: footprint_specs(gerber_copper()[1])
     bb = glb_pack.bboxes(os.path.join(BUILD, "pcb_raw.glb"))
@@ -816,7 +823,7 @@ def hotspot_data():
             else: y = hi[1]
             if ref in ("J_TNSY_L2", "J_TNSY_R2"):                     # under the Teensy: point at the socket's end
                 x = anchor_mm(ref)[0] / 1000; z = (max(p[1] for p in PADS[ref].values()) + 1.3) / 1000; y = 0.0016 + 0.0085
-            pos, nrm = (x, y + 0.0004, z), (0, 1, 0)
+            pos, nrm = (x, y + 0.0004 + lift.get(kind(ref), 0.0), z), (0, 1, 0)
         else:                                                          # not fitted: the empty pads
             ax, ay = anchor_mm(ref)
             pos, nrm = (ax / 1000, 0.0016 + 0.0002, ay / 1000), (0, 1, 0)
@@ -833,10 +840,13 @@ def hotspot_data():
     return out
 
 
-def viewer():
+def viewer(glb_src=os.path.join(OUT3D, "pcb.glb")):
+    """docs/pcb3d/index.html (and the GLB, unless glb_src is None: make_pcb3d_blender.py writes the Blender one, with
+    the lid closed and the discs raised, so the hotspots follow them)."""
     os.makedirs(VIEWER, exist_ok=True)
-    shutil.copyfile(os.path.join(OUT3D, "pcb.glb"), os.path.join(VIEWER, "pcb.glb"))
-    data = hotspot_data()
+    if glb_src:
+        shutil.copyfile(glb_src, os.path.join(VIEWER, "pcb.glb"))
+    data = hotspot_data(None if glb_src else BLENDER_LIFT)
     legend = "".join(f'<button class="chip on" type="button" data-k="{k}" aria-pressed="true"><i style="background:{c}"></i>{t}</button>'
                      for k, t, c in LEGEND)
     hs = "".join(f'<button class="hs" type="button" slot="hotspot-{d["ref"]}" data-position="{d["pos"][0]}m {d["pos"][1]}m {d["pos"][2]}m" '
@@ -845,7 +855,7 @@ def viewer():
                  for i, d in enumerate(data))
     page = VIEWER_HTML.replace("@@MV@@", MV).replace("@@CAPTION@@", CAPTION).replace("@@LEGEND@@", legend) \
                       .replace("@@HOTSPOTS@@", hs).replace("@@DATA@@", json.dumps(data, ensure_ascii=False)) \
-                      .replace("@@N@@", str(len(data)))
+                      .replace("@@N@@", str(len(data))).replace("@@URL@@", PAGE_URL)
     open(os.path.join(VIEWER, "index.html"), "w").write(page)
     bad = [pat for pat in A.STALE if re.search(pat, page)]
     print(f"viewer: {len(data)} hotspots, index.html {len(page) / 1e3:.0f} kB, pcb.glb {os.path.getsize(os.path.join(VIEWER, 'pcb.glb')) / 1e6:.2f} MB"
@@ -857,9 +867,28 @@ VIEWER_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Metering PCB (board A) in 3D · Grid Fault Isolator</title>
-<meta name="description" content="Rotate the metering PCB of the grid fault isolator in 3D; click a part for its reference, value, type and rating.">
+<meta name="description" content="Rotate the metering PCB of the grid fault isolator in 3D; tap a part for its reference, value, type and rating.">
+<meta name="theme-color" content="#0f1520">
+<link rel="canonical" href="@@URL@@">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Low-Tension Grid Fault Isolator ASIC">
+<meta property="og:title" content="Low-Tension Grid Fault Isolator ASIC: 3D PCB">
+<meta property="og:description" content="The fault isolator's metering PCB as built, in 3D: rotate it and tap any part for its reference, value and rating.">
+<meta property="og:image" content="@@URL@@og.jpg">
+<meta property="og:image:secure_url" content="@@URL@@og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="3D render of the metering PCB as built: bare FR4 board with its relay, fuse, MOSFET, terminals, resistors and the docked Teensy 4.0">
+<meta property="og:url" content="@@URL@@">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Low-Tension Grid Fault Isolator ASIC: 3D PCB">
+<meta name="twitter:description" content="The fault isolator's metering PCB as built, in 3D: rotate it and tap any part for its reference, value and rating.">
+<meta name="twitter:image" content="@@URL@@og.jpg">
+<meta name="twitter:image:alt" content="3D render of the metering PCB as built">
+<link rel="preload" href="poster.jpg" as="image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='3' width='14' height='10' rx='1.5' fill='%232fbfae'/%3E%3Crect x='4' y='6' width='4' height='4' fill='%230d1117'/%3E%3C/svg%3E">
 <script>
 /* console-error counter for the self test, and the theme before the first paint (as in the grid demo) */
@@ -896,8 +925,8 @@ VIEWER_HTML = """<!DOCTYPE html>
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
-body { background: var(--bg); color: var(--text); display: grid; grid-template-rows: auto 1fr auto; min-height: 100vh;
+html, body { margin: 0; height: 100%; max-width: 100%; overflow-x: hidden; }
+body { background: var(--bg); color: var(--text); display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); min-height: 100vh;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", "Helvetica Neue", Arial, sans-serif; }
 header { display: flex; align-items: center; gap: .8rem; padding: .6rem 1rem; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 header h1 { font-size: 1.05rem; margin: 0; font-weight: 700; white-space: nowrap; }
@@ -911,8 +940,13 @@ a { color: var(--accent); }
 .btn.icon { padding: .38rem .5rem; } .btn.icon svg { width: 1.1rem; height: 1.1rem; display: block; }
 :root[data-theme="dark"] .btn.icon .i-moon, :root:not([data-theme="dark"]) .btn.icon .i-sun { display: none; }
 .btn:focus-visible, .chip:focus-visible, .hs:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-main { position: relative; min-height: 0; }
-model-viewer { width: 100%; height: 100%; min-height: 60vh; background: var(--stage); --poster-color: transparent; }
+main { position: relative; min-height: 0; min-width: 0; overflow: hidden; }
+header, footer { min-width: 0; }
+model-viewer { width: 100%; height: 100%; min-height: 60vh; background: var(--stage); --poster-color: #0d1117; }
+model-viewer::part(default-progress-bar) { height: 3px; background: var(--accent); }
+#loading { position: absolute; left: 50%; bottom: 1.2rem; transform: translateX(-50%); background: var(--panel); color: var(--muted); border: 1px solid var(--line);
+  border-radius: 999px; padding: .3rem .8rem; font-size: .8rem; box-shadow: var(--shadow); pointer-events: none; }
+body.loaded #loading { display: none; }
 .hs { --c: #888; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--panel); background: var(--c); padding: 0; cursor: pointer;
   box-shadow: 0 1px 4px rgba(0, 0, 0, .45); position: relative; }
 .hs span { position: absolute; left: 50%; bottom: 140%; transform: translateX(-50%); background: var(--panel); color: var(--text); border: 1px solid var(--line);
@@ -940,26 +974,48 @@ footer { background: var(--panel); border-top: 1px solid var(--line); padding: .
 .chip i { width: .7rem; height: .7rem; border-radius: 50%; display: inline-block; }
 .chip:not(.on) { opacity: .45; }
 .cap { color: var(--muted); }
-.legend { display: flex; gap: .35rem; flex-wrap: wrap; }
+.legend { display: flex; gap: .35rem; flex-wrap: wrap; min-width: 0; max-width: 100%; }
+@media (max-width: 640px) {
+  header { padding: .45rem .6rem; gap: .4rem; }
+  header h1 { font-size: .95rem; }
+  header .sub { display: none; }
+  .btn { padding: .42rem .55rem; font-size: .8rem; }
+  #b-files { display: none; }
+  model-viewer { min-height: 0; }
+  #hint { left: .5rem; right: .5rem; top: .5rem; max-width: none; font-size: .75rem; padding: .35rem .5rem; }
+  body.picked #hint { display: none; }
+  #card { top: auto; bottom: .5rem; left: .5rem; right: .5rem; width: auto; max-height: 46%; overflow: auto; font-size: .92rem;
+    padding: .75rem .85rem .8rem; border-radius: 14px; }
+  #card h2 { font-size: 1.15rem; padding-right: 2rem; }
+  #card .x { font-size: 1.6rem; top: .25rem; right: .35rem; width: 2.4rem; height: 2.4rem; }
+  footer { padding: .4rem .6rem calc(.4rem + env(safe-area-inset-bottom)); }
+  .legend { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: .15rem; -webkit-overflow-scrolling: touch; }
+  .chip { flex: none; padding: .3rem .6rem; }
+  .cap { font-size: .72rem; }
+  .hs { width: 18px; height: 18px; }
+  .hs::after { content: ""; position: absolute; inset: -10px; }
+}
 </style>
 </head>
 <body>
 <header>
   <h1>Metering PCB (board A) in 3D</h1>
-  <span class="sub">130 × 100 mm · drag to rotate · scroll or pinch to zoom · click a dot for the part</span>
+  <span class="sub">130 × 100 mm · drag to rotate · pinch or scroll to zoom · tap a dot for the part</span>
   <span class="sp"></span>
   <button class="btn on" id="b-hs" type="button" aria-pressed="true">Hotspots</button>
   <button class="btn" id="b-reset" type="button">Reset view</button>
-  <a class="btn" href="https://github.com/virochanmourya/grid-fault-isolator-asic/tree/main/hardware/3d">Files</a>
+  <a class="btn" id="b-files" href="https://github.com/virochanmourya/grid-fault-isolator-asic/tree/main/hardware/3d">Files</a>
   <button class="btn icon" id="b-theme" type="button" aria-label="Switch theme" title="Switch theme"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 </header>
 <main>
   <model-viewer id="mv" src="pcb.glb" alt="3D model of the metering PCB with every part on its pads; @@N@@ clickable hotspots give each part's reference, value, type and rating"
-    camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0.8" exposure="1.05" environment-image="neutral"
+    poster="poster.jpg" loading="eager" reveal="auto"
+    camera-controls touch-action="none" interaction-prompt="none" shadow-intensity="0.8" shadow-softness="0.9" exposure="1.0" environment-image="neutral" tone-mapping="aces"
     camera-orbit="-25deg 55deg auto" field-of-view="30deg" min-camera-orbit="auto auto 0.05m" max-camera-orbit="auto auto 0.6m">
 @@HOTSPOTS@@
   </model-viewer>
-  <div id="hint">Click a coloured dot to see the part. Not fitted: C_LORA1 and R_LORA_RX1 (empty pads). The two wires W1 and W2 are under the board.</div>
+  <div id="loading">Loading the 3D model…</div>
+  <div id="hint">Tap or click a coloured dot to see the part. Not fitted: C_LORA1 and R_LORA_RX1 (empty pads). The two wires W1 and W2 are under the board.</div>
   <aside id="card" hidden aria-live="polite">
     <button class="x" id="c-x" type="button" aria-label="Close">×</button>
     <h2><i id="c-dot"></i><span id="c-ref"></span></h2>
@@ -974,7 +1030,7 @@ footer { background: var(--panel); border-top: 1px solid var(--line); padding: .
 </main>
 <footer>
   <div class="legend" id="legend">@@LEGEND@@</div>
-  <span class="cap">@@CAPTION@@. "(assumed)" marks a type or rating not confirmed by the parts list; the silkscreen labels are added for the model (the milled board has none).</span>
+  <span class="cap">@@CAPTION@@. "(assumed)" marks a type or rating not confirmed by the parts list. The references are in the dots: the milled board has no silkscreen.</span>
 </footer>
 <script>
 (function () {
@@ -991,6 +1047,7 @@ footer { background: var(--panel); border-top: 1px solid var(--line); padding: .
     $('c-type').textContent = d.type; $('c-det').textContent = d.detail; $('c-rate').textContent = d.rating; $('c-st').textContent = d.status;
     $('c-dot').style.background = getComputedStyle(sel).getPropertyValue('--c');
     card.hidden = false;
+    document.body.classList.add('picked');
     window.__lastHotspot = d.ref;
   }
   Array.prototype.forEach.call(mv.querySelectorAll('.hs'), function (b) {
@@ -1014,7 +1071,7 @@ footer { background: var(--panel); border-top: 1px solid var(--line); padding: .
     $('b-theme').setAttribute('title', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
   }
   $('b-theme').addEventListener('click', function () { setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); });
-  mv.addEventListener('load', function () { window.__loaded = true; });
+  mv.addEventListener('load', function () { window.__loaded = true; document.body.classList.add('loaded'); });
   mv.addEventListener('error', function (e) {      // a lost WebGL context is recoverable (model-viewer restores it): a warning
     var t = e.detail && e.detail.type;
     (t === 'webglcontextlost' ? console.warn : console.error)('model-viewer: ' + t);
