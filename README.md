@@ -141,10 +141,7 @@ over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp
 <p align="center">
   <img src="docs/assets/chip_layout.png" alt="lora_pole_chip layout with the core, pad ring, eFuse bank and 5 V VPP section labelled, and a 30 by 30 micrometre inset of the core showing standard cells and routing" width="100%">
   <br>
-  <sub>Rendered from the signed-off GDS (<a href="asic/gf180_chip/signoff/full16/">asic/gf180_chip/signoff/full16</a>)
-  with KLayout in batch mode, full hierarchy; layer masks blended in a palette based on the GF180 PDK colours (metals
-  recoloured for contrast); script: <a href="docs/assets/src/render_chip.py">docs/assets/src/render_chip.py</a>.
-  PDK colours as shipped: <a href="docs/SILICON.md#unstyled-klayout-view">unstyled KLayout view</a>.</sub>
+  <sub>Rendered from the signed-off GDS with KLayout (full hierarchy); colours adapted from the GF180 PDK for contrast. <a href="docs/SILICON.md#unstyled-klayout-view">Unstyled view</a> · <a href="docs/assets/src/render_chip.py">script</a></sub>
 </p>
 
 <p align="center">

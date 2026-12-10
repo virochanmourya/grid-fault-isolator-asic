@@ -4290,12 +4290,13 @@ body.presenter #result .body { font-size: 1.08rem; }
   var TOUR = [
     { el: '#map', title: 'A real street, simulated', text: 'Three 100 kVA transformers, three feeders, six sections each. Squares on the line: a node in <b>pole mode</b>. Small squares on the service wires: a node in <b>meter mode</b>. Wheel to zoom, drag to pan.', ms: 6000 },
     { el: '#tools', title: 'You are the troublemaker', text: 'Drag a tool onto the map, or click it and then click a highlighted target.', ms: 4500 },
-    { el: 'sec:S2', title: 'Try it: drag the tree onto S2', text: 'Drop it on the highlighted line (or wait: I will do it for you).', ms: 7000, waitDrop: true, auto: function () { userAction(); eng.lineFault('S2', { tool: 'tree', permanent: false, bolted: false }); } },
+    { el: 'sec:S2', title: 'Try it: drag the tree onto S2', text: 'Drop it on the highlighted line (or wait: I will do it for you).', ms: 7000, waitDrop: true, auto: function () { if (s2Faulted()) return; userAction(); eng.lineFault('S2', { tool: 'tree', permanent: false, bolted: false }); } },
     { el: '#mapwrap', title: 'Watch the BLOCK', text: 'Radio rings, a <b>BLOCK</b> travelling to the pole above, which says <b>holding</b>. The pole that gets no BLOCK counts down 100 ms and opens.', ms: 6000 },
     { el: '#flisr', title: 'The loop, stage by stage', text: 'This strip tracks the incident: <b>fault</b>, nearest <b>pole trips</b>, <b>located</b>, <b>isolated</b>, <b>restored</b> from another transformer, repaired, normal, each with its time. A temporary fault ends early: the reclose holds.', ms: 6500 },
     { el: '#timeline', title: 'Every step, again', text: 'Click a step to rewind to it; <b>Replay (slow)</b> plays the last event again.', ms: 4500 },
     { el: '#restore', title: 'Who restores?', text: '<b>Auto</b>: the control centre picks the transformer with room. <b>Operator</b>: you choose. <b>Present</b> gives big fonts and a Next button; <b>R</b> resets everything.', ms: 5000 }
   ];
+  function s2Faulted() { return eng.faults.some(function (f) { return f.section === 'S2' && f.active; }); }
   function tourStart() {
     tourEnd();
     tour = { i: -1 };
@@ -4317,6 +4318,7 @@ body.presenter #result .body { font-size: 1.08rem; }
     tour.i++;
     var s = TOUR[tour.i];
     if (!s) { tourEnd(); store.set('toured2', '1'); return; }
+    if (s.waitDrop && s2Faulted()) { s.done = true; tourNext(); return; }
     tour.waitDrop = !!s.waitDrop;
     if (s.waitDrop) { camTo(secBox('S2'), 0); showTargets('tree'); }
     var r = tourRect(s.el) || { left: 100, top: 100, width: 200, height: 100, right: 300, bottom: 200 };
