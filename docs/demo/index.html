@@ -326,8 +326,9 @@ svg text { font-family: inherit; }
 .cmp-note { font-size: .84rem; color: var(--muted); }
 
 /* ---------- popovers, modals, tour ---------- */
-.pop { position: absolute; z-index: 30; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-pop); padding: .75rem .9rem; width: 22rem; font-size: .9rem; max-height: 92%; overflow-y: auto; }
-.pop h3 { margin: 0 0 .35rem; font-size: 1.08rem; display: flex; align-items: center; gap: .5rem; }
+.pop { position: absolute; z-index: 30; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-pop); padding: .75rem .9rem; width: min(22rem, calc(100% - 16px)); font-size: .9rem; max-height: calc(100% - 16px); overflow-y: auto; }
+.pop h3 { margin: 0 0 .35rem; font-size: 1.08rem; display: flex; align-items: center; gap: .5rem; cursor: move; touch-action: none; user-select: none; }
+.pop.dragging { opacity: .92; } .pop.dragging h3 { cursor: grabbing; }
 .pop .x { margin-left: auto; cursor: pointer; border: 0; background: transparent; font-size: 1.25rem; color: var(--muted); }
 .pop .grid { display: grid; grid-template-columns: auto 1fr; gap: .18rem .7rem; margin: .3rem 0 .45rem; }
 .pop .grid span { color: var(--muted); }
@@ -3344,7 +3345,8 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
     vis.packets = vis.packets.filter(function (v) {
       // drawn on simulation time: the frame reaches the node exactly when the node acts on it
       var simP = (eng.t - v.p.t0) / (v.p.t1 - v.p.t0);
-      if (simP < 0 || simP >= 1) { v.g.remove(); return false; }
+      // drawn only while the engine still has the frame in the air (delivered = gone, even at simP 0.9999999)
+      if (simP < 0 || simP >= 1 || eng.packets.indexOf(v.p) < 0) { v.g.remove(); return false; }
       var pr = Math.min(Math.max(simP, 0), 1);
       if (v.p.lost && pr > 0.5) {
         if (!v.burst) { v.burst = true; v.g.querySelector('text').textContent = '✕ LOST'; }
@@ -3976,11 +3978,37 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
     var hd = h('h3', null, popEl, title);
     h('button', { class: 'x', title: 'Close' }, hd, '×').addEventListener('click', closePop);
     var px = (ev.clientX || r.left + r.width / 2) - r.left + 16, py = (ev.clientY || r.top + 80) - r.top - 20;
-    popEl.style.left = Math.max(8, Math.min(px, r.width - 360)) + 'px';
-    popEl.style.top = Math.max(8, Math.min(py, r.height - 420)) + 'px';
+    popEl.style.left = px + 'px'; popEl.style.top = py + 'px';
+    hd.title = 'Drag to move';
+    dragPop(popEl, hd);
+    var me = popEl;
+    setTimeout(function () { if (popEl === me) clampPop(); }, 0);   // after the caller has drawn the content: real size
     return popEl;
   }
+  // keep the popover fully inside the map area (it was placed with fixed size guesses and could slide under the side panel)
+  function clampPop() {
+    if (!popEl) return;
+    var wrap = $('mapwrap'), W = wrap.clientWidth, H = wrap.clientHeight, w = popEl.offsetWidth, hh = popEl.offsetHeight;
+    var x = parseFloat(popEl.style.left) || 8, y = parseFloat(popEl.style.top) || 8;
+    popEl.style.left = Math.max(8, Math.min(x, W - w - 8)) + 'px';
+    popEl.style.top = Math.max(8, Math.min(y, H - hh - 8)) + 'px';
+  }
+  // drag the popover by its title bar (mouse, pen or touch)
+  function dragPop(box, handle) {
+    handle.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || (e.target && e.target.closest && e.target.closest('.x'))) return;
+      e.preventDefault(); e.stopPropagation();
+      var sx = e.clientX, sy = e.clientY, x0 = parseFloat(box.style.left) || 0, y0 = parseFloat(box.style.top) || 0;
+      box.classList.add('dragging');
+      var move = function (m) { box.style.left = (x0 + m.clientX - sx) + 'px'; box.style.top = (y0 + m.clientY - sy) + 'px'; clampPop(); };
+      var up = function () { box.classList.remove('dragging'); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    });
+  }
   function popNode(id, ev) {
+    popNodeOpen(id, ev); clampPop();
+  }
+  function popNodeOpen(id, ev) {
     if (eng.house[id]) popHouse(id, ev);
     else if (eng.pole[id]) popPole(id, ev);
     else if (eng.tie[id]) popTie(id, ev);
@@ -4661,7 +4689,9 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
   function setTheme(t) { settings.theme = t === 'dark' || t === 'light' ? t : null; store.set('theme', settings.theme || ''); applyTheme(); }
   function toggleTheme() { setTheme(curTheme() === 'dark' ? 'light' : 'dark'); }
   var last = 0;
+  var loopOff = false;
   function frame(now) {
+    if (loopOff) return;
     if (now === undefined) now = performance.now();
     var rdt = last ? Math.min(now - last, 100) : 0;
     if (rdt < 0) rdt = 0;
@@ -4680,7 +4710,7 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
     camStep(now);
     render(now);
     if (perf.firstPaint === null) perf.firstPaint = performance.now();
-    if (now - (frame.slowT || 0) > 400) { frame.slowT = now; if (popEl && popEl._redraw) popEl._redraw(); if (story) storySum(); hudTick(); hudDraw(); }
+    if (now - (frame.slowT || 0) > 400) { frame.slowT = now; if (popEl && popEl._redraw) { popEl._redraw(); clampPop(); } if (story) storySum(); hudTick(); hudDraw(); }
     else if (hud && hud.dirty) hudDraw();
     requestAnimationFrame(frame);
   }
@@ -4754,7 +4784,7 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
       else if (k === 'ArrowLeft') { gotoStep((tl.cur === undefined ? tl.steps.length : tl.cur) - 1); e.preventDefault(); }
       else if (k === 'ArrowRight') { if (presenter) presStep(1); else gotoStep((tl.cur === undefined ? -1 : tl.cur) + 1); e.preventDefault(); }
     });
-    window.addEventListener('resize', function () { if (tour) { tour.i--; tourNext(); } });
+    window.addEventListener('resize', function () { if (tour) { tour.i--; tourNext(); } clampPop(); });
   }
 
   // ---------------------------------------------------------------------------
@@ -4887,7 +4917,13 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
       function () { view('S1'); clickPlace('short', 'house', 'H2'); check('click-to-place a house short (H2)', eng.house.H2.short); },
       function () { var d = eng.customersDark(), hist = eng.log.filter(function (e) { return e.src === 'H2' || e.house === 'H2' || (e.incident && e.incident.where === 'H2'); }).map(function (e) { return e.type + (e.code !== undefined ? ':' + e.code : '') + '@' + e.t.toFixed(2); }).join(' ');
         check('H2 meter tripped on over-current (shown as a short), nothing else (state ' + eng.houseState('H2') + ', network off ' + d.network + ', ' + hist + ', extra ' + eng.house.H2.extra.length + ')', eng.houseState('H2') === 'short' && d.network === 0); key('r'); },
-      function () { view('S9'); drag('tree', 'section', 'S9'); check('drag the tree onto S9', eng.faults.some(function (f) { return f.section === 'S9'; })); },
+      function () { view('S9'); drag('tree', 'section', 'S9'); check('drag the tree onto S9', eng.faults.some(function (f) { return f.section === 'S9'; }));
+        // watch the whole sequence: P10's LOCKOUT must be seen in flight, and P10 never locked while it is still drawn short of it
+        uiSync.timer = setInterval(function () {
+          var flying = vis.packets.filter(function (v) { return v.p.kind === 'LOCKOUT' && v.p.to === 'P10'; });
+          if (flying.length) uiSync.seen = true;
+          if (flying.some(function (v) { return eng.t >= v.p.t1; }) || (flying.length && eng.pole.P10.node.q === 'LOCKED')) uiSync.bad = true;
+        }, 50); },
       function () { check('slow motion engages while protection acts, label "' + $('slowbadge').textContent + '"', slowNow && /Slow motion ×50/.test($('slowbadge').textContent) && !$('slowbadge').classList.contains('hidden')); },
       function () { var t0 = eng.t, th0 = document.documentElement.getAttribute('data-theme'); setSpeed(0); var s0 = JSON.stringify(eng.summary()) + eng.log.length; click(center($('b-theme')));
         check('theme button click mid-fault switches the theme (' + th0 + ' -> ' + document.documentElement.getAttribute('data-theme') + ') and leaves the paused simulation untouched', document.documentElement.getAttribute('data-theme') !== th0 && eng.t === t0 && JSON.stringify(eng.summary()) + eng.log.length === s0);
@@ -4895,13 +4931,8 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
         var n0 = eng.log.length; click(center($('b-step'))); check('Step advances to the next event while paused', paused && eng.log.length > n0 && eng.t > t0);
         click(center($('b-theme'))); setSpeed(0); },
       { until: function () { return eng.log.some(function (e) { return e.type === 'TRIP' && e.src === 'P9' && e.kind === 'pole'; }); }, max: 15000, name: 'P9 trips in the real-time loop (slow motion)' },
-      { until: function () {
-          var flying = vis.packets.filter(function (v) { return v.p.kind === 'LOCKOUT' && v.p.to === 'P10'; });
-          if (flying.length) uiSync.seen = true;
-          if (flying.some(function (v) { return eng.t >= v.p.t1; }) || (flying.length && eng.pole.P10.node.q === 'LOCKED')) uiSync.bad = true;
-          return eng.pole.P10.node.q === 'LOCKED';
-        }, max: 20000, name: 'P10 locks out in the real-time loop' },
-      function () { check('the LOCKOUT frame was drawn in flight and P10 opened only when it arrived (synced)', uiSync.seen && !uiSync.bad); },
+      { until: function () { return eng.pole.P10.node.q === 'LOCKED'; }, max: 20000, name: 'P10 locks out in the real-time loop' },
+      function () { clearInterval(uiSync.timer); check('the LOCKOUT frame was drawn in flight and P10 opened only when it arrived (synced; seen ' + uiSync.seen + ', bad ' + uiSync.bad + ')', uiSync.seen && !uiSync.bad); },
       function () { check('the BLOCK went from P9 to P8 and from P8 to P7', eng.log.some(function (e) { return e.type === 'BLK' && e.src === 'P9' && e.to === 'P8'; }) && eng.log.some(function (e) { return e.type === 'BLK' && e.src === 'P8' && e.to === 'P7'; })); },
       function () { check('narrator names P9 and the BLOCKED poles', /P9/.test($('story-sum').textContent) && /P8/.test($('story-sum').textContent)); check('log shows "W = 36.000 ms"', /W = 36\.000 ms/.test($('log').textContent)); check('timeline has steps', document.querySelectorAll('#tl-steps .tl').length >= 4); var b = document.querySelectorAll('#tl-steps .tl')[2]; b.click(); check('click a timeline step rewinds (paused, REWOUND)', paused && scrub.active); },
       function () { $('tl-live').click(); check('Live resumes', !paused && !scrub.active); var t0 = eng.incidents[eng.incidents.length - 1].t0; $('tl-replay').click(); check('Replay (slow) rewinds before the fault and plays', !paused && eng.t < t0 && scrub.script.length >= 1); },
@@ -4916,6 +4947,16 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
         var hb = pop && pop.querySelector('[data-a=heater]'); if (hb) hb.click(); pop = document.querySelector('.pop'); var rb2 = pop && pop.querySelector('[data-a=rearm]'); if (rb2) rb2.click();
         check('after "Switch off the heater" the rearm is accepted', eng.house.H3.extra.length === 0 && eng.house.H3.core.st === ST.WAIT_V); key('Escape'); },
       function () { view('S1'); click(center(V.house.H1.g)); var pop = document.querySelector('.pop'); check('click on H1 opens its popover', !!pop); var w0 = eng.house.H1.wNom, kettle = pop && pop.querySelector('.app[data-k=kettle]'); if (kettle) kettle.dispatchEvent(new MouseEvent('click', { bubbles: true })); check('kettle adds 1.5 kW', Math.abs(eng.house.H1.wNom - w0 - 1500) < 1); key('Escape'); check('Esc closes it', !document.querySelector('.pop')); },
+      function () { key('r'); camTo(secBox('S12'), 0); render(performance.now()); click(center(V.house.H24.g)); var pop = document.querySelector('.pop');
+        var wr = $('mapwrap').getBoundingClientRect(), pr = pop ? pop.getBoundingClientRect() : null;
+        check('house popover at the right edge stays inside the map (' + (pr ? Math.round(pr.left) + '-' + Math.round(pr.right) + ' in ' + Math.round(wr.left) + '-' + Math.round(wr.right) : 'none') + ')', !!pr && pr.left >= wr.left && pr.right <= wr.right && pr.top >= wr.top && pr.bottom <= wr.bottom);
+        var x = pop && pop.querySelector('.x'), xc = x ? center(x) : [0, 0], hit = document.elementFromPoint(xc[0], xc[1]);
+        check('its close button is on top and reachable', !!x && (hit === x || x.contains(hit)));
+        var hd = pop.querySelector('h3'), a = center(hd), l0 = pr.left; ptr('pointerdown', hd, [a[0] - 40, a[1]]); ptr('pointermove', window, [a[0] - 240, a[1] + 30]); ptr('pointerup', window, [a[0] - 240, a[1] + 30]);
+        var pr2 = pop.getBoundingClientRect(); check('drag the popover by its title (' + Math.round(l0) + ' -> ' + Math.round(pr2.left) + ')', pr2.left < l0 - 100 && pr2.left >= wr.left);
+        ptr('pointerdown', hd, center(hd)); ptr('pointermove', window, [5000, 5000]); ptr('pointerup', window, [5000, 5000]); var pr3 = pop.getBoundingClientRect();
+        check('dragging it off the map keeps it inside', pr3.right <= wr.right + 1 && pr3.bottom <= wr.bottom + 1);
+        click(center(pop.querySelector('.x'))); check('the close button closes it', !document.querySelector('.pop')); },
       function () { key('r'); view('S4'); drag('link', 'pole', 'P4'); check('LoRa-down tool on P4', eng.pole.P4.radioDown); click(center(V.pole.P4.g)); check('pole popover shows the state', !!document.querySelector('.pop .bigstate')); key('Escape'); },
       function () { key('r'); click(center(document.querySelector('#slowctl [data-x="200"]'))); check('slow-motion control ×200', settings.slowX === 200); click(center(document.querySelector('#slowctl [data-x="50"]'))); key('o'); check('O switches to operator mode', eng.cc.mode === 'operator'); key('2'); setSpeed(100); },
       { until: function () { return !!eng.cc.pending; }, max: 40000, name: 'the control centre asks the operator' },
@@ -4931,7 +4972,11 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
     ];
     var i = 0;
     function next() {
-      if (i >= steps.length) { h('div', { id: 'uitest' }, document.body, (fails ? 'UITEST FAIL ' : 'UITEST PASS ') + res.join('; ')); return; }
+      if (i >= steps.length) {
+        h('div', { id: 'uitest' }, document.body, (fails ? 'UITEST FAIL ' : 'UITEST PASS ') + res.join('; '));
+        loopOff = true; paused = true;   // test done: stop drawing, so a headless run's remaining virtual time passes at once
+        return;
+      }
       var st = steps[i++];
       if (typeof st === 'object') {
         var t0 = performance.now();
