@@ -122,8 +122,12 @@ over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp
 <!-- PHOTO: load board with lamp -->
 
 <p align="center">
-  <img src="docs/assets/pcb_copper.png" alt="Copper side of the smart-meter PCB as milled, viewed from below, 130 by 100 millimetres, rendered from the lab Gerber files" width="80%">
+  <img src="docs/assets/pcb_copper.png" alt="Copper side of the smart-meter PCB as milled, viewed from below, 130 by 100 millimetres, rendered from the lab Gerber files" width="45%">
+  <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"><img src="docs/assets/pcb_3d_annotated.png" alt="3D render of the metering PCB from the parts side with a callout for every part, colour-coded by type (electrolytic and ceramic capacitors, resistors, diodes, fuse, relay, MOSFET, modules, connectors), each with its reference and fitted value" width="53%"></a>
+  <br><sub>Left: the copper side as milled. Right: 3D render from the design files, every part with its fitted value.</sub>
 </p>
+
+<p align="center"><a href="https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"><b>Rotate the board in 3D →</b></a> (click a part for its value, type and rating) · 3D files: <a href="hardware/3d/">hardware/3d/</a> (KiCad project, STEP, GLB, STL)</p>
 
 <p align="center">
   <img src="docs/assets/hw_tests.png" alt="Hardware tests: trials passed per case" width="88%">

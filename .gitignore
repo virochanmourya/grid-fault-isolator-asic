@@ -31,3 +31,8 @@ sim/results/hw_logs/*
 # assistant / tooling notes (never part of the project)
 CLAUDE.md
 IEEE_Paper*
+# KiCad per-user and lock files written by kicad-cli runs (hardware/3d)
+*.kicad_prl
+~*.lck
+*-backups/
+fp-info-cache

@@ -6,6 +6,7 @@ How the hardware was tested and what it measured: [docs/HARDWARE.md](../docs/HAR
 | Folder / file | What is in it |
 |---|---|
 | [pcb/](pcb/README.md) | The Gerber and drill files used to mill the board, the net map and the parts placement |
+| [3d/](3d/README.md) | The 3D model built from those files: KiCad 10 project, STEP, GLB and STL, the renders and the [interactive 3D viewer](https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/) |
 | [wiring/](wiring/WIRING.md) | The assembly and wiring drawing (parts side, with a 1:1 printable PDF), the connections step by step with every pin table, the checks before power-on, and the system overview |
 | [bom.md](bom.md) | The component list as built: reference, value, part, footprint, quantity, fitted / not fitted / docked |
 | [load_board/](load_board/LOAD_BOARD.md) | The 12 V AC load board, its switch settings per test, and the safety rules |
