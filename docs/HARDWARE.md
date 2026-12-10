@@ -30,7 +30,10 @@ safety rules used on the bench: [FPGA_GUIDE.md](FPGA_GUIDE.md#64-load-board-and-
   <img src="assets/pcb_copper.png" alt="Copper side of the smart-meter PCB as milled, viewed from below, 130 by 100 millimetres, rendered from the lab Gerber files" width="80%">
 </p>
 
-The PCB's Gerber files, the wiring diagram with every pin table, the parts list and the load board:
+**Build and wire it yourself:** [assembly and wiring drawing](../hardware/wiring/WIRING.md) ·
+[component list](../hardware/bom.md) · [Gerbers](../hardware/pcb/)
+
+The PCB's Gerber files, the assembly and wiring drawing with every pin table, the component list and the load board:
 [hardware/](../hardware/README.md). Wiring, switches, power-up order and every test step by step: [FPGA_GUIDE.md](FPGA_GUIDE.md). Which PCB net reaches
 which FPGA pin: [BOARD_A_PINMAP.md](BOARD_A_PINMAP.md). The checklists used in the sessions:
 [DEMO_CHECKLIST.md](DEMO_CHECKLIST.md).

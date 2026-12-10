@@ -273,7 +273,7 @@ Sources: `fpga/demo/lora_node_demo.xdc:7-19,28-43`; `fpga/bringup/radio_bringup.
 | JB10 | C16 | Ra-02 DIO0 (in, pull-down) | same |
 | JB5 / JB6 | - | Ra-02 GND / 3.3 V | same |
 | JB3, JB8 | B15, A17 | not used | not used |
-| JA (PCB) | - | JA3 (J2) = Teensy TX1 -> teensy_rx (pull-up); JA8 (K2) = relay_en -> Q1 gate; other JA pins unconstrained | JA completely unconstrained: the relay gate stays off (10 k pull-down on the PCB) |
+| JA (PCB) | - | JA3 (J2) = Teensy TX1 -> teensy_rx (pull-up); JA8 (K2) = relay_en -> Q1 gate; other JA pins unconstrained | JA completely unconstrained: the relay gate stays off (R_GPD1 pull-down on the PCB, 1 k as built) |
 | JC1 | K17 | strobe_out: 100 ms test pulse (BTNC / 'F') OR board A's own core over-current held 20 ms | not used |
 | JC2 | M18 | strobe_in (pull-down) | not used |
 | JC5 | - | GND to board B's JC5 | - |
@@ -303,9 +303,10 @@ Sources: `fpga/demo/lora_node_demo_A.xdc:5-21,29-44`; `fpga/bringup/radio_bringu
 
 ### 6.3 Smart-meter PCB on board A
 - The PCB plugs into board A's Pmod JA with both 6-pin rows (JA1-6 and JA7-12) (`docs/BOARD_A_PINMAP.md:42`).
-- JA3: Teensy TX1 -> FPGA (1 Mbaud frames to the metering core); JA8: FPGA -> 100 R -> 100 R -> IRLZ44N gate, 10 k
-  pull-down; the relay (SRD-05VDC-SL-C footprint) switches the load; no contact feedback
-  (`docs/BOARD_A_PINMAP.md:46-55,108-118`; `fpga/demo/lora_node_demo_A.xdc:19-21`).
+- JA3: Teensy TX1 -> FPGA (1 Mbaud frames to the metering core); JA8: FPGA -> 100 R -> 100 R -> IRLZ44N gate, 1 k
+  pull-down (R_GPD1 as built; the netlist has 10 k); the relay (a LeOne SC5SDC in the SRD-05VDC-SL-C footprint)
+  switches the load; no contact feedback (`docs/BOARD_A_PINMAP.md:46-55,108-118`; `fpga/demo/lora_node_demo_A.xdc:19-21`).
+- Assembly, every connection pin by pin and the checks before power-on: `hardware/wiring/WIRING.md`.
 - No laptop USB on the Teensy (`docs/DEMO_CHECKLIST.md:85`).
 
 ### 6.4 Load board and supply

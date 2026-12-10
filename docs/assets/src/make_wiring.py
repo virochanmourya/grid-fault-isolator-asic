@@ -1,8 +1,8 @@
-"""Wiring diagram of the final two-board system (dark and light), in the style of make_diagrams.py.
+"""System overview of the final two-board system (dark and light), in the style of make_diagrams.py.
 
     python3 docs/assets/src/make_wiring.py        (run from the repository root; needs rsvg-convert and the Inter font)
 
-Writes hardware/wiring/wiring_{dark,light}.png (SVG sources in docs/assets/src/svg/). Every FPGA pin drawn here is
+Writes hardware/wiring/system_overview_{dark,light}.png (SVG sources in docs/assets/src/svg/). Every FPGA pin drawn here is
 checked against the PACKAGE_PIN lines of fpga/demo/lora_node_demo_A.xdc (board A) and fpga/demo/lora_node_demo.xdc
 (board B); the script stops if one differs. PCB nets: docs/BOARD_A_PINMAP.md; Teensy pins: the Teensy firmware.
 """
@@ -67,7 +67,7 @@ def lines(x, y, rows, c, size=13, color=None, gap=17, weight=400):
 def wiring(c):
     W, H = 920, 700
     radio, ok, warm, mut = c["radio"], c["lock"], c["trip"], c["muted"]
-    s = text(24, 34, "Wiring of the final system: two Basys 3 pole nodes, the metering PCB on board A", c, 18, 650)
+    s = text(24, 34, "System overview: two Basys 3 pole nodes, the metering PCB on board A", c, 18, 650)
     s += text(24, 56, "Pins from the demo XDCs (fpga/demo/), docs/BOARD_A_PINMAP.md and docs/FPGA_GUIDE.md. "
               "Not to scale.", c, 13, 400, mut)
 
@@ -139,10 +139,10 @@ def main():
     check()
     os.makedirs(OUT, exist_ok=True); os.makedirs(SVG, exist_ok=True)
     for theme, c in THEMES.items():
-        svg = os.path.join(SVG, f"wiring_{theme}.svg")
+        svg = os.path.join(SVG, f"system_overview_{theme}.svg")
         with open(svg, "w") as f:
             f.write(wiring(c))
-        png = os.path.join(OUT, f"wiring_{theme}.png")
+        png = os.path.join(OUT, f"system_overview_{theme}.png")
         subprocess.run(["rsvg-convert", "-z", "2", "-o", png, svg], check=True)
         print("wrote", png)
 

@@ -129,8 +129,14 @@ over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp
   <img src="docs/assets/hw_tests.png" alt="Hardware tests: trials passed per case" width="88%">
 </p>
 
+<p align="center">
+  <a href="hardware/wiring/WIRING.md"><img src="hardware/wiring/assembly_parts_side_thumb.png" alt="Assembly and wiring drawing of the metering PCB, parts side: every part in place with its reference and as-built value; opens the step-by-step wiring guide" width="380"></a>
+</p>
+
+**Build and wire it yourself:** [assembly and wiring drawing](hardware/wiring/WIRING.md) · [component list](hardware/bom.md) · [Gerbers](hardware/pcb/)
+
 **Read more →** [docs/HARDWARE.md](docs/HARDWARE.md): the load board, every test case, the measured timings and the 2 h radio soak.
-The board itself: [hardware/](hardware/README.md) (Gerber files, wiring diagram and pin tables, parts list, load board).
+The board itself: [hardware/](hardware/README.md) (Gerber files, assembly and wiring drawing, pin tables, component list, load board).
 
 ## Silicon (GF180MCU)
 
@@ -194,7 +200,7 @@ sim/       regression, lint and gate-level scripts; results/ = every result file
 tools/     Python host tools over the boards' USB-UARTs (demo, soak, bring-up)
 model/     Python packet / timing model and test vectors
 firmware/  Teensy 4.0 front-end sketch
-hardware/  metering PCB: Gerber files, wiring, parts list, load board
+hardware/  metering PCB: Gerber files, assembly and wiring drawing, component list, load board
 docs/      how it works, hardware, silicon, verification, reproduction, README figures
 ```
 

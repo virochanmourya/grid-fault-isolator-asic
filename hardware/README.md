@@ -6,9 +6,11 @@ How the hardware was tested and what it measured: [docs/HARDWARE.md](../docs/HAR
 | Folder / file | What is in it |
 |---|---|
 | [pcb/](pcb/README.md) | The Gerber and drill files used to mill the board, the net map and the parts placement |
-| [wiring/](wiring/WIRING.md) | The wiring diagram of the final system and every pin table, with sources |
-| [bom.md](bom.md) | Every component: reference, part, footprint, quantity, docked or soldered |
+| [wiring/](wiring/WIRING.md) | The assembly and wiring drawing (parts side, with a 1:1 printable PDF), the connections step by step with every pin table, the checks before power-on, and the system overview |
+| [bom.md](bom.md) | The component list as built: reference, value, part, footprint, quantity, fitted / not fitted / docked |
 | [load_board/](load_board/LOAD_BOARD.md) | The 12 V AC load board, its switch settings per test, and the safety rules |
+
+**Build and wire it yourself:** [assembly and wiring drawing](wiring/WIRING.md) · [component list](bom.md) · [Gerbers](pcb/)
 
 Schematic: to be added.
 
@@ -23,13 +25,14 @@ Licence: the PCB design files in [pcb/](pcb/README.md) are under CERN-OHL-P v2 (
   [pcb/README.md](pcb/README.md#copper-and-drill-rules-from-the-files)).
 - **Clearance rule:** at least 0.6 mm copper to copper, and 1.0 mm to the 12 V nets and to the board edge (copper file
   header).
-- **Docked (in sockets):** the Teensy 4.0 sampling front end and the HW-122 3.3 V module. The ESP32 dock and the
-  LoRa sockets are empty in the final design: the radio runs on the Basys (see "As built").
+- **Docked (in sockets):** the Teensy 4.0 sampling front end, and the HW-122 3.3 V module (whether it is fitted in the
+  final build: to confirm). The ESP32 dock and the LoRa sockets are empty in the final design: the radio runs on the
+  Basys (see "As built").
 - **Soldered:** every resistor, capacitor and diode, the IRLZ44N relay driver, the relay, the fuse holder, the screw
   terminals and the headers. Full list: [bom.md](bom.md).
-- **Connections:** the board plugs into board A's Pmod JA; JA3 carries the Teensy's frames to the FPGA and JA8 drives
-  the relay. The two CTs go straight into the screw terminals SCT013_L1 / SCT013_N1. Details:
-  [wiring/WIRING.md](wiring/WIRING.md).
+- **Connections:** the board's two Pmod headers are wired pin by pin to board A's Pmod JA; JA3 carries the Teensy's
+  frames to the FPGA and JA8 drives the relay. The two CTs go straight into the screw terminals SCT013_L1 /
+  SCT013_N1 (no 3.5 mm jacks). Details: [wiring/WIRING.md](wiring/WIRING.md).
 
 ## As built
 
@@ -39,25 +42,29 @@ Differences between the board as built and the netlist it was milled from:
 |---|---|---|---|
 | R_VDIV1 (voltage divider top) | 180 kΩ | **150 kΩ**; the voltage gain is calibrated on the board (GAIN_V 57 248) | [BOARD_A_PINMAP.md lines 131-143](../docs/BOARD_A_PINMAP.md) |
 | C_BIAS4 (VBIAS decoupling) | 10 µF | **470 µF**: fixes a false CT current caused by VBIAS ripple | [teensy_frontend.ino line 77](../firmware/teensy/teensy_frontend/teensy_frontend.ino); [parts placement](pcb/parts_placement.png) |
+| C_VFILT1 (voltage-channel filter) | 22 nF | **20 nF** | builder's as-built record (10 Dec 2026) |
+| R_GPD1 (Q1 gate pull-down) | 10 kΩ | **1 kΩ** | builder's as-built record (10 Dec 2026) |
+| D3 (5 V path) | 1N5819 | wire link: **to confirm** | [parts placement](pcb/parts_placement.png) ("D3 = wire link"); [BOARD_A_PINMAP.md lines 201-202](../docs/BOARD_A_PINMAP.md) calls it unknown |
 | C_LORA1, R_LORA_RX1 | 10 µF, 220 Ω | **not fitted** | [parts placement](pcb/parts_placement.png) (grey = not fitted) |
-| Relay K1 | SRD-05VDC-SL-C footprint | a LeOne SC5SDC in that footprint | [BOARD_A_PINMAP.md lines 110-111](../docs/BOARD_A_PINMAP.md) |
+| Relay K1 | SRD-05VDC-SL-C footprint | a LeOne SC5SDC (5 V DC coil) in that footprint | builder's as-built record; [BOARD_A_PINMAP.md lines 110-111](../docs/BOARD_A_PINMAP.md) |
+| Wires W1, W2 | – | two insulated wires on the copper side close the only two gaps in the copper (+3V3_TNSY, +3V3_RF) | the board's assembly notes; checked against the copper by [make_assembly.py](../docs/assets/src/make_assembly.py) |
 | ESP32 dock and LoRa sockets | ESP32 bridges the radio | **unused**: the RTL drives the Ra-02 directly, jumper-wired to board A's Pmod JB | [README, design evolution](../README.md#how-it-works); [FPGA_GUIDE.md section 6.1](../docs/FPGA_GUIDE.md#61-radios) |
 
 ## Bring-up checklist
 
 1. **Visual and continuity check**, board unpowered: no copper bridges between neighbouring tracks or pads, every
    hole inside its pad, no tracks cut by the milling. With a multimeter, check the 5 V input, the relay rail and GND
-   for shorts, and that each Pmod JA pin reaches the net in [WIRING.md](wiring/WIRING.md#pcb--basys-3-board-a-pmod-ja).
+   for shorts, and that each Pmod JA pin reaches the net in [WIRING.md](wiring/WIRING.md#step-3-pcb-to-board-a-pmod-ja).
    The netlist is the logical one, not read from the copper, so check the copper by continuity
    ([BOARD_A_PINMAP.md lines 199-200](../docs/BOARD_A_PINMAP.md)).
 2. **Rails:** with only the 5 V adapter connected (no AC, no Basys), measure the relay rail +5V_RELAY after D4 and the
    3.3 V rail. Expect a little under 5 V on +5V_RELAY: it comes through a Schottky diode
-   ([WIRING.md, Power](wiring/WIRING.md#power)).
+   ([WIRING.md, step 7](wiring/WIRING.md#step-7-5-v-adapter-j_ext_dc1)).
 3. **Power-up order** for a session: desktop login first, then the boards' USB; program both boards; check the radio;
    then the 12 V supply or the switched AC socket ([FPGA_GUIDE.md section 7](../docs/FPGA_GUIDE.md#7-power-up-order)).
    No laptop USB on the Teensy ([DEMO_CHECKLIST.md line 85](../docs/DEMO_CHECKLIST.md)).
 4. **JA8 relay-gate check:** the bring-up build leaves Pmod JA unconstrained, so it never drives the relay gate; the
-   10 kΩ pull-down keeps Q1 off ([BOARD_A_PINMAP.md lines 78-79](../docs/BOARD_A_PINMAP.md)). With the demo build the
+   pull-down R_GPD1 (1 kΩ as built) keeps Q1 off ([BOARD_A_PINMAP.md lines 78-79](../docs/BOARD_A_PINMAP.md)). With the demo build the
    relay is open after programming (lamp OFF) and closes at the first rearm, BTNU
    ([FPGA_GUIDE.md section 7](../docs/FPGA_GUIDE.md#7-power-up-order)).
 5. **Radio check:** program the bring-up build on both boards, check RegVersion = 0x12 on the display or the V line,
@@ -73,7 +80,7 @@ Differences between the board as built and the netlist it was milled from:
 - **One 5 V supply.** The Teensy's USB 5 V must not reach the board's 5 V rails, and its VUSB pad is not cut. Schottky
   diodes separate the rails (D_TNSY2 into the Teensy's VIN, D4 into the relay rail), the board is fed from one
   external 5 V adapter, and the Teensy is never on a laptop's USB during the tests
-  ([WIRING.md, Power](wiring/WIRING.md#power); [DEMO_CHECKLIST.md line 85](../docs/DEMO_CHECKLIST.md)).
+  ([WIRING.md, step 7](wiring/WIRING.md#step-7-5-v-adapter-j_ext_dc1)); [DEMO_CHECKLIST.md line 85](../docs/DEMO_CHECKLIST.md)).
 - **VBIAS ripple.** With 10 µF on VBIAS, the 50 Hz ripple from the voltage divider showed up on both CT channels as
   a false current. C_BIAS4 = 470 µF removes it; the Teensy waits 2 s after boot for VBIAS to settle before sending
   frames ([teensy_frontend.ino lines 76-79](../firmware/teensy/teensy_frontend/teensy_frontend.ino)).
