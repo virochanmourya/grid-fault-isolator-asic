@@ -1,14 +1,14 @@
 # Provenance of copied files
 
 Every file below was copied, byte for byte (`cp -p`), from a read-only original in
-`Final_Year_Project/`. All changes are made to the copy only and are listed here.
+source folders of the project (the metering-core project and the packet spec v0.2). All changes are made to the copy only and are listed here.
 The originals are never edited.
 
 Copy date for all entries: **20 Nov 2026**.
-Metering_Core state at copy time: git `dff0b54`, branch `pcb-live`, working tree as found.
+Metering-core project state at copy time: its working tree of 20 Nov 2026.
 LoRa_Packet_Spec_v0.2 state: the files dated 20 Nov 2026 02:34.
 
-| Copy (in LoRa_Node/) | Original (in Final_Year_Project/) | Changes in the copy |
+| Copy (in this repository) | Original (in the source project) | Changes in the copy |
 |---|---|---|
 | `rtl/include/lora_pkt_defs.vh` | `LoRa_Packet_Spec_v0.2/lora_pkt_defs.vh` | v0.3 (20 Nov): section 1b added (FSK protection profile, FSK register addresses, profile codes, FSK opmode values). Include guard (`ifndef LORA_PKT_DEFS_VH`) removed, because the file is included inside each module body and a guard hides it from every module after the first. `PK_PAYLOAD_MAX` = 63. No v0.2 constant was changed. |
 | `model/lora_pkt_model.py` | `LoRa_Packet_Spec_v0.2/lora_pkt_model.py` | 21 Nov: v0.3 section added (FSK airtime and TS_TR, `P-FSK` in `toa_p`, TEST frame packers matching the bring-up RTL, `SUPPLY_LOST`/`SUPPLY_BACK` event codes 0x37/0x38, window/scaling/backup-base tables, v0.3 example frames). v0.2 functions and frames unchanged. Output: `model/model_v03_output.txt`. |
