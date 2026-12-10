@@ -122,7 +122,7 @@ over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp
 <!-- PHOTO: load board with lamp -->
 
 <p align="center">
-  <img src="docs/assets/pcb_copper.png" alt="Copper side of the smart-meter PCB, rendered from the v5 Gerber files" width="80%">
+  <img src="docs/assets/pcb_copper.png" alt="Copper side of the smart-meter PCB as milled, viewed from below, 130 by 100 millimetres, rendered from the lab Gerber files" width="80%">
 </p>
 
 <p align="center">

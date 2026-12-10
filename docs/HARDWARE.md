@@ -27,7 +27,7 @@ safety rules used on the bench: [FPGA_GUIDE.md](FPGA_GUIDE.md#64-load-board-and-
 <!-- PHOTO: load board with lamp -->
 
 <p align="center">
-  <img src="assets/pcb_copper.png" alt="Copper side of the smart-meter PCB, rendered from the v5 Gerber files" width="80%">
+  <img src="assets/pcb_copper.png" alt="Copper side of the smart-meter PCB as milled, viewed from below, 130 by 100 millimetres, rendered from the lab Gerber files" width="80%">
 </p>
 
 Wiring, switches, power-up order and every test step by step: [FPGA_GUIDE.md](FPGA_GUIDE.md). Which PCB net reaches

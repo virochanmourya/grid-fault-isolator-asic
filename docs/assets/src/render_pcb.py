@@ -1,18 +1,32 @@
 """Render the single-sided smart-meter PCB (bottom copper + drill + outline) as a milled board.
 
-    python3 render_pcb.py <copper.GBL> <drill.DRL> <out.png>
+    python3 render_pcb.py <copper.GBL> <drill.DRL> <outline.GKO> <out.png>
 
 The board is isolation-milled: copper is left everywhere except a 0.2 mm groove around each net,
-so tracks and pads are drawn bright and the leftover copper duller. View: copper side up.
-The Gerber/drill files are not part of this repository (they are the lab files of the board).
+so tracks and pads are drawn bright and the leftover copper duller.
+View: the copper side, viewed from below, as the milled board looks turned copper side up. The lab files are already
+mirrored for the mill (copper as seen copper side up), so they are drawn as they are, with no mirroring here.
+The dimension lines take the board size from the outline Gerber.
 """
 import re, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-GBL, DRL, OUT = sys.argv[1:4]
+GBL, DRL, GKO, OUT = sys.argv[1:5]
 PX = 16                      # pixels per mm while drawing (downsampled at the end)
-W_MM, H_MM, MARGIN = 130.0, 100.0, 6.0
+MARGIN = 6.0
+
+
+def outline_size(path):
+    """Board width and height (mm) from the outline Gerber: the extent of its drawn line centres."""
+    txt = open(path).read()
+    dec = int(re.search(r"%FSLAX\d(\d)Y", txt).group(1))
+    pts = [(int(x) / 10 ** dec, int(y) / 10 ** dec) for x, y in re.findall(r"X(-?\d+)Y(-?\d+)D0[12]", txt)]
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return max(xs) - min(xs), max(ys) - min(ys)
+
+
+W_MM, H_MM = outline_size(GKO)
 BG = (13, 17, 23)            # GitHub dark
 FR4 = (96, 78, 38)           # groove / substrate seen through the isolation cut
 CU_FIELD = (128, 92, 58)     # leftover copper
@@ -79,13 +93,33 @@ board_img = img.resize((1500, H * 1500 // W), Image.LANCZOS)
 import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from style import setup, save, MUTED
+BG_HEX = "#%02x%02x%02x" % BG
 import matplotlib.pyplot as plt
 setup()
 bw, bh = board_img.size
-fig = plt.figure(figsize=(12.8, 12.8 * bh / bw + 1.0))
-Hh = 12.8 * bh / bw + 1.0
-ax = fig.add_axes([0.0, 0.0, 1.0, 12.8 * bh / bw / Hh]); ax.imshow(board_img); ax.axis("off")
-fig.text(0.03, 1 - 0.42 / Hh, "Smart-meter PCB (board A): copper side, v5 design", fontsize=19, weight="semibold")
-fig.text(0.03, 1 - 0.74 / Hh, "130 x 100 mm, single-sided FR4, isolation-milled; rendered from the v5 lab Gerber and drill files "
-         "(200 holes)", fontsize=11.5, color=MUTED)
+# board image in mm coordinates, with room below and to the right for engineering-style dimension lines
+ext = (-MARGIN, W_MM + MARGIN, -MARGIN, H_MM + MARGIN)
+xlo, xhi, ylo, yhi = -MARGIN, W_MM + MARGIN + 16, -MARGIN - 15, H_MM + MARGIN
+figw = 12.8
+axh = figw * (yhi - ylo) / (xhi - xlo)
+Hh = axh + 1.0
+fig = plt.figure(figsize=(figw, Hh))
+ax = fig.add_axes([0.0, 0.0, 1.0, axh / Hh]); ax.imshow(board_img, extent=ext); ax.axis("off")
+ax.set_xlim(xlo, xhi); ax.set_ylim(ylo, yhi)
+DIM = "#c9d1d9"
+arrow = dict(arrowstyle="<|-|>", color=DIM, lw=1.4, mutation_scale=16, shrinkA=0, shrinkB=0)
+ext_kw = dict(color=DIM, lw=0.9)
+yd = -MARGIN - 7                                       # width: below the board
+for x in (0, W_MM): ax.plot([x, x], [-1.5, yd - 2.5], **ext_kw)
+ax.annotate("", xy=(0, yd), xytext=(W_MM, yd), arrowprops=arrow)
+ax.text(W_MM / 2, yd, f"{W_MM:g} mm", ha="center", va="center", fontsize=17, weight="semibold", color=DIM,
+        bbox=dict(boxstyle="square,pad=0.35", fc=BG_HEX, ec="none"))
+xd = W_MM + MARGIN + 7                                 # height: right of the board
+for y in (0, H_MM): ax.plot([W_MM + 1.5, xd + 2.5], [y, y], **ext_kw)
+ax.annotate("", xy=(xd, 0), xytext=(xd, H_MM), arrowprops=arrow)
+ax.text(xd, H_MM / 2, f"{H_MM:g} mm", ha="center", va="center", rotation=90, fontsize=17, weight="semibold", color=DIM,
+        bbox=dict(boxstyle="square,pad=0.35", fc=BG_HEX, ec="none"))
+fig.text(0.03, 1 - 0.42 / Hh, "Smart-meter PCB (board A): copper side, viewed from below, as milled", fontsize=19, weight="semibold")
+fig.text(0.03, 1 - 0.74 / Hh, f"{W_MM:g} x {H_MM:g} mm, single-sided FR4, isolation-milled; rendered from the lab Gerber and drill "
+         "files of the milled board (200 holes)", fontsize=11.5, color=MUTED)
 save(fig, OUT, dpi=160)  # about 2050 px: at least 2x the README display width
