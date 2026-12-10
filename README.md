@@ -130,6 +130,7 @@ over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp
 </p>
 
 **Read more →** [docs/HARDWARE.md](docs/HARDWARE.md): the load board, every test case, the measured timings and the 2 h radio soak.
+The board itself: [hardware/](hardware/README.md) (Gerber files, wiring diagram and pin tables, parts list, load board).
 
 ## Silicon (GF180MCU)
 
@@ -193,6 +194,7 @@ sim/       regression, lint and gate-level scripts; results/ = every result file
 tools/     Python host tools over the boards' USB-UARTs (demo, soak, bring-up)
 model/     Python packet / timing model and test vectors
 firmware/  Teensy 4.0 front-end sketch
+hardware/  metering PCB: Gerber files, wiring, parts list, load board
 docs/      how it works, hardware, silicon, verification, reproduction, README figures
 ```
 

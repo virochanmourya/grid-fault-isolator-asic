@@ -147,6 +147,7 @@ one supply, applied only while programming; VPP open while reading). Details: `a
 | `asic/gf180_chip/signoff/full12/` | Earlier sign-off without the fuse bank, same contents (plus the CUP.3 check of the bare PDK pad cells) |
 | `asic/efuse/` | eFuse ID bank: `README.md` (programming condition, contents, results), `DESIGN.md`, schematic and extracted netlists, SPICE deck generators and example decks, layout generator, LEF / liberty views, the layout used in the chip (`build13/`, gzipped) |
 | `firmware/` | Teensy 4.0 front-end sketch that feeds the metering core on board A (`firmware/README.md`) |
+| `hardware/` | The metering PCB: Gerber and drill files, wiring diagram and pin tables, parts list, load board (`hardware/README.md`) |
 | `tb/` | Self-checking testbenches, the behavioural SX127x radio model and the behavioural eFuse bank model (`efuse_bank24_model.sv`) |
 | `model/` | Python packet / timing model and test vectors; metering-core model copy (vector generator) |
 | `sim/` | `run_all.sh` (regression), `run_xsim.sh` (one testbench), `check_rtl.sh` (lint), `run_core_copy.sh`, `run_mc_top.sh`, `gls/` (gate-level simulation), `results/` (all result files; `results/archive/` holds uncited repeat bring-up runs) |

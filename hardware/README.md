@@ -1,0 +1,100 @@
+# Hardware
+
+Board A's smart-meter PCB, its wiring to the two Basys 3 boards, the parts list and the 12 V AC load board.
+How the hardware was tested and what it measured: [docs/HARDWARE.md](../docs/HARDWARE.md).
+
+| Folder / file | What is in it |
+|---|---|
+| [pcb/](pcb/README.md) | The Gerber and drill files used to mill the board, the net map and the parts placement |
+| [wiring/](wiring/WIRING.md) | The wiring diagram of the final system and every pin table, with sources |
+| [bom.md](bom.md) | Every component: reference, part, footprint, quantity, docked or soldered |
+| [load_board/](load_board/LOAD_BOARD.md) | The 12 V AC load board, its switch settings per test, and the safety rules |
+
+Schematic: to be added.
+
+## The board
+
+- **Size and build:** 130.0 × 100.0 mm (from the outline Gerber), single-sided FR4 with the copper on the bottom,
+  through-hole parts only, no vias.
+- **Milling:** isolation-milled on a Roland SRM-20: a 0.2 mm engraving bit cuts a groove around each net; every hole
+  was drilled with the 0.8 mm bit first and the larger holes opened up afterwards (hole sizes in
+  [pcb/README.md](pcb/README.md#copper-and-drill-rules-from-the-files)).
+- **Clearance rule:** at least 0.6 mm copper to copper, and 1.0 mm to the 12 V nets and to the board edge (copper file
+  header).
+- **Docked (in sockets):** the Teensy 4.0 sampling front end and the HW-122 3.3 V module. The ESP32 dock and the
+  LoRa sockets are empty in the final design: the radio runs on the Basys (see "As built").
+- **Soldered:** every resistor, capacitor and diode, the IRLZ44N relay driver, the relay, the fuse holder, the screw
+  terminals and the headers. Full list: [bom.md](bom.md).
+- **Connections:** the board plugs into board A's Pmod JA; JA3 carries the Teensy's frames to the FPGA and JA8 drives
+  the relay. The two CTs go straight into the screw terminals SCT013_L1 / SCT013_N1. Details:
+  [wiring/WIRING.md](wiring/WIRING.md).
+
+## As built
+
+Differences between the board as built and the netlist it was milled from:
+
+| Item | Design (netlist) | As built | Source |
+|---|---|---|---|
+| R_VDIV1 (voltage divider top) | 180 kΩ | **150 kΩ**; the voltage gain is calibrated on the board (GAIN_V 57 248) | [BOARD_A_PINMAP.md lines 131-143](../docs/BOARD_A_PINMAP.md) |
+| C_BIAS4 (VBIAS decoupling) | 10 µF | **470 µF**: fixes a false CT current caused by VBIAS ripple | [teensy_frontend.ino line 77](../firmware/teensy/teensy_frontend/teensy_frontend.ino); [parts placement](pcb/parts_placement.png) |
+| C_LORA1, R_LORA_RX1 | 10 µF, 220 Ω | **not fitted** | [parts placement](pcb/parts_placement.png) (grey = not fitted) |
+| Relay K1 | SRD-05VDC-SL-C footprint | a LeOne SC5SDC in that footprint | [BOARD_A_PINMAP.md lines 110-111](../docs/BOARD_A_PINMAP.md) |
+| ESP32 dock and LoRa sockets | ESP32 bridges the radio | **unused**: the RTL drives the Ra-02 directly, jumper-wired to board A's Pmod JB | [README, design evolution](../README.md#how-it-works); [FPGA_GUIDE.md section 6.1](../docs/FPGA_GUIDE.md#61-radios) |
+
+## Bring-up checklist
+
+1. **Visual and continuity check**, board unpowered: no copper bridges between neighbouring tracks or pads, every
+   hole inside its pad, no tracks cut by the milling. With a multimeter, check the 5 V input, the relay rail and GND
+   for shorts, and that each Pmod JA pin reaches the net in [WIRING.md](wiring/WIRING.md#pcb--basys-3-board-a-pmod-ja).
+   The netlist is the logical one, not read from the copper, so check the copper by continuity
+   ([BOARD_A_PINMAP.md lines 199-200](../docs/BOARD_A_PINMAP.md)).
+2. **Rails:** with only the 5 V adapter connected (no AC, no Basys), measure the relay rail +5V_RELAY after D4 and the
+   3.3 V rail. Expect a little under 5 V on +5V_RELAY: it comes through a Schottky diode
+   ([WIRING.md, Power](wiring/WIRING.md#power)).
+3. **Power-up order** for a session: desktop login first, then the boards' USB; program both boards; check the radio;
+   then the 12 V supply or the switched AC socket ([FPGA_GUIDE.md section 7](../docs/FPGA_GUIDE.md#7-power-up-order)).
+   No laptop USB on the Teensy ([DEMO_CHECKLIST.md line 85](../docs/DEMO_CHECKLIST.md)).
+4. **JA8 relay-gate check:** the bring-up build leaves Pmod JA unconstrained, so it never drives the relay gate; the
+   10 kΩ pull-down keeps Q1 off ([BOARD_A_PINMAP.md lines 78-79](../docs/BOARD_A_PINMAP.md)). With the demo build the
+   relay is open after programming (lamp OFF) and closes at the first rearm, BTNU
+   ([FPGA_GUIDE.md section 7](../docs/FPGA_GUIDE.md#7-power-up-order)).
+5. **Radio check:** program the bring-up build on both boards, check RegVersion = 0x12 on the display or the V line,
+   then run `python3 tools/bringup.py all` ([BOARD_A_PINMAP.md lines 191-195](../docs/BOARD_A_PINMAP.md)). In the
+   demo build, LD8 (radio OK) must be on for both boards ([FPGA_GUIDE.md section 7](../docs/FPGA_GUIDE.md#7-power-up-order)).
+
+## Lessons learned
+
+- **Clearance.** The copper was laid out to a 0.6 mm minimum gap copper to copper, with 1.0 mm to the 12 V nets and
+  the board edge, to suit isolation milling with the 0.2 mm bit (copper file header).
+- **One drill size.** The lab drills with a 0.8 mm bit, so every hole was bored at 0.8 mm first and the larger ones
+  opened afterwards; the resistor holes are 0.8 mm although the footprint says 0.711 mm (drill file comments).
+- **One 5 V supply.** The Teensy's USB 5 V must not reach the board's 5 V rails, and its VUSB pad is not cut. Schottky
+  diodes separate the rails (D_TNSY2 into the Teensy's VIN, D4 into the relay rail), the board is fed from one
+  external 5 V adapter, and the Teensy is never on a laptop's USB during the tests
+  ([WIRING.md, Power](wiring/WIRING.md#power); [DEMO_CHECKLIST.md line 85](../docs/DEMO_CHECKLIST.md)).
+- **VBIAS ripple.** With 10 µF on VBIAS, the 50 Hz ripple from the voltage divider showed up on both CT channels as
+  a false current. C_BIAS4 = 470 µF removes it; the Teensy waits 2 s after boot for VBIAS to settle before sending
+  frames ([teensy_frontend.ino lines 76-79](../firmware/teensy/teensy_frontend/teensy_frontend.ino)).
+- **Jumper-wired radio.** Board A's Ra-02 harness is touch-sensitive: radio re-inits were seen only while the jumpers
+  were handled. Keep hands off the harness during a run; a soldered harness or a Pmod adapter would fix it
+  ([FPGA_GUIDE.md section 6.1](../docs/FPGA_GUIDE.md#61-radios)).
+
+## Datasheets
+
+Manufacturers' pages (links only; no datasheet files are kept in this repository).
+
+| Part | Link |
+|---|---|
+| Teensy 4.0 (PJRC) | https://www.pjrc.com/store/teensy40.html |
+| SX1278 (Semtech), on the Ra-02 module | https://www.semtech.com/products/wireless-rf/lora-connect/sx1278 |
+| Ra-02 module (Ai-Thinker) | https://docs.ai-thinker.com/en/lora/ |
+| SCT-013-030 current transformer (YHDC) | http://en.yhdc.com/ |
+| IRLZ44N MOSFET (Infineon) | https://www.infineon.com/part/IRLZ44N |
+| 1N5819 Schottky diode (onsemi, 1N5817-1N5819 series) | https://www.onsemi.com/products/discrete-power-modules/schottky-diodes-schottky-rectifiers/1n5819 |
+| Basys 3 (Digilent) | link to add |
+| 282837-2 screw terminal (TE Connectivity) | link to add |
+| Relay K1 (LeOne SC5SDC, 5 V DC coil) | to confirm |
+| 3.3 V module (HW-122, AMS1117-3.3) | to confirm |
+| 5×20 mm fuse holder | to confirm |
+
+The ZMPT101B voltage sensor is not used: the voltage is sensed with the resistive divider R_VDIV1 / R_VDIV2.

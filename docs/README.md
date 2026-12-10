@@ -6,6 +6,7 @@ Start with the project page: the [top-level README](../README.md) (what the proj
 |---|---|
 | [HOW_IT_WORKS.md](HOW_IT_WORKS.md) | The pole node's block diagram; selective trip, lockout and backup with the message sequence; radio profiles and channels; the TDMA window and its timing; design evolution (ESP32 bridge to RTL) |
 | [HARDWARE.md](HARDWARE.md) | The two-board bench, the 12 V AC load board, the measured protection timings, every hardware test case, the 2 h radio soak |
+| [../hardware/](../hardware/README.md) | The metering PCB: Gerber and drill files, net map and parts placement, the wiring diagram and pin tables, the parts list, the load board, as-built changes, bring-up checklist |
 | [SILICON.md](SILICON.md) | The GF180MCU chip: sign-off results, the eFuse ID bank and its 5 V VPP pad section, an unstyled KLayout view of the chip, accepted waivers, status |
 | [REPRODUCE.md](REPRODUCE.md) | Requirements and environment variables; flash, rebuild and simulate the FPGA part; run the GF180 chip flow and the gate-level simulations; the 5 V VPP section; sign-off waivers; folder map; provenance |
 | [VERIFICATION.md](VERIFICATION.md) | Every result with its label (HW-MEASURED, HW-OBSERVED, RTL-SIM, GLS, SIGN-OFF, SPICE, NOT RUN) and the file that holds the evidence, grouped by area (hardware tests, radio soak, RTL simulation, FPGA builds, chip sign-off, gate-level simulation, eFuse bank, silicon); limitations |
