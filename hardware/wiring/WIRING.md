@@ -77,6 +77,7 @@ the sources are in [../README.md, "As built"](../README.md#as-built).
 | R_GPD1 | **1 kΩ** |
 | C_LORA1, R_LORA_RX1 | **not fitted** |
 | K1 | LeOne SC5SDC, 5 V DC coil |
+| F2 | BLX-A 5×20 mm fuse holder, in the board's Keystone 4628 footprint |
 | ESP32 dock, LoRa sockets | fitted, left **empty** |
 
 **Wires on the copper side** (ASM). The copper leaves exactly these two nets open; `make_assembly.py` checks it:
@@ -91,8 +92,8 @@ J_LORA_R1 pin 8 (GND) has no track; a breakout in that socket grounds it itself 
 **Jumper on JP_NGND1:** it ties N to GND. 12 V tests only; take it off for any mains test (ASM).
 
 **Docked and empty:** the Teensy 4.0 is docked. The ESP32 dock (J_ESP_J2, J_ESP_J3) and the LoRa sockets (J_LORA_L1,
-J_LORA_R1) stay **empty**: the Ra-02 is wired to the Basys (step 1). Whether the HW-122 3.3 V module is fitted in the
-final build: **to confirm**.
+J_LORA_R1) stay **empty**: the Ra-02 is wired to the Basys (step 1). The HW-122 3.3 V module is docked in HW_122_L1 /
+HW_122_R1.
 
 ## 2. Connect it, in this order
 
@@ -161,12 +162,15 @@ Sources: NET; GUIDE section 6.4; [load board](../load_board/LOAD_BOARD.md).
 
 | Terminal | CT | Pin 1 (square pad) | Pin 2 |
 |---|---|---|---|
-| SCT013_L1 | line CT (CT_L, on the load board's line wire) | tip lead → CT_L_RAW → R_LDIV1 22 kΩ / R_LDIV2 10 kΩ → R_LFILT1 → SIG_IA | sleeve lead → VBIAS (1.65 V) |
-| SCT013_N1 | neutral CT (CT_N, on the neutral wire) | tip lead → CT_N_RAW → R_NDIV1 22 kΩ / R_NDIV2 10 kΩ → R_NFILT1 → SIG_IB | sleeve lead → VBIAS |
+| SCT013_L1 | line CT (CT_L, on the load board's line wire) | **white** lead → CT_L_RAW → R_LDIV1 22 kΩ / R_LDIV2 10 kΩ → R_LFILT1 → SIG_IA | **red** lead → VBIAS (1.65 V) |
+| SCT013_N1 | neutral CT (CT_N, on the neutral wire) | **red** lead → CT_N_RAW → R_NDIV1 22 kΩ / R_NDIV2 10 kΩ → R_NFILT1 → SIG_IB | **white** lead → VBIAS |
 
-The SCT-013-030 leads go straight into the screw terminals, with no 3.5 mm jack. The lead colours are **not
-documented (to confirm)**; find the tip lead by continuity to the plug's tip before the plug is cut off. The load wire
-passes 3 times through each CT, in the same direction for both (GUIDE section 6.4).
+The SCT-013-030 leads go straight into the screw terminals, with no 3.5 mm jack. Seen from the parts side (as on the
+drawing): on SCT013_L1 the white lead is on the left (pin 1) and the red on the right; on SCT013_N1 the red lead is on
+the left (pin 1) and the white on the right, so the two red leads sit side by side (lead colours as built, 10 Dec 2026).
+The two CTs are therefore wired with opposite lead order; the core's CT-mismatch check compares their RMS values, so
+the order does not affect it ([`fault_detect.sv` line 112](../../rtl/metering_core_copy/fault_detect.sv)). The load
+wire passes 3 times through each CT, in the same direction for both (GUIDE section 6.4).
 
 ### Step 5: Relay contacts to the load board (J_LOAD1)
 
@@ -218,7 +222,8 @@ Board unpowered, socket OFF:
       J_PMOD_TOP1.5 and J_PMOD_BOT1.5 to GND. The netlist is the logical one, so check the copper by continuity
       (PINMAP lines 199-200).
 - [ ] No short between +5V_EXT and GND, or between the two 12 V terminals.
-- [ ] Each CT: tip lead on pin 1, load wire 3 turns through it, same direction for both.
+- [ ] SCT013_L1: white lead on pin 1, red on pin 2; SCT013_N1: red lead on pin 1, white on pin 2 (the red leads side by
+      side); load wire 3 turns through each CT, same direction for both.
 - [ ] Load board base setting: S4 = S5 = METER, S1 OFF, S2 ON, S3 OFF, PB1 / PB2 released (CHECKLIST line 96).
 - [ ] No laptop USB on the Teensy.
 

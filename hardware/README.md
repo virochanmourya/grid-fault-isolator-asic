@@ -25,8 +25,7 @@ Licence: the PCB design files in [pcb/](pcb/README.md) are under CERN-OHL-P v2 (
   [pcb/README.md](pcb/README.md#copper-and-drill-rules-from-the-files)).
 - **Clearance rule:** at least 0.6 mm copper to copper, and 1.0 mm to the 12 V nets and to the board edge (copper file
   header).
-- **Docked (in sockets):** the Teensy 4.0 sampling front end, and the HW-122 3.3 V module (whether it is fitted in the
-  final build: to confirm). The ESP32 dock and the LoRa sockets are empty in the final design: the radio runs on the
+- **Docked (in sockets):** the Teensy 4.0 sampling front end, and the HW-122 3.3 V module. The ESP32 dock and the LoRa sockets are empty in the final design: the radio runs on the
   Basys (see "As built").
 - **Soldered:** every resistor, capacitor and diode, the IRLZ44N relay driver, the relay, the fuse holder, the screw
   terminals and the headers. Full list: [bom.md](bom.md).
@@ -47,11 +46,13 @@ netlist values; every drawing and list shows the fitted values (the drawing gene
 | R_GPD1 (Q1 gate pull-down) | 10 kΩ | **1 kΩ** | builder's as-built record (10 Dec 2026) |
 | C_LORA1, R_LORA_RX1 | 10 µF, 220 Ω | **not fitted** | the 12 Nov 2026 placement drawing (PCB project files, not in this repository) (grey = not fitted) |
 | Relay K1 | SRD-05VDC-SL-C footprint | a LeOne SC5SDC (5 V DC coil) in that footprint | builder's as-built record; [BOARD_A_PINMAP.md lines 110-111](../docs/BOARD_A_PINMAP.md) |
+| Fuse holder F2 | Keystone 4628 | **BLX-A** 5×20 mm holder, fitted in the 4628 footprint (size mismatch) | builder's as-built record (10 Dec 2026) |
 | Wires W1, W2 | – | two insulated wires on the copper side close the only two gaps in the copper (+3V3_TNSY, +3V3_RF) | the board's assembly notes; checked against the copper by [make_assembly.py](../docs/assets/src/make_assembly.py) |
 | ESP32 dock and LoRa sockets | ESP32 bridges the radio | **unused**: the RTL drives the Ra-02 directly, jumper-wired to board A's Pmod JB | [README, design evolution](../README.md#how-it-works); [FPGA_GUIDE.md section 6.1](../docs/FPGA_GUIDE.md#61-radios) |
 
 Checked on the board (10 Dec 2026), the same as the netlist: C1 and C6 100 µF and C_ESP1 10 µF (electrolytic),
-C_BIAS3 and C_REL_DEC3 100 nF (ceramic), D3 1N5819 (a diode, band on its pin 2 pad, +5V_IN).
+C_BIAS3 and C_REL_DEC3 100 nF (ceramic), D3 1N5819 (a diode, band on its pin 2 pad, +5V_IN), and the HW-122 3.3 V module
+is docked. CT leads: SCT013_L1 white on pin 1, red on pin 2; SCT013_N1 red on pin 1, white on pin 2.
 
 ## Bring-up checklist
 
@@ -105,8 +106,8 @@ Manufacturers' pages (links only; no datasheet files are kept in this repository
 | 1N5819 Schottky diode (onsemi, 1N5817-1N5819 series) | https://www.onsemi.com/products/discrete-power-modules/schottky-diodes-schottky-rectifiers/1n5819 |
 | Basys 3 (Digilent) | link to add |
 | 282837-2 screw terminal (TE Connectivity) | link to add |
-| Relay K1 (LeOne SC5SDC, 5 V DC coil) | to confirm |
-| 3.3 V module (HW-122, AMS1117-3.3) | to confirm |
-| 5×20 mm fuse holder | to confirm |
+| Relay K1 (LeOne SC5SDC, 5 V DC coil) | link to add |
+| 3.3 V module (HW-122, AMS1117-3.3) | link to add |
+| BLX-A 5×20 mm fuse holder | link to add |
 
 The ZMPT101B voltage sensor is not used: the voltage is sensed with the resistive divider R_VDIV1 / R_VDIV2.

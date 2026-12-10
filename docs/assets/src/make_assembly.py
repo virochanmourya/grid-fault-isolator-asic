@@ -69,15 +69,15 @@ AS_BUILT = {                    # ref: (fitted, netlist)
     "K1": ("LeOne SC5SDC, 5 V DC coil", "SRD-05VDC-SL-C"),
     "C_LORA1": ("not fitted", "10 µF"),
     "R_LORA_RX1": ("not fitted", "220"),
+    "F2": ("BLX-A", "Keystone 4628"),           # BLX-A holder in the 4628 footprint (size mismatch)
 }
 # Text that must not appear in any output: the netlist values replaced above and the relays of older files.
 STALE = [r"180\s?k", r"22\s?nF", r"R_VDIV1\s+180", r"C_VFILT1\s+22", r"C_BIAS4\s+10\s?[uµ]F", r"R_GPD1\s+10\s?k",
-         r"SRD-05", r"DK2", r"Songle", r"Navinex", r"C_LORA1\s+10", r"R_LORA_RX1\s+220", r"(?i)wire\s+link"]
+         r"SRD-05", r"DK2", r"Songle", r"Navinex", r"C_LORA1\s+10", r"R_LORA_RX1\s+220", r"(?i)wire\s+link", r"(?i)to\s+confirm", r"fitted\?"]
 # Values checked on the real board (10 Dec 2026): each label must read exactly this.
 REQUIRED = {"C1": "100 µF", "C_ESP1": "10 µF", "C6": "100 µF", "C_REL_DEC3": "100 nF", "C_BIAS3": "100 nF",
             "C_BIAS4": "470 µF", "D3": "1N5819"}
 ELECTROLYTIC = {"C1", "C6", "C_BIAS4", "C_ESP1", "C_LORA1"}     # the others are ceramic / film (non-polar)
-TO_CONFIRM = {"F2": "holder: to confirm", "HW_122_L1": "", "HW_122_R1": ""}
 NOT_FITTED = {"C_LORA1", "R_LORA_RX1"}
 UNUSED = {"J_ESP_J2", "J_ESP_J3", "C_ESP1", "J_LORA_L1", "J_LORA_R1", "R_LCS1", "R_JA17", "R_JA18", "R_JA11"}
 
@@ -406,12 +406,12 @@ def palette(theme):
     if theme == "dark":
         c.update(board="#11161d", board_edge="#8b949e", pad="#c98b52", res="#4a3b22", res_s="#c9a56a", diode="#30363d",
                  diode_s="#8b949e", band="#e6edf3", elec="#16304d", elec_s="#79a8ff", cap="#4d3d12", cap_s="#e3b341",
-                 mod="#2fbfae", ghost="#6e7681", ghost_fill="#161b22", changed="#f0883e", wire="#db61a2", conf="#e3b341",
+                 mod="#2fbfae", ghost="#6e7681", ghost_fill="#161b22", changed="#f0883e", wire="#db61a2", conf="#e3b341", red_wire="#ff7b72",
                  badge="#2fbfae", badge_t="#0d1117", body="#1c2128", body_s="#8b949e")
     else:
         c.update(board="#fbfaf6", board_edge="#59636e", pad="#b9773a", res="#f3e2c0", res_s="#9a6b1f", diode="#3d444d",
                  diode_s="#1f2328", band="#ffffff", elec="#dbe8ff", elec_s="#3b6fd8", cap="#f8e7b0", cap_s="#bf8700",
-                 mod="#1a9e8f", ghost="#8c959f", ghost_fill="#f3f4f6", changed="#d1601f", wire="#bf3989", conf="#9a6700",
+                 mod="#1a9e8f", ghost="#8c959f", ghost_fill="#f3f4f6", changed="#d1601f", wire="#bf3989", conf="#9a6700", red_wire="#cf222e",
                  badge="#1a9e8f", badge_t="#ffffff", body="#eaeef2", body_s="#59636e")
     return c
 
@@ -511,8 +511,8 @@ def board_svg(c, lab=LAB):
     outline(tcx - 8.89, tcy - 17.78, tcx + 8.89, tcy + 17.78, c["mod"], w=0.4)
     s.append(T(88.4, 76.5, "Teensy 4.0 (docked)", lab * 1.4, c["mod"], 700, "middle", -90))
     s.append(T(tcx, tcy + 17.78 + 2.0, "USB end", lab, c["mod"], 600, "middle"))
-    outline(*around(["HW_122_L1", "HW_122_R1"], 2.0, 2.0), c["conf"])                               # HW-122
-    s.append(T(128.7, 40.4, "HW-122 fitted?", lab * 0.9, c["conf"], 700, "middle", -90))
+    outline(*around(["HW_122_L1", "HW_122_R1"], 2.0, 2.0), c["mod"], w=0.4)                          # HW-122, docked
+    s.append(T(128.7, 42.6, "HW-122 3.3 V", lab * 0.9, c["mod"], 700, "middle", -90))
 
     # --- bodies
     for ref in PARTS:
@@ -538,7 +538,7 @@ def board_svg(c, lab=LAB):
     outline(fx0, fy0, fx1, fy1, c["body_s"], dash=False, fill=c["body"], w=sw)
     s.append(f'<rect x="{fx0 + 1.6}" y="{fy0 + 4.5}" width="{fx1 - fx0 - 3.2}" height="{fy1 - fy0 - 9.0}" rx="1" fill="none" stroke="{c["body_s"]}" stroke-width="0.2"/>')
     s.append(T(22.2, 24.8, "F2 fuse T2.5 A", lab, c["text"], 600, "middle", -90, halo=c["board"]))
-    s.append(T(24.2, 24.8, "(5×20 mm holder: part to confirm)", lab * 0.9, c["conf"], 600, "middle", -90, halo=c["board"]))
+    s.append(T(24.2, 24.8, "BLX-A 5×20 mm holder", lab * 0.9, c["changed"], 600, "middle", -90, halo=c["board"]))
     # MOSFET Q1, TO-220: printed face towards the relay, metal tab on the right
     qx0, qy0, qx1, qy1 = around(["Q1"], 0, 0)                     # TO-220: 10 mm wide along the pins, tab on the right
     qcy = (qy0 + qy1) / 2
@@ -585,13 +585,13 @@ def board_svg(c, lab=LAB):
         lbl(ref, txt, col)
     # connector pin names
     pin_names = {("J_AC_IN1", "1"): "L", ("J_AC_IN1", "2"): "N", ("J_LOAD1", "1"): "L out", ("J_LOAD1", "2"): "N",
-                 ("J_EXT_DC1", "1"): "+5 V", ("J_EXT_DC1", "2"): "GND", ("SCT013_L1", "1"): "tip", ("SCT013_L1", "2"): "sleeve",
-                 ("SCT013_N1", "1"): "tip", ("SCT013_N1", "2"): "sleeve"}
+                 ("J_EXT_DC1", "1"): "+5 V", ("J_EXT_DC1", "2"): "GND", ("SCT013_L1", "1"): "white", ("SCT013_L1", "2"): "red",
+                 ("SCT013_N1", "1"): "red", ("SCT013_N1", "2"): "white"}          # CT lead colours, as wired
     for (ref, pin), t in pin_names.items():
         x, y = pad(ref, pin)
         dx, dy, a = {"J_AC_IN1": (0, 4.6, "middle"), "J_LOAD1": (4.1, -1.4 if pin == "1" else 0.5, "start"),
                      "J_EXT_DC1": (4.1, 0.5, "start"), "SCT013_L1": (0, -4.3, "middle"), "SCT013_N1": (0, -4.3, "middle")}[ref]
-        labels.append(T(x + dx, y + dy, t, lab * 0.95, c["muted"], 600, a, halo=c["board"]))
+        labels.append(T(x + dx, y + dy, t, lab * 0.95, c["red_wire"] if t == "red" else c["muted"], 700 if t in ("red", "white") else 600, a, halo=c["board"]))
     teensy = {("J_TNSY_R2", "1"): "VIN", ("J_TNSY_R2", "2"): "GND", ("J_TNSY_R2", "3"): "3.3V", ("J_TNSY_R2", "11"): "16 IB",
               ("J_TNSY_R2", "12"): "15 IA", ("J_TNSY_R2", "13"): "14 V", ("J_TNSY_L2", "1"): "GND", ("J_TNSY_L2", "2"): "0 RX1",
               ("J_TNSY_L2", "3"): "1 TX1"}
@@ -606,7 +606,7 @@ def board_svg(c, lab=LAB):
                                 "HW_122_R1": (126.6, 39.5, -90, "middle"), "HW_122_L1": (125.85, 49.9, 0, "middle"),
                                 "J_ESP_J3": (99.75, 3.9, 0, "middle"), "J_ESP_J2": (99.75, 29.8, 0, "middle"),
                                 "J_LORA_L1": (100.0, 40.6, 0, "start"), "J_LORA_R1": (110.4, 66.9, 0, "middle")}.items():
-        col = c["ghost"] if ref in UNUSED else (c["conf"] if ref.startswith("HW") else c["mod"])
+        col = c["ghost"] if ref in UNUSED else c["mod"]
         labels.append(T(x, y, ref, lab * ({"HW_122_R1": 0.9, "HW_122_L1": 0.8}.get(ref, 1)), col, 600, a, rot, halo=c["board"]))
 
     s += labels
@@ -656,9 +656,9 @@ def callouts():
             "The two rows sit far apart: wire each pin to its Pmod pin."]),
         "4": ("Current transformers → SCT013_L1 / SCT013_N1", [
             "Line CT (on the load board's line wire) → SCT013_L1; neutral CT → SCT013_N1.",
-            "pin 1 (square) = tip lead → CT_L_RAW / CT_N_RAW; pin 2 = sleeve lead → VBIAS.",
+            "SCT013_L1: white lead → pin 1 (square, CT_L_RAW), red lead → pin 2 (VBIAS).",
+            "SCT013_N1: red lead → pin 1 (square, CT_N_RAW), white lead → pin 2 (VBIAS). The two red leads sit side by side.",
             "Leads straight into the screw terminals: no 3.5 mm jack.",
-            "Lead colours: not documented, to confirm.",
             "Load wire 3 turns through each CT, same direction."]),
         "5": ("Relay contacts → load board (J_LOAD1)", [
             "pin 1 (square) L out = K1 NO → strip way 1 (L_IN), red wire",

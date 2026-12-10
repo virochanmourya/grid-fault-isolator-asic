@@ -4,7 +4,7 @@ Every part of board A's metering PCB, with the value actually fitted. The refere
 board's netlist (OrCAD Capture, 4 Nov 2026: 61 parts). Every pad and its net are listed in
 [`docs/assets/src/data/pcb_pins.csv`](../docs/assets/src/data/pcb_pins.csv). Where the board as built differs from the
 netlist, the **Value** column gives the fitted value (marked *as built*); the netlist value and the source are in
-[README.md, "As built"](README.md#as-built). Anything no file confirms is marked **to confirm**.
+[README.md, "As built"](README.md#as-built).
 
 Where each part goes: the [assembly and wiring drawing](wiring/WIRING.md) (parts side, with a 1:1 printable PDF).
 
@@ -37,11 +37,11 @@ header or socket is fitted but nothing is plugged in; *not fitted* = the holes s
 | D_CIA1, D_CIA2, D_CIB1, D_CIB2, D_CV1, D_CV2 | 1N5819 | Schottky diode | DO-204AL (axial) | 6 | fitted | ADC input clamps to +3V3_TNSY and GND |
 | Q1 | IRLZ44N | N-channel MOSFET | TO-220 (TO254P1054X469X1930-3) | 1 | fitted | relay coil driver; metal tab to the right, printed face towards K1 |
 | K1 | LeOne SC5SDC, 5 V DC coil (as built) | relay | 5-pin relay footprint | 1 | fitted | COM = L after the fuse, NO = L out; NC is not routed |
-| F2 | 5×20 mm fuse holder (**to confirm**) with a T2.5 A fuse | fuse holder + fuse | FUSE_4628 | 1 | fitted | line fuse. Holder: the Datasheets folder holds the BLX-A; the footprint is Keystone 4628 |
+| F2 | BLX-A 5×20 mm fuse holder (as built) with a T2.5 A fuse | fuse holder + fuse | FUSE_4628 (Keystone 4628) | 1 | fitted | line fuse. The BLX-A sits in the board's Keystone 4628 footprint (size mismatch with the BLX-A's own pattern) |
 | J_AC_IN1 | – | 2-pin screw terminal, 5.08 mm (TE 282837-2) | TE_282837-2 | 1 | fitted | 12 V AC in: pin 1 L, pin 2 N |
 | J_LOAD1 | – | 2-pin screw terminal, 5.08 mm (TE 282837-2) | TE_282837-2 | 1 | fitted | to the load board: pin 1 L out (K1 NO), pin 2 N |
 | J_EXT_DC1 | – | 2-pin screw terminal, 5.08 mm (TE 282837-2) | TE_282837-2 | 1 | fitted | 5 V adapter: pin 1 +5 V, pin 2 GND |
-| SCT013_L1, SCT013_N1 | – | 2-pin screw terminal, 5.08 mm (TE 282837-2) | TE_282837-2 | 2 | fitted | the CT leads go straight in (no 3.5 mm jack): pin 1 tip, pin 2 sleeve (VBIAS) |
+| SCT013_L1, SCT013_N1 | – | 2-pin screw terminal, 5.08 mm (TE 282837-2) | TE_282837-2 | 2 | fitted | the CT leads go straight in (no 3.5 mm jack). SCT013_L1: white on pin 1 (CT_L_RAW), red on pin 2 (VBIAS); SCT013_N1: red on pin 1 (CT_N_RAW), white on pin 2 (VBIAS) |
 | J_TNSY_L2, J_TNSY_R2 | – | 14-pin female header | 2.54 mm, 1×14 | 2 | fitted | Teensy 4.0 dock |
 | HW_122_L1, HW_122_R1 | – | 2-pin header | 2.54 mm, 1×2 | 2 | fitted | dock of the HW-122 3.3 V module (L1 in, R1 out) |
 | J_LORA_L1, J_LORA_R1 | – | 8-pin female header | 2.54 mm, 1×8 | 2 | empty | LoRa sockets; the Ra-02 is wired to the Basys instead |
@@ -57,11 +57,11 @@ header or socket is fitted but nothing is plugged in; *not fitted* = the holes s
 | Item | Part | Qty | Status | Notes |
 |---|---|---|---|---|
 | Sampling front end | Teensy 4.0 | 1 | docked (J_TNSY_L2 / J_TNSY_R2) | USB end towards the board's bottom edge; ADC pins 14-16, TX1 to Pmod JA3 |
-| 3.3 V module | HW-122 (AMS1117-3.3) | 1 | docked (HW_122_L1 / HW_122_R1): **to confirm** | feeds only the LoRa sockets, which are empty in the final build |
+| 3.3 V module | HW-122 (AMS1117-3.3) | 1 | docked (HW_122_L1 / HW_122_R1) | fitted; feeds only the LoRa sockets, which are empty in the final build |
 | ESP32 dev board | – | 0 | not fitted | the dock stays empty |
 | FPGA boards | Digilent Basys 3 (Artix-7) | 2 | – | board A (with the PCB) and board B |
 | Radios | Ra-02 (Semtech SX1278), 433 MHz, with antenna | 2 | jumper-wired | board A: Pmod JB; board B: Pmod JA ([WIRING.md, step 1](wiring/WIRING.md#step-1-ra-02-radios-to-the-basys-3-boards)) |
-| Current transformers | SCT-013-030 (YHDC), split core | 2 | screw terminals | line CT → SCT013_L1, neutral CT → SCT013_N1; load wire 3 turns through each; lead colours **to confirm** |
+| Current transformers | SCT-013-030 (YHDC), split core | 2 | screw terminals | line CT → SCT013_L1, neutral CT → SCT013_N1; load wire 3 turns through each; lead colours in the SCT013 row above |
 | 5 V supply | 5 V DC adapter | 1 | screw terminal | J_EXT_DC1; the PCB's only supply |
 | Load board | 230 V → 12 V AC 5 A transformer, 10 / 5 / 3.3 / 1 Ω power resistors, switches, 12 V lamp | 1 set | – | [load_board/LOAD_BOARD.md](load_board/LOAD_BOARD.md) |
 | Jumper wires | – | – | – | 8 per radio ([step 1](wiring/WIRING.md#step-1-ra-02-radios-to-the-basys-3-boards)), the Pmod JA wires ([step 3](wiring/WIRING.md#step-3-pcb-to-board-a-pmod-ja)), the fault-detect and ground wires ([step 2](wiring/WIRING.md#step-2-fault-detect-wire-and-common-ground)) |
