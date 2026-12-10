@@ -100,7 +100,7 @@ sequence, the radio settings and the timing of the 36 ms window.
 <p align="center">
   <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/demo/"><img alt="Try the interactive grid demo" src="https://img.shields.io/badge/%E2%96%B6%20Try%20the%20interactive%20grid%20demo-2fbfae?style=for-the-badge"></a>
   <br>
-  <sub>Drop a tree on a line and watch the pole nodes isolate it with the design's own timings (the same RTL runs on the FPGA boards and the GF180 chip), in slow motion: trip at 36 ms, LOCKOUT 27 ms later, ACK at 34.586 ms, backup trip at 471 ms. Re-feeding the healthy sections from another transformer is the system-level vision, beyond the hardware.</sub>
+  <sub>Drop a tree on a line and watch the pole nodes isolate it with the design's own timings (the same RTL runs on the FPGA boards and the GF180 chip), in slow motion: trip at 36 ms, LOCKOUT 27 ms later (TDMA turn 1), ACK at 34.586 ms, backup trip at 471 ms. Re-feeding the healthy sections from another transformer is the system-level vision, beyond the hardware.</sub>
 </p>
 
 <p align="center">
