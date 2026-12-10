@@ -90,14 +90,17 @@ The steps:
 3. **stills** ([blender_render.py](../../docs/assets/src/pcb3d/blender_render.py)): rendered at 2400 × 1350 (384
    samples), the straight-down copper view at 20 px/mm under one soft overhead light, then scaled to 1600 px and
    labelled. The close-ups focus on an object (Q1, the Teensy, a joint of the ESP32 header row); their aperture is
-   chosen so the whole subject group stays sharp at the published size (f/23 to f/50 at the board's real scale:
-   f/4–5.6 would keep only about 2 mm in focus this close).
+   chosen so the whole subject group stays sharp at the published size (f/71 for the relay driver, f/38 for the
+   Teensy, f/21.5 for the copper side, at the board's real scale: f/4–5.6 would keep only about 2 mm in focus this
+   close).
 4. **turntable**: 240 frames (8 s at 30 fps, 1920 × 1080, 64 samples), encoded as H.264 MP4 by Blender's FFmpeg
    ([blender_encode.py](../../docs/assets/src/pcb3d/blender_encode.py)) and as the GIF above.
 5. **viewer** ([blender_glb.py](../../docs/assets/src/pcb3d/blender_glb.py)): the scene as a Draco-compressed GLB for
    the [model-viewer](https://modelviewer.dev/) page in docs/pcb3d/, with its poster and Open Graph image. glTF has no
    layered board shader, so the board's top, bottom and edge get textures made from pcb2blender's layer images. The
-   GLB keeps the KiCad GLB's frame, so the 65 hotspots sit on the same points.
+   GLB keeps the KiCad GLB's frame, so the 65 hotspots sit on the same points, except the fuse's and the ceramic
+   discs', which are 1.6 mm higher (the lid closed, the discs raised). (`make_pcb3d.py viewer`
+   rewrites only the page, not this GLB.)
 
 ## What is assumed or approximated
 

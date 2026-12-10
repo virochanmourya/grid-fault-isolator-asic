@@ -133,6 +133,10 @@ over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp
 </p>
 
 <p align="center">
+  <img src="docs/assets/pcb_3d_turntable.gif" alt="The metering PCB as built turning once around, 3D render from the design files" width="60%">
+</p>
+
+<p align="center">
   <img src="docs/assets/pcb_copper.png" alt="Copper side of the smart-meter PCB as milled, viewed from below, 130 by 100 millimetres, rendered from the lab Gerber files" width="45%">
   <a href="docs/assets/pcb_3d_annotated_kicad.png"><img src="docs/assets/pcb_3d_annotated_kicad.png" alt="Assembly reference: KiCad 3D render of the metering PCB from the parts side with a callout for every part, colour-coded by type (electrolytic and ceramic capacitors, resistors, diodes, fuse, relay, MOSFET, modules, connectors), each with its reference and fitted value" width="53%"></a>
   <br><sub>Left: the copper side as milled. Right: assembly reference, every part with its fitted value (KiCad 3D render from the design files; click for full size).</sub>

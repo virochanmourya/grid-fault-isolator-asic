@@ -5,7 +5,7 @@ pad positions from the drill and copper files, part-to-pad map (data/pcb_pins.cs
     python3 docs/assets/src/make_pcb3d.py build       board + STEP / GLB / STL        (needs the KiCad 10 Flatpak)
     python3 docs/assets/src/make_pcb3d.py render      stills (hero, top, close-up, annotated)
     python3 docs/assets/src/make_pcb3d.py turntable   GIF (docs/assets) + MP4 (.notes/, not committed)
-    python3 docs/assets/src/make_pcb3d.py viewer      docs/pcb3d/ (model-viewer page + GLB copy)
+    python3 docs/assets/src/make_pcb3d.py viewer      docs/pcb3d/index.html (the GLB is made by make_pcb3d_blender.py)
     python3 docs/assets/src/make_pcb3d.py check       overlay on the parts-side drawing, bands, labels, collisions
     python3 docs/assets/src/make_pcb3d.py all
 
@@ -1295,6 +1295,6 @@ if __name__ == "__main__":
         if s in ("turntable", "all"): turntable()
         if s in ("render", "all"): stills()
         if s in ("annotate",): annotate()
-        if s in ("viewer", "all"): viewer()
+        if s in ("viewer", "all"): viewer(glb_src=None)    # the page only: the GLB is the Blender one (make_pcb3d_blender.py)
         if s in ("silk", "check", "all"): silk_check()
         if s in ("check", "all"): check_silk(); check_bands(); check_overlay()
