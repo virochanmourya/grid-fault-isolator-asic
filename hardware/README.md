@@ -12,6 +12,8 @@ How the hardware was tested and what it measured: [docs/HARDWARE.md](../docs/HAR
 
 Schematic: to be added.
 
+Licence: the PCB design files in [pcb/](pcb/README.md) are under CERN-OHL-P v2 ([LICENSE](LICENSE)); everything else, here and in the rest of the repository, is under Apache-2.0 ([../LICENSE](../LICENSE)).
+
 ## The board
 
 - **Size and build:** 130.0 × 100.0 mm (from the outline Gerber), single-sided FR4 with the copper on the bottom,

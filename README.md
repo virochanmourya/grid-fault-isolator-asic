@@ -7,7 +7,7 @@
   <img alt="PDK: GF180MCU" src="https://img.shields.io/badge/PDK-GF180MCU-2fbfae?style=flat-square&labelColor=161b22">
   <img alt="Flow: LibreLane 3.0.17" src="https://img.shields.io/badge/flow-LibreLane%203.0.17-2fbfae?style=flat-square&labelColor=161b22">
   <a href="docs/VERIFICATION.md"><img alt="HW-tested" src="https://img.shields.io/badge/HW-tested-2fbfae?style=flat-square&labelColor=161b22"></a>
-  <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-8b949e?style=flat-square&labelColor=161b22"></a>
+  <a href="LICENSE"><img alt="Licence: Apache-2.0" src="https://img.shields.io/badge/licence-Apache--2.0-8b949e?style=flat-square&labelColor=161b22"></a>
 </p>
 
 When a wire faults on a street's power line today, the protection at the transformer cuts the whole line, and a
@@ -234,5 +234,6 @@ All documents: [docs/README.md](docs/README.md).
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). The chip files contain GF180MCU PDK cells under the Apache License 2.0; see
-[NOTICE](NOTICE).
+Apache-2.0, see [LICENSE](LICENSE). The PCB design files in [hardware/pcb/](hardware/pcb/README.md) are under
+CERN-OHL-P-2.0, see [hardware/LICENSE](hardware/LICENSE). The chip files contain GF180MCU PDK cells, also under the
+Apache License 2.0; see [NOTICE](NOTICE).

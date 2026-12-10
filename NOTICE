@@ -1,12 +1,15 @@
 Low-Tension Grid Fault Isolator ASIC
-Copyright (c) 2026 Virochana N Mourya. Licensed under the MIT License (see LICENSE).
+Copyright 2026 Virochana N Mourya
+
+Licensed under the Apache License, Version 2.0 (see LICENSE). The PCB design files in hardware/pcb/ are licensed
+under the CERN Open Hardware Licence Version 2 - Permissive (CERN-OHL-P-2.0; see hardware/LICENSE).
 
 Third-party content
 -------------------
 The chip layout, netlists and timing files under asic/ (GDS, gate-level netlists, SDF, LEF / liberty views) contain or
 reference cells of the GF180MCU open PDK (gf180mcu_fd_sc_mcu7t5v0 standard cells, gf180mcu_fd_io pad cells and the
 PDK eFuse cell). Those cells are distributed with the PDK under the Apache License, Version 2.0, and remain under
-that licence; the MIT License above covers only the original work in this repository.
+that licence; the licences above cover only the original work in this repository.
 
 The chip was produced with the LibreLane flow (Apache License 2.0); the FPGA bitstreams and reports with AMD Vivado.
 Neither tool is included here.
