@@ -36,16 +36,17 @@ Licence: the PCB design files in [pcb/](pcb/README.md) are under CERN-OHL-P v2 (
 
 ## As built
 
-Differences between the board as built and the netlist it was milled from:
+Differences between the board as built and the netlist it was milled from. This table is the one place that keeps the
+netlist values; every drawing and list shows the fitted values (the drawing generator overrides the netlist with them):
 
 | Item | Design (netlist) | As built | Source |
 |---|---|---|---|
 | R_VDIV1 (voltage divider top) | 180 kΩ | **150 kΩ**; the voltage gain is calibrated on the board (GAIN_V 57 248) | [BOARD_A_PINMAP.md lines 131-143](../docs/BOARD_A_PINMAP.md) |
-| C_BIAS4 (VBIAS decoupling) | 10 µF | **470 µF**: fixes a false CT current caused by VBIAS ripple | [teensy_frontend.ino line 77](../firmware/teensy/teensy_frontend/teensy_frontend.ino); [parts placement](pcb/parts_placement.png) |
+| C_BIAS4 (VBIAS decoupling) | 10 µF | **470 µF**: fixes a false CT current caused by VBIAS ripple | [teensy_frontend.ino line 77](../firmware/teensy/teensy_frontend/teensy_frontend.ino); the 12 Nov 2026 placement drawing (PCB project files, not in this repository) |
 | C_VFILT1 (voltage-channel filter) | 22 nF | **20 nF** | builder's as-built record (10 Dec 2026) |
 | R_GPD1 (Q1 gate pull-down) | 10 kΩ | **1 kΩ** | builder's as-built record (10 Dec 2026) |
-| D3 (5 V path) | 1N5819 | wire link: **to confirm** | [parts placement](pcb/parts_placement.png) ("D3 = wire link"); [BOARD_A_PINMAP.md lines 201-202](../docs/BOARD_A_PINMAP.md) calls it unknown |
-| C_LORA1, R_LORA_RX1 | 10 µF, 220 Ω | **not fitted** | [parts placement](pcb/parts_placement.png) (grey = not fitted) |
+| D3 (5 V path) | 1N5819 | wire link: **to confirm** | the 12 Nov 2026 placement drawing (PCB project files, not in this repository) ("D3 = wire link"); [BOARD_A_PINMAP.md lines 201-202](../docs/BOARD_A_PINMAP.md) calls it unknown |
+| C_LORA1, R_LORA_RX1 | 10 µF, 220 Ω | **not fitted** | the 12 Nov 2026 placement drawing (PCB project files, not in this repository) (grey = not fitted) |
 | Relay K1 | SRD-05VDC-SL-C footprint | a LeOne SC5SDC (5 V DC coil) in that footprint | builder's as-built record; [BOARD_A_PINMAP.md lines 110-111](../docs/BOARD_A_PINMAP.md) |
 | Wires W1, W2 | – | two insulated wires on the copper side close the only two gaps in the copper (+3V3_TNSY, +3V3_RF) | the board's assembly notes; checked against the copper by [make_assembly.py](../docs/assets/src/make_assembly.py) |
 | ESP32 dock and LoRa sockets | ESP32 bridges the radio | **unused**: the RTL drives the Ra-02 directly, jumper-wired to board A's Pmod JB | [README, design evolution](../README.md#how-it-works); [FPGA_GUIDE.md section 6.1](../docs/FPGA_GUIDE.md#61-radios) |

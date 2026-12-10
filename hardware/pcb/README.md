@@ -45,9 +45,10 @@ The same files drive the copper render in the main README
 </p>
 
 <p align="center">
-  <img src="parts_placement.png" alt="Parts placement seen from the parts side, with every reference, value and footprint; parts marked not fitted in grey" width="88%">
-  <br><sub>Parts placement (parts side). The drawing marks C_LORA1 and R_LORA_RX1 as not fitted, D3 as a wire link
-  and C_BIAS4 as 470 µF.</sub>
+  <img src="parts_placement.png" alt="Parts placement as built, seen from the parts side: every part on its own pads with its reference and fitted value; parts not fitted in grey" width="88%">
+  <br><sub>Parts placement as built (parts side = the copper files mirrored about the vertical centre line). Generated
+  by <a href="../../docs/assets/src/make_assembly.py">make_assembly.py</a> from the drill and copper files and the
+  netlist, with the fitted values; the full sheet with the wiring is <a href="../wiring/WIRING.md">WIRING.md</a>.</sub>
 </p>
 
 ## Not included

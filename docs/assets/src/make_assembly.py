@@ -6,17 +6,21 @@ Writes, in hardware/wiring/:
   assembly_parts_side_dark.png, assembly_parts_side_light.png   screen version (README / WIRING.md), 2.5x
   assembly_parts_side_thumb.png                                 small framed copy for the README link
   assembly_parts_side_print.pdf                                 A4 landscape, the board exactly 130 x 100 mm at 100 %
-SVG sources go to docs/assets/src/svg/. Then shrink the PNGs:
+and hardware/pcb/parts_placement.png (the board alone, as built, parts side). SVG sources go to docs/assets/src/svg/. Then shrink the PNGs:
     python3 docs/assets/src/optimize_png.py hardware/wiring/assembly_parts_side_*.png
 
 Sources and checks (the script stops if one fails):
   data/pcb_pins.csv    every drilled pad: reference, pin, net (OrCAD netlist, 4 Nov 2026) and its parts-side position.
-                       Each position must match a hole of hardware/pcb/gerber/*_drill.drl (mirrored, X -> 130 - X) to
-                       0.02 mm, every hole must be used once, and the copper of *_bottom_copper.gbl must join exactly the
-                       pads of each net, except the three gaps that the assembly notes close with wires (EXPECTED_GAPS).
-  data/pcb_parts.csv   the 61 netlist parts and where their labels go. Every part must be drawn and labelled.
+                       Parts side = the drill/copper files mirrored about the board's vertical centre line (x -> 130 - x).
+                       Each position must match a hole of hardware/pcb/gerber/*_drill.drl to 0.02 mm and a pad of
+                       *_bottom_copper.gbl to 0.2 mm; every hole must be used once; the copper must join exactly the pads
+                       of each net, except the three gaps that the assembly notes close with wires (EXPECTED_GAPS); and
+                       solve_placement() must find the same pin-to-pad map from the geometry alone (drill holes, copper
+                       islands, footprint pitch and hole size, netlist nets), so a part cannot sit on the wrong pads.
+  data/pcb_parts.csv   the 61 netlist parts and where their labels go. Every part must be labelled on the board.
   fpga/demo/*.xdc      every FPGA pin written on the sheet is checked against the demo XDCs (make_wiring.check()).
-As-built values that differ from the netlist are in AS_BUILT, with their source.
+Fitted values that differ from the netlist come from AS_BUILT, which overrides the netlist; no stale value may
+appear in any output (STALE).
 """
 import csv, html, math, os, re, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -55,15 +59,21 @@ EXPECTED_GAPS = {
 }
 WIRES = [("W1", ("J_TNSY_R2", "3"), ("D_CIB1", "2")), ("W2", ("HW_122_R1", "1"), ("C_LORA1", "1"))]
 
-# As built, where the board differs from the netlist. Sources: the user's as-built list (10 Dec 2026); the C_BIAS4
-# change is also in the parts placement drawing (hardware/pcb/parts_placement.png) and teensy_frontend.ino line 77;
-# R_VDIV1 150k also in docs/BOARD_A_PINMAP.md lines 131-143; D3 as a wire link only in the placement drawing.
-AS_BUILT = {
+# As built: overrides the netlist value of every part the board was built differently from (the builder's as-built
+# record, 10 Dec 2026, in hardware/README.md "As built"). value() reads this first, so a netlist value cannot come back.
+AS_BUILT = {                    # ref: (fitted, netlist)
     "R_VDIV1": ("150k", "180k"),
     "C_VFILT1": ("20 nF", "22 nF"),
     "C_BIAS4": ("470 µF", "10 µF"),
     "R_GPD1": ("1k", "10k"),
+    "K1": ("LeOne SC5SDC, 5 V DC coil", "SRD-05VDC-SL-C"),
+    "D3": ("wire link (to confirm)", "1N5819"),
+    "C_LORA1": ("not fitted", "10 µF"),
+    "R_LORA_RX1": ("not fitted", "220"),
 }
+# Text that must not appear in any output: the netlist values replaced above and the relays of older files.
+STALE = [r"180\s?k", r"22\s?nF", r"R_VDIV1\s+180", r"C_VFILT1\s+22", r"C_BIAS4\s+10\s?[uµ]F", r"R_GPD1\s+10\s?k",
+         r"SRD-05", r"DK2", r"Songle", r"Navinex", r"C_LORA1\s+10", r"R_LORA_RX1\s+220"]
 TO_CONFIRM = {"D3": "wire link?", "F2": "holder: to confirm", "HW_122_L1": "", "HW_122_R1": ""}
 NOT_FITTED = {"C_LORA1", "R_LORA_RX1"}
 UNUSED = {"J_ESP_J2", "J_ESP_J3", "C_ESP1", "J_LORA_L1", "J_LORA_R1", "R_LCS1", "R_JA17", "R_JA18", "R_JA11"}
@@ -76,7 +86,7 @@ PMOD_JA_PORT = {"JA3": ("A", "teensy_rx"), "JA8": ("A", "relay_en"), "JA1": ("B"
 
 
 def value(ref):
-    if ref in AS_BUILT: return AS_BUILT[ref][0]
+    if ref in AS_BUILT: return AS_BUILT[ref][0]      # as built overrides the netlist
     p = PARTS[ref]["netlist_part"]
     m = re.match(r"R_AXRC05_(\d+)(K?)$", p)
     if m: return m.group(1) + m.group(2).lower()
@@ -171,6 +181,169 @@ def check_copper():
             if c in owner: sys.exit(f"copper joins nets {owner[c]} and {k}")
             owner[c] = k
     return len(nets)
+
+
+# Footprint geometry as drilled (netlist footprint -> pad pitch in mm, hole in mm); multi-pin parts are straight rows at
+# 2.54 mm, the relay is the 5-pin SRD-05VDC-SL-C pattern (offsets from pin A1, parts side, unrotated).
+FOOTPRINT = [("R_AXRC05", "2", 7.62, 0.8), ("C_CAP196", "2", 2.54, 0.914), ("D1N5819", "2", 12.70, 1.168),
+             ("CON2_TE_282837", "2", 5.08, 1.32), ("4628_FUSE", "2", 22.5, 1.32), ("CON", "row", 2.54, None),
+             ("IRLZ44N", "row", 2.54, None), ("SRD-05VDC", "relay", None, None)]
+RELAY = {"A1": (0.0, 0.0), "A2": (0.0, -12.0), "COM": (2.0, -6.0), "NO": (-12.2, -12.0), "NC": (-12.2, 0.0)}
+SAME_NETS = [{"C1", "C_ESP1"}, {"C6", "C_REL_DEC3"}, {"C_BIAS3", "C_BIAS4"}]     # same nets and footprint: geometry cannot tell
+
+
+def copper_islands(holes):
+    """Island id of the copper under each hole (bottom copper rasterised at 20 px/mm, flood-filled)."""
+    PX = 20
+    im = Image.new("RGB", (int(BW * PX), int(BH * PX))); d = ImageDraw.Draw(im)
+    txt = open(GERBER + "bottom_copper.gbl").read(); dec = int(re.search(r"%FSLAX\d(\d)Y", txt).group(1))
+    tp = lambda x, y: (x * PX, (BH - y) * PX)
+    aps, cur, pos, W = {}, None, (0, 0), (255, 255, 255)
+    for raw in txt.replace("\n", "").split("*"):
+        s = raw.strip("%")
+        m = re.match(r"ADD(\d+)([CRO]),([\d.]+)(?:X([\d.]+))?", s)
+        if m: aps[int(m.group(1))] = (m.group(2), float(m.group(3)), float(m.group(4) or m.group(3))); continue
+        m = re.fullmatch(r"(?:G54)?D(\d\d+)", s)
+        if m and int(m.group(1)) >= 10: cur = aps[int(m.group(1))]; continue
+        m = re.fullmatch(r"(?:G0?1)?X(-?\d+)Y(-?\d+)D0([123])", s)
+        if not m: continue
+        x, y, op = int(m.group(1)) / 10 ** dec, int(m.group(2)) / 10 ** dec, m.group(3); t, a, b = cur
+        if op == "1":
+            r = a / 2 * PX; p0, p1 = tp(*pos), tp(x, y); d.line([p0, p1], fill=W, width=max(1, round(a * PX)))
+            for q in (p0, p1): d.ellipse([q[0] - r, q[1] - r, q[0] + r, q[1] + r], fill=W)
+        elif op == "3":
+            cx, cy = tp(x, y); hw, hh = a / 2 * PX, b / 2 * PX; bx = [cx - hw, cy - hh, cx + hw, cy + hh]
+            if t == "C": d.ellipse(bx, fill=W)
+            elif t == "R": d.rectangle(bx, fill=W)
+            else: d.rounded_rectangle(bx, radius=min(hw, hh), fill=W)
+        pos = (x, y)
+    out, n = [], 0
+    for x, y, _ in holes:                                 # holes in the parts-side frame
+        q = (int((BW - x) * PX), int(y * PX)); c = im.getpixel(q)
+        if c == W: n += 1; c = (n % 200 + 1, n // 200 + 1, 9); ImageDraw.floodfill(im, q, c)
+        out.append(c)
+    return out
+
+
+def solve_placement():
+    """Every pin-to-hole map consistent with the drill holes, the copper islands, each footprint's geometry and the
+    netlist nets alone. Returns the list of solutions (each {ref: {pin: hole index}}) and the holes (parts side)."""
+    holes = [(BW - x, BH - y, d) for x, y, d in drill_holes()]
+    isl = copper_islands(holes)
+    H = range(len(holes))
+    near = lambda x, y: [h for h in H if math.hypot(holes[h][0] - x, holes[h][1] - y) < 0.06]
+    dist = lambda i, j: math.hypot(holes[i][0] - holes[j][0], holes[i][1] - holes[j][1])
+    net = {(r["ref"], r["pin"]): r["net"] for r in PINS}
+    dom = {}
+    for ref, pins in PADS.items():
+        kind, pitch, hole = next((k, p, h) for pre, k, p, h in FOOTPRINT if PARTS[ref]["netlist_part"].startswith(pre))
+        ps = sorted(pins, key=lambda p: (not p.isdigit(), int(p) if p.isdigit() else p)); out = []
+        if kind == "2":
+            for i in H:
+                for j in H:
+                    if i != j and abs(dist(i, j) - pitch) < 0.06 and abs(holes[i][2] - hole) < 1e-3 and abs(holes[j][2] - hole) < 1e-3:
+                        out.append(dict(zip(ps, (i, j))))
+        elif kind == "row":
+            for i in H:
+                for j in H:
+                    if i == j or abs(dist(i, j) - pitch) > 0.06: continue
+                    dx, dy, seq = holes[j][0] - holes[i][0], holes[j][1] - holes[i][1], [i, j]
+                    for k in range(2, len(ps)):
+                        c = near(holes[i][0] + dx * k, holes[i][1] + dy * k)
+                        if not c: break
+                        seq.append(c[0])
+                    if len(seq) == len(ps) and len({holes[h][2] for h in seq}) == 1: out.append(dict(zip(ps, seq)))
+        else:
+            for i in H:
+                for cs, sn in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+                    asg = {}
+                    for p, (rx, ry) in RELAY.items():
+                        c = near(holes[i][0] + cs * rx - sn * ry, holes[i][1] + sn * rx + cs * ry)
+                        if not c: break
+                        asg[p] = c[0]
+                    else: out.append(asg)
+        dom[ref] = out
+    order = sorted(dom, key=lambda r: len(dom[r]))
+    allowed = {n: 2 for n in EXPECTED_GAPS}
+    sols, cur, isl_net, net_isl = [], {}, {}, {}
+
+    def bt(k, used):
+        if len(sols) > 64: return
+        if k == len(order): sols.append(dict(cur)); return
+        ref = order[k]
+        for asg in dom[ref]:
+            if any(h in used for h in asg.values()): continue
+            ok, added = True, []
+            for p, h in asg.items():
+                n, i = net[(ref, p)], isl[h]
+                if n == "NC":
+                    if i in isl_net: ok = False; break
+                    isl_net[i] = "NC"; added.append((i, None)); continue
+                if i in isl_net:
+                    if isl_net[i] != n: ok = False; break
+                    continue
+                if len(net_isl.setdefault(n, set())) >= allowed.get(n, 1): ok = False; break
+                isl_net[i] = n; net_isl[n].add(i); added.append((i, n))
+            if ok:
+                cur[ref] = asg; bt(k + 1, used | set(asg.values())); del cur[ref]
+            for i, n in added:
+                del isl_net[i]
+                if n: net_isl[n].discard(i)
+    bt(0, frozenset())
+    return sols, holes
+
+
+def check_placement():
+    """The pad table must be one of the geometry-only solutions, and the solutions may differ only by swapping the
+    parts in SAME_NETS. Returns (number of solutions, parts placed by the geometry alone)."""
+    sols, holes = solve_placement()
+    if not sols: sys.exit("no pin-to-pad map fits the geometry")
+    hid = lambda x, y: min(range(len(holes)), key=lambda i: math.hypot(holes[i][0] - x, holes[i][1] - y))
+    table = {ref: {p: hid(x, y) for p, (x, y, _, _) in pins.items()} for ref, pins in PADS.items()}
+    if table not in sols:
+        wrong = sorted({r for r in table if all(s[r] != table[r] for s in sols)})
+        sys.exit(f"pads of {wrong} do not fit the board's geometry")
+    varies = {r for r in table if len({tuple(sorted(s[r].items())) for s in sols}) > 1}
+    if not varies <= set().union(*SAME_NETS): sys.exit(f"geometry leaves {sorted(varies)} ambiguous")
+    return len(sols), len(table) - len(varies)
+
+
+def check_pads_vs_copper():
+    """Drawn pad centres against the board files, same (parts) side: the distance to the drill hole (must be < 0.2 mm)
+    and whether each centre lies inside its copper pad. Some enlarged oblong pads are flashed off-centre from their hole
+    on purpose (pads were enlarged in the Gerber only, ASM); their offsets are returned separately."""
+    holes = [(BW - x, BH - y) for x, y, _ in drill_holes()]
+    txt = open(GERBER + "bottom_copper.gbl").read(); dec = int(re.search(r"%FSLAX\d(\d)Y", txt).group(1))
+    aps, cur, flashes = {}, None, []
+    for raw in txt.replace("\n", "").split("*"):
+        t = raw.strip("%")
+        m = re.match(r"ADD(\d+)([CRO]),([\d.]+)(?:X([\d.]+))?", t)
+        if m: aps[m.group(1)] = (m.group(2), float(m.group(3)), float(m.group(4) or m.group(3))); continue
+        m = re.fullmatch(r"(?:G54)?D(\d\d+)", t)
+        if m and int(m.group(1)) >= 10: cur = aps[m.group(1)]; continue
+        m = re.fullmatch(r"(?:G0?1)?X(-?\d+)Y(-?\d+)D03", t)
+        if m: flashes.append((BW - int(m.group(1)) / 10 ** dec, BH - int(m.group(2)) / 10 ** dec, cur))
+    drill_err, offsets = 0.0, {}
+    for ref, pins in PADS.items():
+        for pin, (x, y, d, _) in pins.items():
+            drill_err = max(drill_err, min(math.hypot(hx - x, hy - y) for hx, hy in holes))
+            fx, fy, (kind, a, b) = min(flashes, key=lambda f: math.hypot(f[0] - x, f[1] - y))
+            dx, dy = abs(fx - x), abs(fy - y)        # parts side mirrors x only: the aperture's x/y extents still apply
+            inside = math.hypot(dx, dy) <= a / 2 if kind == "C" else (dx <= a / 2 and dy <= b / 2)
+            if not inside: sys.exit(f"{ref}.{pin}: drawn centre lies outside its copper pad")
+            off = math.hypot(dx, dy)
+            if off > 0.005: offsets[f"{ref}.{pin}"] = round(off, 3)
+    if drill_err >= 0.2: sys.exit(f"a drawn pad is {drill_err:.3f} mm from its drill hole")
+    return drill_err, offsets
+
+
+def check_stale(svg, name):
+    text = " ".join(html.unescape(t) for t in re.findall(r"<text[^>]*>([^<]*)</text>", svg))
+    for pat in STALE:
+        m = re.search(pat, text)
+        if m: sys.exit(f"{name}: stale value {m.group(0)!r}")
+    for ref, (fitted, _) in AS_BUILT.items():
+        if fitted not in text and ref not in ("K1", "D3"): sys.exit(f"{name}: {ref} {fitted} not shown")
 
 
 def check_pmod():
@@ -310,21 +483,29 @@ def board_svg(c, lab=LAB):
                  + "".join(f'<circle cx="{u:.2f}" cy="0" r="1.75" fill="none" stroke="{c["body_s"]}" stroke-width="0.18"/>' for u in (-L / 2, L / 2))
                  + "</g>")
 
+    def around(refs, mx, my, my2=None):
+        """Box around the pads of refs, mx / my mm beyond the outermost pad centres (my2: bottom, if different)."""
+        pts = [p for r in refs for p in PADS[r].values()]
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        return min(xs) - mx, min(ys) - my, max(xs) + mx, max(ys) + (my if my2 is None else my2)
+
     def outline(x0, y0, x1, y1, col, dash=True, fill="none", w=0.3):
         d = ' stroke-dasharray="1.2 0.8"' if dash else ""
         s.append(f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" rx="0.8" fill="{fill}" stroke="{col}" stroke-width="{w}"{d}/>')
 
     # --- docked / unused modules (drawn first, underneath)
-    outline(77.0, 4.0, 122.5, 34.8, c["ghost"], fill=c["ghost_fill"])                                   # ESP32 dock
+    outline(*around(["J_ESP_J2", "J_ESP_J3"], 2.0, 2.0), c["ghost"], fill=c["ghost_fill"])           # ESP32 dock
     s.append(T(99.75, 17.6, "ESP32 dock: headers fitted, UNUSED in the final build", lab * 1.1, c["ghost"], 600, "middle"))
     s.append(T(99.75, 19.8, "leave it empty", lab * 1.1, c["ghost"], 600, "middle"))
-    outline(99.3, 36.2, 121.5, 65.2, c["ghost"], fill=c["ghost_fill"])                                  # LoRa sockets
+    outline(*around(["J_LORA_L1", "J_LORA_R1"], 1.9, 1.9), c["ghost"], fill=c["ghost_fill"])         # LoRa sockets
     for i, t in enumerate(["LoRa sockets: EMPTY", "the Ra-02 is wired to", "board A's Pmod JB (1)"]):
         s.append(T(109.8, 56.6 + i * 1.85, t, lab * 0.95, c["ghost"], 600, "middle"))
-    outline(77.8, 57.0, 97.4, 97.0, c["mod"], w=0.4)                                                    # Teensy
+    tx0, ty0, tx1, ty1 = around(["J_TNSY_L2", "J_TNSY_R2"], 0, 0)                                    # Teensy 4.0,
+    tcx, tcy = (tx0 + tx1) / 2, (ty0 + ty1) / 2                                     # 17.78 x 35.56 mm on its pins
+    outline(tcx - 8.89, tcy - 17.78, tcx + 8.89, tcy + 17.78, c["mod"], w=0.4)
     s.append(T(88.4, 76.5, "Teensy 4.0 (docked)", lab * 1.4, c["mod"], 700, "middle", -90))
-    s.append(T(87.6, 98.9, "USB end", lab, c["mod"], 600, "middle"))
-    outline(122.3, 35.2, 129.4, 53.6, c["conf"])                                                        # HW-122
+    s.append(T(tcx, tcy + 17.78 + 2.0, "USB end", lab, c["mod"], 600, "middle"))
+    outline(*around(["HW_122_L1", "HW_122_R1"], 2.0, 2.0), c["conf"])                               # HW-122
     s.append(T(128.7, 40.4, "HW-122 fitted?", lab * 0.9, c["conf"], 700, "middle", -90))
 
     # --- bodies
@@ -338,7 +519,7 @@ def board_svg(c, lab=LAB):
         elif "282837" in k: terminal(ref)
         elif ref.startswith(("J_", "JP_", "HW_")): header(ref, ghost=ref in UNUSED)
     # relay K1 (SRD-05VDC-SL-C footprint, LeOne SC5SDC fitted); coil pins A1/A2 from the copper (A2 = Q1 drain)
-    outline(9.0, 40.2, 28.6, 55.7, c["body_s"], dash=False, fill=c["body"], w=sw)
+    outline(*around(["K1"], 2.7, 1.75), c["body_s"], dash=False, fill=c["body"], w=sw)
     for pin, (dx, dy, a) in {"NO": (0, -1.9, "middle"), "NC": (0, 3.0, "middle"), "A2": (0, -1.9, "middle"),
                              "A1": (0, 3.0, "middle"), "COM": (0, -1.9, "middle")}.items():
         x, y = pad("K1", pin)
@@ -348,13 +529,16 @@ def board_svg(c, lab=LAB):
     s.append(T(17.0, 50.5, "5 V DC coil", lab, c["text"], 500, "middle"))
     s.append(T(17.0, 52.4, "fits one way only", lab * 0.9, c["muted"], 500, "middle"))
     # fuse F2
-    outline(14.9, 11.0, 20.5, 38.5, c["body_s"], dash=False, fill=c["body"], w=sw)
-    s.append(f'<rect x="16.5" y="15.5" width="2.4" height="18.5" rx="1" fill="none" stroke="{c["body_s"]}" stroke-width="0.2"/>')
+    fx0, fy0, fx1, fy1 = around(["F2"], 2.8, 2.5)
+    outline(fx0, fy0, fx1, fy1, c["body_s"], dash=False, fill=c["body"], w=sw)
+    s.append(f'<rect x="{fx0 + 1.6}" y="{fy0 + 4.5}" width="{fx1 - fx0 - 3.2}" height="{fy1 - fy0 - 9.0}" rx="1" fill="none" stroke="{c["body_s"]}" stroke-width="0.2"/>')
     s.append(T(22.2, 24.8, "F2 fuse T2.5 A", lab, c["text"], 600, "middle", -90, halo=c["board"]))
     s.append(T(24.2, 24.8, "(5×20 mm holder: part to confirm)", lab * 0.9, c["conf"], 600, "middle", -90, halo=c["board"]))
     # MOSFET Q1, TO-220: printed face towards the relay, metal tab on the right
-    outline(36.2, 29.7, 40.6, 38.0, c["body_s"], dash=False, fill=c["body"], w=sw)
-    s.append(f'<rect x="40.1" y="29.7" width="0.9" height="8.3" fill="{c["body_s"]}"/>')
+    qx0, qy0, qx1, qy1 = around(["Q1"], 0, 0)                     # TO-220: 10 mm wide along the pins, tab on the right
+    qcy = (qy0 + qy1) / 2
+    outline(qx0 - 1.8, qcy - 5.0, qx0 + 2.6, qcy + 5.0, c["body_s"], dash=False, fill=c["body"], w=sw)
+    s.append(f'<rect x="{qx0 + 2.1}" y="{qcy - 5.0}" width="0.9" height="10.0" fill="{c["body_s"]}"/>')
     for pin, t in (("1", "G"), ("2", "D"), ("3", "S")):
         x, y = pad("Q1", pin); s.append(T(x - 2.3, y + 0.5, t, lab, c["text"], 700, "end", halo=c["board"]))
     s.append(T(38.4, 28.3, "tab right, print faces K1", lab * 0.9, c["muted"], 500, "middle", halo=c["board"]))
@@ -380,7 +564,7 @@ def board_svg(c, lab=LAB):
         s.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{c["wire"]}" stroke-width="0.45" stroke-dasharray="1.2 0.7"/>')
     labels.append(T(78.4, 89.8, "wire W1", lab, c["wire"], 700, "end", halo=c["board"]))
     labels.append(T(78.4, 91.5, "(copper side)", lab, c["wire"], 600, "end", halo=c["board"]))
-    labels.append(T(120.6, 42.2, "W2", lab, c["wire"], 700, "middle", halo=c["board"]))
+    labels.append(T(123.3, 43.6, "W2", lab, c["wire"], 700, "middle", halo=c["board"]))
 
     # --- labels
     for ref in PARTS:
@@ -401,8 +585,8 @@ def board_svg(c, lab=LAB):
                  ("SCT013_N1", "1"): "tip", ("SCT013_N1", "2"): "sleeve"}
     for (ref, pin), t in pin_names.items():
         x, y = pad(ref, pin)
-        dx, dy, a = {"J_AC_IN1": (0, 4.6, "middle"), "J_LOAD1": (2.2, 0.5, "start"), "J_EXT_DC1": (2.2, 0.5, "start"),
-                     "SCT013_L1": (0, -4.3, "middle"), "SCT013_N1": (0, -4.3, "middle")}[ref]
+        dx, dy, a = {"J_AC_IN1": (0, 4.6, "middle"), "J_LOAD1": (4.1, -1.4 if pin == "1" else 0.5, "start"),
+                     "J_EXT_DC1": (4.1, 0.5, "start"), "SCT013_L1": (0, -4.3, "middle"), "SCT013_N1": (0, -4.3, "middle")}[ref]
         labels.append(T(x + dx, y + dy, t, lab * 0.95, c["muted"], 600, a, halo=c["board"]))
     teensy = {("J_TNSY_R2", "1"): "VIN", ("J_TNSY_R2", "2"): "GND", ("J_TNSY_R2", "3"): "3.3V", ("J_TNSY_R2", "11"): "16 IB",
               ("J_TNSY_R2", "12"): "15 IA", ("J_TNSY_R2", "13"): "14 V", ("J_TNSY_L2", "1"): "GND", ("J_TNSY_L2", "2"): "0 RX1",
@@ -416,7 +600,7 @@ def board_svg(c, lab=LAB):
         x, y = pad("J_PMOD_BOT1", str(i)); labels.append(T(x, y - 2.0, str(i + 6), lab * 0.85, c["mod"], 600, "middle", halo=c["board"]))
     for ref, (x, y, rot, a) in {"J_TNSY_R2": (80.0, 56.2, 0, "middle"), "J_TNSY_L2": (95.25, 56.2, 0, "middle"),
                                 "HW_122_R1": (126.6, 39.5, -90, "middle"), "HW_122_L1": (125.85, 49.9, 0, "middle"),
-                                "J_ESP_J3": (99.75, 5.4, 0, "middle"), "J_ESP_J2": (99.75, 29.8, 0, "middle"),
+                                "J_ESP_J3": (99.75, 3.9, 0, "middle"), "J_ESP_J2": (99.75, 29.8, 0, "middle"),
                                 "J_LORA_L1": (100.0, 40.6, 0, "start"), "J_LORA_R1": (110.4, 66.9, 0, "middle")}.items():
         col = c["ghost"] if ref in UNUSED else (c["conf"] if ref.startswith("HW") else c["mod"])
         labels.append(T(x, y, ref, lab * ({"HW_122_R1": 0.9, "HW_122_L1": 0.8}.get(ref, 1)), col, 600, a, rot, halo=c["board"]))
@@ -490,7 +674,7 @@ def callouts():
 LEGEND = [
     "View from the PARTS side: the mirror of the copper render in hardware/pcb/. J_AC_IN1 is at the top left; the Teensy's USB end faces the bottom edge.",
     "Square pad = pin 1. Diode band = cathode (pin 2). + = electrolytic positive (pin 1).",
-    "Orange = fitted value differs from the netlist: R_VDIV1 150k (180k), C_VFILT1 20 nF (22 nF), C_BIAS4 470 µF (10 µF, + to VBIAS), R_GPD1 1k (10k); D3 is a wire link (to confirm).",
+    "Orange = built differently from the netlist (list: hardware/README.md, As built): R_VDIV1 150k, C_VFILT1 20 nF, C_BIAS4 470 µF (+ to VBIAS), R_GPD1 1k; D3 is a wire link (to confirm).",
     "Grey = not fitted or unused. Pink dashed = insulated wire on the copper side.",
     "No ZMPT101B: the netlist has no footprint for it; the voltage is sensed by R_VDIV1 / R_VDIV2.",
 ]
@@ -672,22 +856,42 @@ def check_board_refs():
     return len(PARTS), extra
 
 
+def placement(theme="light", S=8.0, m=10.0):
+    """The board alone (as built, parts side) with a title: hardware/pcb/parts_placement.png."""
+    c = palette(theme); W, H = BW * S + 2 * m, BH * S + 2 * m + 46
+    body = (T(m, 22, "Metering PCB: parts placement as built, seen from the parts side (130 × 100 mm)", 16, c["text"], 650)
+            + T(m, 40, "Square pad = pin 1; diode band = cathode; + = electrolytic positive; orange = built differently from the "
+                "netlist; grey = not fitted or unused. Full sheet with the wiring: hardware/wiring/WIRING.md", 11, c["muted"])
+            + f'<g transform="translate({m} {m + 46}) scale({S})">{board_svg(c, LAB)}</g>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
+            f'<rect x="0" y="0" width="{W}" height="{H}" fill="{c["card"]}"/>{body}</svg>')
+
+
 def main():
     n_holes = check_drill(); n_nets = check_copper(); check_wiring_pins(); check_pmod(); n_refs, extra = check_board_refs()
+    n_sols, n_geo = check_placement(); pad_err, offsets = check_pads_vs_copper()
     os.makedirs(OUT, exist_ok=True); os.makedirs(SVG, exist_ok=True)
     for theme in ("dark", "light"):
-        src = sheet(theme, "screen")
+        src = sheet(theme, "screen"); check_stale(src, f"screen {theme}")
         p = os.path.join(SVG, f"assembly_parts_side_{theme}.svg"); open(p, "w").write(src)
         png = os.path.join(OUT, f"assembly_parts_side_{theme}.png")
         subprocess.run(["rsvg-convert", "-z", "2.5", "-o", png, p], check=True); print("wrote", png)
         if theme == "dark":
             thumbnail(png, os.path.join(OUT, "assembly_parts_side_thumb.png")); print("wrote the thumbnail")
-    src = sheet("light", "print")
+    src = sheet("light", "print"); check_stale(src, "print")
     p = os.path.join(SVG, "assembly_parts_side_print.svg"); open(p, "w").write(src)
     pdf = os.path.join(OUT, "assembly_parts_side_print.pdf")
     subprocess.run(["rsvg-convert", "-f", "pdf", "-d", "72", "-p", "72", "-o", pdf, p], check=True); print("wrote", pdf)   # 72 dpi: 1 mm = 72/25.4 pt
-    print(f"checks: {len(PINS)} pads = {n_holes} drill holes; {n_nets} nets match the copper except {sorted(EXPECTED_GAPS)}; "
-          f"{n_refs} of {len(PARTS)} netlist parts labelled on the board, extra references {extra}; FPGA pins match the XDCs")
+    src = placement(); check_stale(src, "placement")
+    p = os.path.join(SVG, "parts_placement.svg"); open(p, "w").write(src)
+    png = os.path.join(ROOT, "hardware/pcb/parts_placement.png")
+    subprocess.run(["rsvg-convert", "-z", "2", "-o", png, p], check=True); print("wrote", png)
+    print(f"checks: {len(PINS)} pads = {n_holes} drill holes; largest drawn-pad error to its drill hole {pad_err:.4f} mm; "
+          f"every drawn pad centre inside its copper pad; copper pads flashed off their hole on purpose: {offsets}; "
+          f"{n_nets} nets match the copper except {sorted(EXPECTED_GAPS)}; geometry alone places {n_geo} of {len(PADS)} parts "
+          f"({n_sols} solutions, differing only in {[sorted(g) for g in SAME_NETS]}) and the table is one of them; "
+          f"{n_refs} of {len(PARTS)} netlist parts labelled on the board, extra references {extra}; no stale value; "
+          "FPGA pins match the XDCs")
 
 
 if __name__ == "__main__":

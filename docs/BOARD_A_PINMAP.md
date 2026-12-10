@@ -50,7 +50,7 @@ The PCB plugs into **Pmod JA** through two 6-pin rows: J_PMOD_TOP1 = JA1–6 and
 | JA5, JA11 | – | GND |
 | JA6, JA12 | – | 3.3 V pins: not connected on the PCB |
 | JA7 | H1 | not connected |
-| JA8 | K2 | N_JA8 → R_JA16 100 Ω → RELAY_EN_FPGA → R_G1 100 Ω → Q1 (IRLZ44N) gate; R_GPD1 10k gate to GND |
+| JA8 | K2 | N_JA8 → R_JA16 100 Ω → RELAY_EN_FPGA → R_G1 100 Ω → Q1 (IRLZ44N) gate; R_GPD1 gate to GND (1 kΩ as built) |
 | JA9 | H2 | N_JA9 → R_JA17 → FPGA_UART_TX → ESP32 dock J_ESP_J3.10 (RX2) |
 | JA10 | G3 | N_JA10 → R_JA18 → FPGA_UART_RX → ESP32 dock J_ESP_J3.9 (TX2) |
 
@@ -119,7 +119,7 @@ cannot latch. This is checked in demo_tb case D3.
 
 **d) Voltage divider: on the LINE side of the relay contacts**
 
-- **Values in the files:** R_VDIV1 = 180 kΩ from L_FUSED to N_VDIV, and R_VDIV2 = 10 kΩ from N_VDIV to VBIAS (1.65 V).
+- **Values in the files** (as built: R_VDIV1 150 kΩ, C_VFILT1 20 nF; [hardware/README.md](../hardware/README.md#as-built)): R_VDIV1 = 180 kΩ from L_FUSED to N_VDIV, and R_VDIV2 = 10 kΩ from N_VDIV to VBIAS (1.65 V).
 - **Filter:** R_VFILT1 1 kΩ and C_VFILT1 22 nF take SIG_V to Teensy pin 14 (NET, PT p.4, F1).
 - **Location:** L_FUSED is the fuse output, which is also relay COM. So the voltage is sensed before the relay
   and stays visible when the relay is open.
@@ -201,3 +201,4 @@ After the wiring:
 - **Unknown fitted parts:** which D3 part is fitted (1N5819 or a wire link) is unknown. It affects +5V_IN
   only, not the rows above.
 - **Schematic differences:** Report 01 gives R_GPD1 = 1 kΩ and C_VFILT1 = 20 nF. The PCB files give 10 kΩ and 22 nF.
+  As built (10 Dec 2026): 1 kΩ and 20 nF ([hardware/README.md](../hardware/README.md#as-built)).

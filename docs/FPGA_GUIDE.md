@@ -304,8 +304,7 @@ Sources: `fpga/demo/lora_node_demo_A.xdc:5-21,29-44`; `fpga/bringup/radio_bringu
 ### 6.3 Smart-meter PCB on board A
 - The PCB's two 6-pin headers (JA1-6 and JA7-12) are wired pin by pin to board A's Pmod JA (`docs/BOARD_A_PINMAP.md:42`).
 - JA3: Teensy TX1 -> FPGA (1 Mbaud frames to the metering core); JA8: FPGA -> 100 R -> 100 R -> IRLZ44N gate, 1 k
-  pull-down (R_GPD1 as built; the netlist has 10 k); the relay (a LeOne SC5SDC in the SRD-05VDC-SL-C footprint)
-  switches the load; no contact feedback (`docs/BOARD_A_PINMAP.md:46-55,108-118`; `fpga/demo/lora_node_demo_A.xdc:19-21`).
+  pull-down (R_GPD1, as built); the relay (LeOne SC5SDC, 5 V coil) switches the load; no contact feedback (`docs/BOARD_A_PINMAP.md:46-55,108-118`; `fpga/demo/lora_node_demo_A.xdc:19-21`).
 - Assembly, every connection pin by pin and the checks before power-on: `hardware/wiring/WIRING.md`.
 - No laptop USB on the Teensy (`docs/DEMO_CHECKLIST.md:85`).
 

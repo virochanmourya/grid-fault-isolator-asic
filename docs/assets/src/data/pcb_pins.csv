@@ -1,8 +1,10 @@
-# One row per drilled pad of the metering PCB (200). Derived 10 Dec 2026 from read-only project files:
-# ref/pin -> net: the OrCAD Capture netlist (Layout/pstxnet.dat, 4 Nov 2026; net '0' written GND);
-# ref/pin -> hole: the parts placement drawing (PCB_FINAL_2026-11-04/2_PAPER_TEST_and_PREVIEW/PLACEMENT_parts_side_2026-11-12.svg),
-# snapped to hardware/pcb/gerber/grid_fault_isolator_pcb_drill.drl. x_mm/y_mm: PARTS-SIDE view, origin at the board's
-# top-left corner seen from the parts side, y down (x = 130 - drill X, y = 100 - drill Y). K1 A1/A2 from the copper.
+# One row per drilled pad of the metering PCB (200). ref/pin -> net: the OrCAD Capture netlist (Layout/pstxnet.dat,
+# 4 Nov 2026; net '0' written GND). ref/pin -> pad: solved from the real geometry only, by make_assembly.py's
+# solve_placement(): the drill holes of hardware/pcb/gerber/*_drill.drl, the copper islands of *_bottom_copper.gbl, each
+# footprint's pad pitch and hole size, and the nets above. The solution is unique except for three pairs of capacitors
+# with the same nets and footprint (C1/C_ESP1, C6/C_REL_DEC3, C_BIAS3/C_BIAS4); those follow the 12 Nov 2026 placement
+# drawing. x_mm/y_mm: PARTS-SIDE view = the drill file mirrored about the vertical centre line (x = 130 - drill X),
+# origin at the top-left corner seen from the parts side, y down (y = 100 - drill Y).
 ref,pin,net,x_mm,y_mm,hole_mm
 C1,1,+5V_IN,29.139,73.330,0.914
 C1,2,GND,31.679,73.330,0.914
@@ -181,17 +183,17 @@ R_JA18,2,FPGA_UART_RX,56.443,7.290,0.800
 R_LCS1,1,+3V3_RF,114.200,43.000,0.800
 R_LCS1,2,LORA_CS_N,114.200,50.620,0.800
 R_LDIV1,1,CT_L_RAW,41.825,63.170,0.800
-R_LDIV1,2,N_LDIV,47.083,58.536,0.800
+R_LDIV1,2,N_LDIV,49.445,63.170,0.800
 R_LDIV2,1,VBIAS,54.703,58.536,0.800
-R_LDIV2,2,N_LDIV,49.445,63.170,0.800
+R_LDIV2,2,N_LDIV,47.083,58.536,0.800
 R_LFILT1,1,N_LDIV,51.635,63.170,0.800
 R_LFILT1,2,SIG_IA,59.255,63.170,0.800
 R_LORA_RX1,1,GND,104.000,47.000,0.800
 R_LORA_RX1,2,+3V3_RF,111.620,47.000,0.800
 R_NDIV1,1,CT_N_RAW,40.000,80.500,0.800
-R_NDIV1,2,N_NDIV,45.221,75.870,0.800
+R_NDIV1,2,N_NDIV,47.620,80.500,0.800
 R_NDIV2,1,VBIAS,52.841,75.870,0.800
-R_NDIV2,2,N_NDIV,47.620,80.500,0.800
+R_NDIV2,2,N_NDIV,45.221,75.870,0.800
 R_NFILT1,1,N_NDIV,49.810,80.500,0.800
 R_NFILT1,2,SIG_IB,57.430,80.500,0.800
 R_VDIV1,1,L_FUSED,44.451,43.485,0.800
