@@ -1,6 +1,8 @@
 """Render the single-sided smart-meter PCB (bottom copper + drill + outline) as a milled board.
 
-    python3 render_pcb.py <copper.GBL> <drill.DRL> <outline.GKO> <out.png>
+    python3 docs/assets/src/render_pcb.py hardware/pcb/gerber/grid_fault_isolator_pcb_bottom_copper.gbl \
+        hardware/pcb/gerber/grid_fault_isolator_pcb_drill.drl hardware/pcb/gerber/grid_fault_isolator_pcb_outline.gko \
+        docs/assets/pcb_copper.png
 
 The board is isolation-milled: copper is left everywhere except a 0.2 mm groove around each net,
 so tracks and pads are drawn bright and the leftover copper duller.
