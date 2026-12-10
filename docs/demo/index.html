@@ -693,7 +693,10 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
       // a fault that a pole clears in T_WAIT + switch time (about 120 ms). With the RTL reset value
       // 5 cycles (rtl/metering_core_copy/mc_pkg.sv) a deep upstream sag trips the meters (the "UV race" of
       // protection review): the advanced "deep sag" scenario shows it.
-      UV_DLY: 10
+      UV_DLY: 10,
+      // RECLOSE_DLY (register 0x16): 1 block = 20 ms (ASSUMED) instead of the RTL reset 250 blocks = 5 s, so a house
+      // whose supply comes back (a pole or tie closes) lights up within one cycle + the 10 ms relay, not 5 s later
+      RECLOSE_DLY: 1
     },
     // switch operating times: house relay release <= 5 ms per the relay datasheet (metering-core spec, ASSUMED);
     // pole relay: open = t_open 15 ms (release + arc, "ASSUMED until measured" in rtl/lora_node.sv), close = relay
@@ -745,7 +748,7 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
     var s = scale || 1;
     return regs({ V_NOM: GRID.V_NOM, I_NOM: GRID.METER.I_NOM * s, IOC_K: GRID.METER.IOC_K,
       SOC_K: GRID.METER.SOC_K, MM_FRAC: GRID.METER.MM_FRAC, MM_FLOOR: GRID.METER.MM_FLOOR * s, ROLE: 0,
-      UV_DLY: uvDly || GRID.METER.UV_DLY });
+      UV_DLY: uvDly || GRID.METER.UV_DLY, RECLOSE_DLY: GRID.METER.RECLOSE_DLY });
   }
 
   // Time from fault inception to the first sample above a peak threshold, for a sine of peak pk
@@ -2527,7 +2530,7 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
       self.steps.push({ text: 'Remote close ' + pid + ' (system-level vision, not in the hardware)', at: tt });
       tt += 1500;
     });
-    this.steps.push({ text: 'Meters reclose by themselves 5 s after healthy voltage (metering-core UV auto-reclose)', at: tt + 5000 });
+    this.steps.push({ text: 'Meters reclose by themselves as soon as their supply is back (metering-core UV auto-reclose, RECLOSE_DLY ' + R.GRID.METER.RECLOSE_DLY * R.RTL.BLOCK_MS + ' ms)', at: tt + 100 });
   };
   ControlCentre.prototype.dispatchCrew = function (t, task, where) {
     var e = this.e, self = this;
@@ -3409,7 +3412,7 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
     a.ids.forEach(function (id) { var s = eng.house[id] ? eng.house[id].section : id.replace('-street', ''); secs[s] = (secs[s] || 0) + (eng.house[id] ? 1 : NET.STREET_N); });
     Object.keys(secs).forEach(function (k) { n += secs[k]; });
     var where = Object.keys(secs).join(', ');
-    var text = a.type === 'TRIP' ? n + ' customer meters in ' + where + ' opened on under-voltage; they reclose by themselves 5 s after healthy voltage'
+    var text = a.type === 'TRIP' ? n + ' customer meters in ' + where + ' opened on under-voltage; they reclose by themselves as soon as the supply is back'
       : n + ' customer meters in ' + where + ' reclosed by themselves: lights back on';
     logLine(a.t, 'METER', text, 'meter');
     storyAdd(a.t, text, a.type === 'TRIP' ? '' : 'hot');
@@ -4405,7 +4408,7 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
     ['Rearm', 'no auto-reclose; LOCKED → ARMED on the button / UART; a pole opened by LOCKOUT closes 1 s later (START_DLY)', 'rtl/prot_fsm.sv; rtl/metering_core_copy/mc_pkg.sv'],
     ['Relay', 'prot_fsm command AND metering-core relay (UV / OV / MM / link)', 'rtl/chip/lora_pole_core.sv'],
     ['MM (theft, meters)', '|IA−IB| > max(20 % IA, 200 mA) for 3 blocks', 'rtl/metering_core_copy/mc_pkg.sv'],
-    ['UV / OV', '0.75 / 1.30 × V_NOM for UV_DLY / OV_DLY blocks; UV recloses after 5 s', 'rtl/metering_core_copy/mc_pkg.sv, trip_fsm.sv'],
+    ['UV / OV', '0.75 / 1.30 × V_NOM for UV_DLY / OV_DLY blocks; UV recloses after RECLOSE_DLY of healthy V (poles 5 s, RTL reset; meters 20 ms, street preset)', 'rtl/metering_core_copy/mc_pkg.sv, trip_fsm.sv'],
     ['Lost BLOCK = fail-safe', 'the pole above also trips; more customers off, fault cleared', 'rtl/prot_fsm.sv']
   ];
   function openRules() {
@@ -4419,6 +4422,7 @@ body.stage-only main { grid-template-columns: minmax(0, 1fr); }
       '<tr class="grid"><td>I_NOM (poles)</td><td>1 750 mA</td><td>360 A</td><td>pickup ' + fmtA(t0.IOC_THR / 1000 / Math.SQRT2) + ' RMS, SOC ' + fmtA(t0.SOC_THR / 1000) + '</td></tr>' +
 
       '<tr class="grid"><td>I_NOM (meters)</td><td>1 750 mA</td><td>8.696 A (2 kW)</td><td>SOC ' + (tm.SOC_THR / 1000).toFixed(1) + ' A = 3.0 kW</td></tr>' +
+      '<tr class="grid"><td>RECLOSE_DLY (meters)</td><td>250 blocks (5 s)</td><td>' + R.GRID.METER.RECLOSE_DLY + ' block (' + R.GRID.METER.RECLOSE_DLY * 20 + ' ms)</td><td>a house lights up as soon as its supply is back</td></tr>' +
       '<tr class="grid"><td>UV_DLY (meters)</td><td>5 cycles</td><td>' + eng.meterUvDly + ' cycles</td><td>a fault cleared in 36 + 15 ms is under either setting</td></tr>');
     h('h3', { style: 'margin:1rem 0 .3rem' }, m, 'Assumptions (numbers)');
     h('p', { class: 'cmp-note' }, m, 'Single-phase equivalent street. Transformer 0.02 Ω, line section 0.012 Ω loop, tree contact 0.15 Ω, arcing fault 0.05 Ω, house short 0.45 Ω; constant-impedance loads; faults start at a voltage zero. 22 customers per section (2 drawn + 20), 450 W each at the evening peak. Pole relay: t_open 15 ms (ASSUMED in the RTL), close 10 ms (ASSUMED). The LOCKOUT reaches the pole below 3.293 ms after it is sent and its TxDone comes 3.204 ms after it is sent (both calculated from the measured 7.586 ms round trip and the 64.790 ms retry run). Backup timing for more than two poles was not measured: with the chip\'s wiring every pole with a pole below has 471 ms, so all BLOCKED poles above a stuck one trip together. Restoration (vision): 2 s to decide, tie switch 1 s, control-centre radio 33.7 ms one way; crew 30 min drive + 90 min repair; transformer 6 h. Fuse-only street: lineman 30 min + 20 min patrol per section + repair + 10 min fuse. Day curve and tariff are examples. A real feeder needs a protection coordination study.');
