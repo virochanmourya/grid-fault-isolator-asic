@@ -175,12 +175,13 @@ As built (11 Dec 2026): **option 2** below. The full lead list with colours: [Ba
 map](../hardware/wiring/basys_pcb_map_light.png) and [WIRING.md, step 1](../hardware/wiring/WIRING.md#step-1-radio-links-to-the-basys-3-boards).
 
 1. **Board A Ra-02 to Pmod JB.** Two ways were considered.
-   - **Option 1: use the same harness as board B** (the wiring of the 26-30 Nov bench runs, `sim/results/`).
+   - **Option 1: use the same harness as board B.**
      - Take the Ra-02 breakout out of the PCB's LoRa sockets and wire it with 8 jumpers to board A's JB:
        NSS → JB1, MOSI → JB2, SCK → JB4, MISO → JB7, RESET → JB9, DIO0 → JB10, GND → JB5, 3.3 V → JB6.
      - Advantages: it does not need the PCB's 5 V input or the HW-122 regulator, and it avoids reading
        ESP32-dock pin numbers.
    - **Option 2 (as built): leave the breakout in the PCB socket and wire from the ESP32 dock sockets (no ESP32).**
+     - This is the as-built wiring, used for every bench run (26-30 Nov and the demo).
      - Wires: J_ESP_J3.8 → JB1 (NSS), J_ESP_J3.1 → JB2 (MOSI), J_ESP_J3.7 → JB4 (SCK), J_ESP_J3.6 → JB7 (MISO),
        J_ESP_J2.11 → JB9 (RESET), J_ESP_J2.9 → JB10 (DIO0).
      - No power wires: the radio then runs from the PCB's +3V3_RF, so the PCB 5 V input must be on. GND is

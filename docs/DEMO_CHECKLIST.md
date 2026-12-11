@@ -10,7 +10,9 @@ The demo results go into sim/results/hw_demo_<stamp>.md and are HW-MEASURED only
 
 1. No soak or other bring-up script running (the demo replaces the bring-up bitstream).
 2. Relay side safe: PCB on the 12 V bench supply with the lamp load, NO mains. Teensy powered only for step 6.
-3. Wiring (unchanged): A JC1 -> A JC2 and B JC2; GND between A and B (JC5). Board A radio on JB, board B on JA.
+3. Wiring (unchanged): A JC1 -> A JC2 and B JC2; GND between A and B (JC5). Board A radio on JB, board B on JA
+   (board A's radio is docked on the PCB, reached through its Pmod JB leads: [reading the hardware
+   logs](VERIFICATION.md#reading-the-hardware-logs)).
 4. **Restart hw_server before programming** (a long-running hw_server lost board A's JTAG on 27 Nov):
    `pkill -x hw_server` (exact process name; program.tcl starts a fresh one).
 
@@ -90,7 +92,8 @@ microseconds, not the field skew. Simulated first: sim/results/sensed_tb_G1.txt,
    for the login screen and hw_server cannot open its JTAG). `pkill -x hw_server`, md5 of both demo bitstreams
    (2465113d A / aebbc12b B), program A and B (section 1).
 2. Wiring as on 30 Nov: A Ra-02 on JB, PCB on JA (JA3 = Teensy TX1, JA8 = relay gate); B Ra-02 on JA; A JC1 ->
-   breadboard -> A JC2 and B JC2; GND A JC5 - B JC5. Antennas on both.
+   breadboard -> A JC2 and B JC2; GND A JC5 - B JC5. Antennas on both. ("A Ra-02 on JB": board A's docked radio
+   through its Pmod JB leads, see [reading the hardware logs](VERIFICATION.md#reading-the-hardware-logs).)
 3. 12 V AC from the transformer to the PCB. DC does not work for this demo: the CTs give nothing on DC and the core
    reads under-voltage, so A's relay never closes with SW13 = 0.
 4. Load board: S4 = S5 = METER, CT leads 3 turns, S1 OFF, S2 ON, S3 OFF, PB1 / PB2 released. The lamp LP1 is outside

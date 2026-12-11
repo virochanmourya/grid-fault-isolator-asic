@@ -7,7 +7,7 @@ currents through board A's metering PCB: through the real current transformers (
 > transformer's 230 V primary joints insulated (heat-shrink / tape), the transformer fixed to the bench, fused, and
 > fed from a switched socket; the operator confirms the insulation first. Hands off the load board while an overload
 > or a short is on (the 50 W resistors get hot). Spare T2.5 A fuse at hand; switched socket OFF before any rewiring.
-> No laptop USB on the Teensy during the tests. Source: [DEMO_CHECKLIST.md lines 76-85](../../docs/DEMO_CHECKLIST.md).
+> No laptop USB on the Teensy during the tests. Source: [DEMO_CHECKLIST.md lines 78-87](../../docs/DEMO_CHECKLIST.md).
 
 ## What is on it
 
@@ -43,7 +43,7 @@ sheet is not included here.
 ## Switch settings per test
 
 Base setting for every sensed test: S4 = S5 = METER, CT leads 3 turns, S1 OFF, S2 ON, S3 OFF, PB1 / PB2 released
-(DEMO_CHECKLIST.md line 96). The injected-fault cases 1-4 do not use the load board: they ran from a 12 V bench supply
+(DEMO_CHECKLIST.md line 99). The injected-fault cases 1-4 do not use the load board: they ran from a 12 V bench supply
 with the lamp on the relay (FPGA_GUIDE.md section 6.4).
 
 | Test | Switches | Expected |

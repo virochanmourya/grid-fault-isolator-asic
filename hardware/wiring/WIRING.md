@@ -59,7 +59,7 @@ All 200 pads and their nets: [`docs/assets/src/data/pcb_pins.csv`](../../docs/as
 
 > **Safety.** 12 V AC only: mains never reaches the PCB. Make every connection with the switched socket OFF and the
 > 5 V adapter unplugged. The transformer's 230 V side must be insulated, fixed to the bench and fused before any AC goes
-> on (CHECKLIST lines 76-85; [load board](../load_board/LOAD_BOARD.md)).
+> on (CHECKLIST lines 78-87; [load board](../load_board/LOAD_BOARD.md)).
 
 ## 1. Fit the parts
 
@@ -244,7 +244,7 @@ the FPGA drives JA8 high (lamp ON).
 
 Use only the isolated 230 V → 12 V AC transformer, never mains. DC does not work for the sensed tests: the CTs give
 nothing on DC (GUIDE section 6.4). F2: T2.5 A time-lag fuse (5x20 mm) in a 6.3 A / 250 V-rated BLX-A holder
-(CHECKLIST lines 82-84).
+(CHECKLIST lines 84-86).
 
 ### Step 7: 5 V adapter (J_EXT_DC1)
 
@@ -253,7 +253,7 @@ nothing on DC (GUIDE section 6.4). F2: T2.5 A time-lag fuse (5x20 mm) in a 6.3 A
 | 1 (square) | +5V_EXT | D2 → D3 → +5V_IN |
 | 2 | GND | |
 
-This is the PCB's only supply. No laptop USB on the Teensy: its VUSB pad is not cut (CHECKLIST line 85).
+This is the PCB's only supply. No laptop USB on the Teensy: its VUSB pad is not cut (CHECKLIST line 87).
 
 | Rail | Comes from | Feeds |
 |---|---|---|
@@ -273,11 +273,11 @@ Board unpowered, socket OFF:
       J_LORA_L1 / J_LORA_R1 with its pin 1 (square pads, GND) in pin 1 of each socket, antenna on; no ESP32.
 - [ ] Continuity: J_PMOD_TOP1.3 to Teensy TX1 through R_JA13; J_PMOD_BOT1.2 to Q1's gate through R_JA16 and R_G1;
       J_PMOD_TOP1.5 and J_PMOD_BOT1.5 to GND; each dock pin of step 1 to its LoRa-socket pin. The netlist is the logical one, so check the copper by continuity
-      (PINMAP lines 204-205).
+      (PINMAP lines 205-206).
 - [ ] No short between +5V_EXT and GND, or between the two 12 V terminals.
 - [ ] SCT013_L1: white lead on pin 1, red on pin 2; SCT013_N1: red lead on pin 1, white on pin 2 (the red leads side by
       side); load wire 3 turns through each CT, same direction for both.
-- [ ] Load board base setting: S4 = S5 = METER, S1 OFF, S2 ON, S3 OFF, PB1 / PB2 released (CHECKLIST line 96).
+- [ ] Load board base setting: S4 = S5 = METER, S1 OFF, S2 ON, S3 OFF, PB1 / PB2 released (CHECKLIST line 99).
 - [ ] No laptop USB on the Teensy.
 
 First power-up of a new board: 5 V only and current-limited, with no AC and no Basys. Measure +5V_RELAY and the 3.3 V

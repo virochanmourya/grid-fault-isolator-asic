@@ -61,19 +61,19 @@ is docked. CT leads: SCT013_L1 white on pin 1, red on pin 2; SCT013_N1 red on pi
    hole inside its pad, no tracks cut by the milling. With a multimeter, check the 5 V input, the relay rail and GND
    for shorts, and that each Pmod JA pin reaches the net in [WIRING.md](wiring/WIRING.md#step-3-pcb-to-board-a-pmod-ja).
    The netlist is the logical one, not read from the copper, so check the copper by continuity
-   ([BOARD_A_PINMAP.md lines 204-205](../docs/BOARD_A_PINMAP.md)).
+   ([BOARD_A_PINMAP.md lines 205-206](../docs/BOARD_A_PINMAP.md)).
 2. **Rails:** with only the 5 V adapter connected (no AC, no Basys), measure the relay rail +5V_RELAY after D4 and the
    3.3 V rail. Expect a little under 5 V on +5V_RELAY: it comes through a Schottky diode
    ([WIRING.md, step 7](wiring/WIRING.md#step-7-5-v-adapter-j_ext_dc1)).
 3. **Power-up order** for a session: desktop login first, then the boards' USB; program both boards; check the radio;
    then the 12 V supply or the switched AC socket ([FPGA_GUIDE.md section 7](../docs/FPGA_GUIDE.md#7-power-up-order)).
-   No laptop USB on the Teensy ([DEMO_CHECKLIST.md line 85](../docs/DEMO_CHECKLIST.md)).
+   No laptop USB on the Teensy ([DEMO_CHECKLIST.md line 87](../docs/DEMO_CHECKLIST.md)).
 4. **JA8 relay-gate check:** the bring-up build leaves Pmod JA unconstrained, so it never drives the relay gate; the
    pull-down R_GPD1 (1 kΩ as built) keeps Q1 off ([BOARD_A_PINMAP.md lines 80-81](../docs/BOARD_A_PINMAP.md)). With the demo build the
    relay is open after programming (lamp OFF) and closes at the first rearm, BTNU
    ([FPGA_GUIDE.md section 7](../docs/FPGA_GUIDE.md#7-power-up-order)).
 5. **Radio check:** program the bring-up build on both boards, check RegVersion = 0x12 on the display or the V line,
-   then run `python3 tools/bringup.py all` ([BOARD_A_PINMAP.md lines 196-200](../docs/BOARD_A_PINMAP.md)). In the
+   then run `python3 tools/bringup.py all` ([BOARD_A_PINMAP.md lines 197-201](../docs/BOARD_A_PINMAP.md)). In the
    demo build, LD8 (radio OK) must be on for both boards ([FPGA_GUIDE.md section 7](../docs/FPGA_GUIDE.md#7-power-up-order)).
 
 ## Lessons learned
@@ -85,7 +85,7 @@ is docked. CT leads: SCT013_L1 white on pin 1, red on pin 2; SCT013_N1 red on pi
 - **One 5 V supply.** The Teensy's USB 5 V must not reach the board's 5 V rails, and its VUSB pad is not cut. Schottky
   diodes separate the rails (D_TNSY2 into the Teensy's VIN, D4 into the relay rail), the board is fed from one
   external 5 V adapter, and the Teensy is never on a laptop's USB during the tests
-  ([WIRING.md, step 7](wiring/WIRING.md#step-7-5-v-adapter-j_ext_dc1)); [DEMO_CHECKLIST.md line 85](../docs/DEMO_CHECKLIST.md)).
+  ([WIRING.md, step 7](wiring/WIRING.md#step-7-5-v-adapter-j_ext_dc1)); [DEMO_CHECKLIST.md line 87](../docs/DEMO_CHECKLIST.md)).
 - **VBIAS ripple.** With 10 µF on VBIAS, the 50 Hz ripple from the voltage divider showed up on both CT channels as
   a false current. C_BIAS4 = 470 µF removes it; the Teensy waits 2 s after boot for VBIAS to settle before sending
   frames ([teensy_frontend.ino lines 76-79](../firmware/teensy/teensy_frontend/teensy_frontend.ino)).

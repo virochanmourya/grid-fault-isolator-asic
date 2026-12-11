@@ -79,6 +79,8 @@ Every trial passed.
 The 2 h soak ran on the shipped bring-up bitstreams: 141 cycles of 200 frames per channel and direction. The FSK
 protection channel lost nothing (0 of 28 200 frames each way); LoRa SF7 lost 0.057 % and 0.124 %, with no radio
 re-initialisation. Result file: [`hw_soak_20261127_1459.md`](../sim/results/hw_soak_20261127_1459.md).
+"Ra-02 on JB" in the bench logs means board A's docked radio reached through its Pmod JB leads:
+[reading the hardware logs](VERIFICATION.md#reading-the-hardware-logs).
 
 ## Limits of the bench
 

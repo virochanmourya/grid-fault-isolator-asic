@@ -8,6 +8,16 @@ Labels: **HW-MEASURED** (board counters / instruments), **HW-OBSERVED** (operato
 
 Sections: [Hardware tests](#hardware-tests) · [Radio soak](#radio-soak) · [RTL simulation](#rtl-simulation) · [FPGA builds](#fpga-builds) · [Chip sign-off](#chip-sign-off) · [Gate-level simulation](#gate-level-simulation) · [eFuse ID bank](#efuse-id-bank) · [Silicon](#silicon) · [Limitations](#limitations)
 
+### Reading the hardware logs
+
+"Ra-02 on JB" / "jumpers on JB" in [`hw_bringup_20261126_summary.md`](../sim/results/hw_bringup_20261126_summary.md),
+[`hw_soak_20261127_0342.md`](../sim/results/hw_soak_20261127_0342.md) and
+[`hw_verify_20261130_summary.md`](../sim/results/hw_verify_20261130_summary.md) is bench shorthand. Board A's Ra-02 was
+docked on the PCB (J_LORA_L1/R1, 3.3 V from the HW-122 module) throughout, and six Pmod JB leads went to the ESP32 dock
+sockets, which the PCB tracks to the radio. JB carried no 3.3 V or GND lead: "3.3 V, GND" in the 03:42 checklist means
+the radio's supply and ground on the PCB. Wiring: [WIRING.md, step 1](../hardware/wiring/WIRING.md#step-1-radio-links-to-the-basys-3-boards)
+and the [Basys 3 → PCB map](../hardware/wiring/basys_pcb_map_light.png).
+
 ## Hardware tests
 
 On the two Basys 3 boards with SX1278 radios; board A with the metering PCB.
