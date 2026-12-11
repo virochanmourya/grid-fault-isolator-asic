@@ -14,7 +14,7 @@ that licence; the licences above cover only the original work in this repository
 The chip was produced with the LibreLane flow (Apache License 2.0); the FPGA bitstreams and reports with AMD Vivado.
 Neither tool is included here.
 
-The 3D model of the metering PCB (hardware/3d/pcb.step, pcb.glb, pcb.stl, hardware/3d/blender/, docs/pcb3d/pcb.glb)
+The 3D model of the metering PCB (hardware/3d/pcb.step, pcb.stl, hardware/3d/blender/, docs/pcb3d/pcb.glb)
 and its renders (docs/assets/pcb_3d_*.png, docs/assets/pcb_3d_turntable*.gif, docs/pcb3d/*.jpg) contain geometry generated from 3D models of the KiCad
 library (kicad-packages3D for KiCad 10, commit 52b42dcd8b733a0ac3f1630343058f235e93a3bb), licensed under the Creative
 Commons CC-BY-SA 4.0 licence with this exception: "To the extent that the creation of electronic designs that use 'Licensed Material' can be considered to be 'Adapted Material', then the copyright holder waives article 3 of the license with respect to these designs and any generated files which use data provided as part of the 'Licensed Material'."

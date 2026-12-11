@@ -233,7 +233,7 @@ def viewer():
     # poster, shown while the GLB loads (no label: the page says it is a 3D model)
     hero.resize((1200, round(hero.height * 1200 / hero.width)), Image.LANCZOS).save(
         os.path.join(VIEWER, "poster.jpg"), quality=82, optimize=True, progressive=True)
-    K.viewer(glb_src=None)
+    K.viewer()
     for f in ("pcb.glb", "poster.jpg", "og.jpg", "index.html"):
         print(f"  docs/pcb3d/{f:12s} {os.path.getsize(os.path.join(VIEWER, f)) / 1e6:.2f} MB")
 

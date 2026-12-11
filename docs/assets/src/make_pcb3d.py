@@ -1,10 +1,9 @@
-"""3D model of the metering PCB (board A): KiCad board, STEP / GLB / STL, renders, annotated image, turntable and the
-interactive viewer. Everything is generated from the same verified data as the assembly drawing (make_assembly.py):
+"""3D model of the metering PCB (board A): KiCad board, STEP / STL, the top view and annotated image, and the
+interactive viewer's page. Everything is generated from the same verified data as the assembly drawing (make_assembly.py):
 pad positions from the drill and copper files, part-to-pad map (data/pcb_pins.csv), the as-built values (AS_BUILT).
 
-    python3 docs/assets/src/make_pcb3d.py build       board + STEP / GLB / STL        (needs the KiCad 10 Flatpak)
-    python3 docs/assets/src/make_pcb3d.py render      stills (hero, top, close-up, annotated)
-    python3 docs/assets/src/make_pcb3d.py turntable   GIF (docs/assets) + MP4 (.notes/, not committed)
+    python3 docs/assets/src/make_pcb3d.py build       board + STEP / STL                (needs the KiCad 10 Flatpak)
+    python3 docs/assets/src/make_pcb3d.py render      stills (top view, annotated)
     python3 docs/assets/src/make_pcb3d.py viewer      docs/pcb3d/index.html (the GLB is made by make_pcb3d_blender.py)
     python3 docs/assets/src/make_pcb3d.py check       overlay on the parts-side drawing, bands, labels, collisions
     python3 docs/assets/src/make_pcb3d.py all
@@ -13,7 +12,7 @@ KiCad runs in its Flatpak (org.kicad.KiCad, 10.x): pcbnew Python for the board (
 the exports and the ray-traced renders. Library 3D models are referenced, not copied (${KICAD10_3DMODEL_DIR}); the
 models the library has no match for are written by pcb3d/models.py into hardware/3d/models/.
 """
-import json, math, os, re, shutil, subprocess, sys
+import json, math, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -508,9 +507,8 @@ def build():
           f"kicad-cli pcb export glb -f {common} --include-silkscreen -o '{BUILD}/pcb_raw.glb' pcb.kicad_pcb && "
           f"kicad-cli pcb export glb -f --subst-models -o '{BUILD}/pcb_nosilk.glb' pcb.kicad_pcb")
     import glb_pack
-    glb_pack.pack(os.path.join(BUILD, "pcb_raw.glb"), os.path.join(OUT3D, "pcb.glb"))
     glb_pack.pack(os.path.join(BUILD, "pcb_nosilk.glb"), None, stl=os.path.join(OUT3D, "pcb.stl"))   # board + parts
-    for f in ("pcb.kicad_pcb", "pcb.kicad_pro", "pcb.step", "pcb.glb", "pcb.stl"):
+    for f in ("pcb.kicad_pcb", "pcb.kicad_pro", "pcb.step", "pcb.stl"):
         print(f"{f:16s} {os.path.getsize(os.path.join(OUT3D, f)) / 1e6:7.2f} MB")
     readme_sizes()
 
@@ -521,7 +519,7 @@ def readme_sizes():
     s = open(p).read()
     mb = lambda *f: f"{sum(os.path.getsize(os.path.join(OUT3D, x)) for x in f) / 1e6:.1f} MB"
     for first, size in (("[pcb.kicad_pcb]", mb("pcb.kicad_pcb", "pcb.kicad_pro")), ("[pcb.step]", mb("pcb.step")),
-                        ("[pcb.glb]", mb("pcb.glb")), ("[pcb.stl]", mb("pcb.stl"))):
+                        ("[pcb.stl]", mb("pcb.stl"))):
         s = re.sub(r"(\| " + re.escape(first) + r"[^\n]*\| )[^|\n]*( \|)\n", lambda m: m.group(1) + size + m.group(2) + "\n", s)
     open(p, "w").write(s)
 
@@ -529,49 +527,6 @@ def readme_sizes():
 # ------------------------------------------------------------------ renders (kicad-cli ray tracer)
 
 RENDER = "--use-board-stackup-colors --quality high"
-TT_FRAMES, TT_TILT, TT_ZOOM = 168, -60, 0.9          # 7 s at 24 fps (MP4); every 2nd frame for the 12 fps GIF
-
-
-def turntable_frames():
-    d = os.path.join(BUILD, "turntable")
-    os.makedirs(d, exist_ok=True)
-    step = 360 / TT_FRAMES
-    loop = (f"for i in $(seq 0 {TT_FRAMES - 1}); do z=$(awk -v i=$i 'BEGIN{{printf \"%.3f\", -i*{step}}}'); "
-            f"f=$(printf '{d}/f%03d.png' $i); [ -s $f ] || kicad-cli pcb render {RENDER} --perspective --floor -w 1440 -h 960 "
-            f"--rotate \"{TT_TILT},0,$z\" --zoom {TT_ZOOM} -o $f pcb.kicad_pcb > /dev/null; done")
-    kicad(f"cd '{OUT3D}' && {loop}", timeout=7200)
-    print("turntable frames:", len([f for f in os.listdir(d) if f.endswith(".png")]))
-
-
-def turntable():
-    """docs/assets/pcb_3d_turntable_kicad.gif (12 fps, 7 s, 720 px) and .notes/pcb3d/pcb_3d_turntable_kicad.mp4 (24 fps;
-    not committed) from the frames of turntable_frames(), each labelled as a render."""
-    src = os.path.join(BUILD, "turntable")
-    comp = os.path.join(BUILD, "turntable_comp")
-    os.makedirs(comp, exist_ok=True)
-    frames = sorted(f for f in os.listdir(src) if f.endswith(".png"))
-    if len(frames) != TT_FRAMES: sys.exit(f"{len(frames)} turntable frames, want {TT_FRAMES}: run 'frames' first")
-    W, H = 1440, 960
-    ft, fl = font(600, 34), font(500, 26)
-    for f in frames:
-        im = Image.open(os.path.join(src, f)).convert("RGBA")
-        c = Image.new("RGBA", (W, H), hexrgb(style.BG) + (255,))
-        c.alpha_composite(im, ((W - im.width) // 2, (H - im.height) // 2 + 20))
-        d = ImageDraw.Draw(c)
-        d.text((36, 26), "Metering PCB (board A), as built", font=ft, fill=hexrgb(style.TEXT))
-        d.text((W - 36 - d.textlength(LABEL, font=fl), H - 52), LABEL, font=fl, fill=hexrgb(style.MUTED))
-        c.convert("RGB").save(os.path.join(comp, f))
-    gif = os.path.join(ASSETS, "pcb_3d_turntable_kicad.gif")
-    mp4 = os.path.join(ROOT, ".notes/pcb3d/pcb_3d_turntable_kicad.mp4")
-    pat = os.path.join(comp, "f%03d.png")
-    kicad(f"ffmpeg -y -loglevel error -framerate 24 -i '{pat}' -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p "
-          f"-movflags +faststart '{mp4}'")
-    for width, colours in ((720, 256), (640, 192), (600, 128)):
-        kicad(f"ffmpeg -y -loglevel error -framerate 24 -i '{pat}' -vf \"select='not(mod(n\\,2))',setpts=N/12/TB,"
-              f"scale={width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors={colours}:stats_mode=diff[p];"
-              f"[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle\" -r 12 -loop 0 '{gif}'")
-        if os.path.getsize(gif) < 8e6: break
-    for f in (gif, mp4): print(f"{os.path.relpath(f, ROOT):36s} {os.path.getsize(f) / 1e6:.2f} MB")
 
 
 # ------------------------------------------------------------------ figures (the README's dark card style)
@@ -626,11 +581,6 @@ def render(name, args, w, h):
     return Image.open(out).convert("RGBA")
 
 
-def crop_alpha(im, pad=0):
-    x0, y0, x1, y1 = im.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
-    return im.crop((max(0, x0 - pad), max(0, y0 - pad), min(im.width, x1 + pad), min(im.height, y1 + pad)))
-
-
 TOP_W, TOP_H = 2600, 2000            # orthographic top view; the board is 130 x 100 mm
 
 
@@ -652,23 +602,14 @@ def top_render():
 
 
 def stills():
-    hero = render("hero_raw.png", "--perspective --floor --rotate '-52,0,-28' --zoom 1.06", 2600, 1640)
-    hero = crop_alpha(hero, 40)
-    card(hero, "Metering PCB (board A): the board as built, in 3D",
-         "130 × 100 mm, 1.6 mm FR4, copper on the bottom; every part on its own pads, with the values as fitted",
-         os.path.join(ASSETS, "pcb_3d_hero_kicad.png"))
     im, (ox, oy, s) = top_render()
     pad = 30
     top = im.crop((int(ox - pad), int(oy - pad), int(ox + BW * s + pad), int(oy + BH * s + pad)))
     card(top, "Metering PCB (board A): parts side, top view",
          "Reference and fitted value next to every part (labels added for the render: the milled board has none)",
          os.path.join(ASSETS, "pcb_3d_top_kicad.png"))
-    cu = render("closeup_raw.png", "--perspective --floor --rotate '-35,0,-10' --zoom 1.85 --pivot '-3.2,2.6,0'", 2600, 1640)
-    card(cu, "Relay driver close-up: Q1 IRLZ44N, K1 relay, D_FLY1 flyback diode",
-         "JA8 → R_JA16 → R_G1 100 Ω → Q1 gate (R_GPD1 1 kΩ pull-down); Q1 switches K1's coil; F2 T2.5 A on the line side",
-         os.path.join(ASSETS, "pcb_3d_relay_driver_kicad.png"))
     annotate((im, (ox, oy, s)))           # pcb_3d_annotated_kicad.png
-    for f in ("pcb_3d_hero_kicad.png", "pcb_3d_top_kicad.png", "pcb_3d_relay_driver_kicad.png"):
+    for f in ("pcb_3d_top_kicad.png",):
         q = os.path.join(ASSETS, f); print(f"{f:26s} {Image.open(q).size} {os.path.getsize(q) / 1e6:.2f} MB")
 
 
@@ -919,13 +860,11 @@ def extra_hotspots():
     return out
 
 
-def viewer(glb_src=os.path.join(OUT3D, "pcb.glb")):
-    """docs/pcb3d/index.html (and the GLB, unless glb_src is None: make_pcb3d_blender.py writes the Blender one, with
-    the ceramic capacitors raised, so the hotspots follow them)."""
+def viewer():
+    """docs/pcb3d/index.html. The GLB is the Blender one (make_pcb3d_blender.py writes it), with the ceramic capacitors
+    raised, so the hotspots follow them."""
     os.makedirs(VIEWER, exist_ok=True)
-    if glb_src:
-        shutil.copyfile(glb_src, os.path.join(VIEWER, "pcb.glb"))
-    data = hotspot_data(None if glb_src else BLENDER_LIFT)
+    data = hotspot_data(BLENDER_LIFT)
     legend = "".join(f'<button class="chip on" type="button" data-k="{k}" aria-pressed="true"><i style="background:{c}"></i>{t}</button>'
                      for k, t, c in LEGEND)
     hs = "".join(f'<button class="hs" type="button" slot="hotspot-{re.sub(r"[^A-Za-z0-9_-]", "_", d["ref"])}" data-position="{d["pos"][0]}m {d["pos"][1]}m {d["pos"][2]}m" '
@@ -1375,10 +1314,8 @@ if __name__ == "__main__":
     steps = sys.argv[1:] or ["all"]
     for s in steps:
         if s in ("build", "all"): build()
-        if s in ("frames", "all"): turntable_frames()
-        if s in ("turntable", "all"): turntable()
         if s in ("render", "all"): stills()
         if s in ("annotate",): annotate()
-        if s in ("viewer", "all"): viewer(glb_src=None)    # the page only: the GLB is the Blender one (make_pcb3d_blender.py)
+        if s in ("viewer", "all"): viewer()    # the page only: the GLB is the Blender one (make_pcb3d_blender.py)
         if s in ("silk", "check", "all"): silk_check()
         if s in ("check", "all"): check_silk(); check_bands(); check_overlay()

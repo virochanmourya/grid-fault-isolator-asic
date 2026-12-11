@@ -40,3 +40,7 @@ fp-info-cache
 *.blend1
 # pcb2blender importer's unpacked .pcb3d (made when the scene is built)
 hardware/3d/blender/pcb/
+# editor / OS / Blender temp files
+*.swp
+.DS_Store
+*.blend@
