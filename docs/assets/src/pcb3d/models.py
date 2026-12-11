@@ -27,7 +27,10 @@ APPROX = {
                             "regulator, two capacitors and the LED; outline approximated from the header positions",
     "Fuseholder_BLX-A_5x20_open": "BLX-A body 25.8 x 9.3 x 10.7 mm from the Selittel drawing; lid shown open so the "
                                    "glass fuse is visible; inner shape simplified",
-    "Jumper_Shunt_2.54mm": "generic closed-top 2.54 mm shunt",
+    "Jumper_Shunt_2.54mm": "generic closed-top 2.54 mm shunt, black",
+    "Module_Ra-02_breakout": "Ra-02 breakout (blue, 27.8 x 20.4 mm, 2 x 8 pins at 2.54 mm, rows 25.4 mm apart) measured "
+                             "from a photo at the pin pitch; Ra-02 can about 17.5 x 16 mm, its IPEX connector at the "
+                             "pin-1 corner; the 433 MHz spring antenna on the IPEX drawn as a simple coil",
     "Wire_W1": "insulated wire on the copper side, colour assumed",
     "Wire_W2": "insulated wire on the copper side, colour assumed",
 }
@@ -162,8 +165,43 @@ def header_spacers(s, pts, z0=8.5, z1=11.0):
 def shunt(path):
     """Closed-top 2.54 mm jumper shunt over pins at x = 0 and x = 2.54, sitting on the header's 2.5 mm spacer."""
     s = Step("Jumper_Shunt_2.54mm")
-    s.box((-1.25, -1.25, 2.5), (3.79, 1.25, 8.5), (0.75, 0.12, 0.1))
+    s.box((-1.25, -1.25, 2.5), (3.79, 1.25, 8.5), BLACK_PLASTIC)                             # standard black shunt
     s.write(path)
+
+
+RA02_BOARD = (20.4, 27.8, 1.6)      # breakout: along the pin rows (x), across them (y), thickness (mm)
+RA02_Z0 = 8.5 + 2.5                 # its underside: socket (8.5 mm) + the pin header's spacer (2.5 mm)
+RA02_CAN = (-7.7, -7.8, 9.76, 8.07)  # the Ra-02 can, x0 y0 x1 y1 in the module frame (notched at the IPEX corner)
+RA02_NOTCH = (5.5, 2.8)             # the can's notch: x > 5.5 and y > 2.8 (the IPEX sits in it)
+RA02_IPEX = (7.38, 5.16)
+RA02_ANT_H = 20.0                   # spring antenna length above the IPEX plug
+
+
+def ra02(path, pins):
+    """The Ra-02 breakout docked in the LoRa sockets. Module frame: origin = the middle of the 16 pins, x along the
+    pin rows (pin 1 at +x), y across them (J_LORA_L1's row at +y), z up from the PCB's top. pins: (x, y) of the 16
+    pins in that frame. Photo coordinates (the breakout upright, pin 1 at the top) map as: up -> +x, left -> +y."""
+    s = Step("Module_Ra-02_breakout")
+    header_spacers(s, pins)
+    L, W, t = RA02_BOARD
+    z = RA02_Z0
+    s.box((-L / 2, -W / 2, z), (L / 2, W / 2, z + t), (0.1, 0.3, 0.75))                    # blue breakout PCB
+    z += t
+    x0, y0, x1, y1 = RA02_CAN
+    nx, ny = RA02_NOTCH
+    s.box((x0 - 0.3, y0 - 0.3, z), (x1 + 0.3, y1 + 0.3, z + 0.8), (0.06, 0.2, 0.1))        # Ra-02 module PCB
+    zc = z + 0.8
+    s.box((x0, y0, zc), (nx, y1, zc + 2.0), (0.16, 0.16, 0.17))                             # the can, notched
+    s.box((nx, y0, zc), (x1, ny, zc + 2.0), (0.16, 0.16, 0.17))
+    ix, iy = RA02_IPEX
+    s.box((ix - 1.3, iy - 1.3, zc), (ix + 1.3, iy + 1.3, zc + 0.35), (0.85, 0.7, 0.3))       # IPEX base
+    s.cylinder((ix, iy, zc), (0, 0, 1), 1.0, 1.25, (0.78, 0.78, 0.8))
+    s.cylinder((ix, iy, zc + 1.25), (0, 0, 1), 1.1, 1.0, BLACK_PLASTIC)                     # U.FL plug
+    s.cylinder((ix, iy, zc + 2.25), (0, 0, 1), 2.5, RA02_ANT_H, (0.78, 0.5, 0.25))          # spring antenna (envelope)
+    for yy in (2.78, -1.35):                                                                # C2, C1
+        s.box((-9.5, yy - 0.65, z), (-8.2, yy + 0.65, z + 0.6), (0.7, 0.6, 0.45))
+    s.write(path)
+    return zc + 2.25 + RA02_ANT_H
 
 
 def wire(path, name, pts, colour=(0.85, 0.15, 0.15)):

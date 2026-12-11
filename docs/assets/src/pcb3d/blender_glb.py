@@ -5,8 +5,8 @@
 glTF carries only metallic-roughness materials, so the scene's procedural shaders are baked down first:
 - the board (blender_look.board_material) is split into its top, bottom and edge faces, with textures made from the
   scene's board masks (packed in the .blend) in the scene's colours: the top is the bare FR4 with the milled grooves
-  showing faintly through; the bottom is the isolation-milled copper (lightly oxidised, metallic) with the grooves
-  down to the laminate and the rosin flux round some joints; the edges FR4;
+  showing faintly through (or, with the scene's see-through option 'net', the traces); the bottom is the
+  isolation-milled copper (clean, metallic) with the grooves down to the laminate; the edges FR4;
 - every part material made by blender_look.surface becomes a flat Principled one from the values it stores
   (gltf_col, gltf_metal, gltf_rough; the fuse's glass is see-through, gltf_alpha); a lead end below the board
   (the cut leads on the copper side) is tin, as in the renders;
@@ -14,8 +14,8 @@ glTF carries only metallic-roughness materials, so the scene's procedural shader
   into the GLB as they are; for WebGL's depth buffer they are lifted 0.04 mm off their surfaces here.
 The scene's render-only changes come along (the ceramic capacitors, the modules' drawn parts, the leads cut); the fuse
 holder's lid is open, as in the KiCad model. The board is placed as in the KiCad GLB (x = board X, glTF z = board Y,
-both in metres from the board's top-left corner, the board's bottom face at y = 0), so the viewer's 65 hotspot
-positions stay valid.
+both in metres from the board's top-left corner, the board's bottom face at y = 0), so the viewer's hotspot
+positions stay valid (the antenna's and the jumper leads' hotspots are placed from the same dimensions).
 """
 import math
 import os
@@ -53,13 +53,29 @@ pivot.location = (0.065, -0.05, 0.0008)
 bpy.context.view_layer.update()
 pcb = bpy.data.objects["PCB_pcb"]
 
+# the jumper leads to the Basys: in the renders they run on along the floor out of the frame; the viewer has no floor,
+# so each lead is cut 18 mm past the board's edge (its plug, the arc over the edge and the start of the drop stay)
+import bmesh                                                              # noqa: E402
+inv = pcb.matrix_world.inverted()
+n_cut = 0
+for o in bpy.data.objects:
+    if o.type == "MESH" and o.name.startswith("Lead wire"):
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        far = [v for v in bm.verts if (lambda q: abs(q.x) > 0.065 + 0.018 or abs(q.y) > 0.050 + 0.018)(
+            inv @ (o.matrix_world @ v.co))]
+        bmesh.ops.delete(bm, geom=far, context="VERTS")
+        bm.to_mesh(o.data); bm.free()
+        n_cut += 1
+print("GLB leads cut at the board edge + 18 mm:", n_cut)
+
 # ------------------------------------------------------------------ board textures from the scene's masks
 mimg = bpy.data.images["board_masks"]
 w, h = mimg.size
 px = np.empty(w * h * 4, np.float32)
 mimg.pixels.foreach_get(px)
 mk = px.reshape(h, w, 4)                                                 # bottom row first (Blender order)
-cu, shown, flux = mk[..., 0], mk[..., 1], mk[..., 2]
+cu, shown, netb = mk[..., 0], mk[..., 1], mk[..., 2]
 del px
 fr4_node = pcb.data.materials[0].node_tree.nodes["FR4"]
 fr4 = np.array(fr4_node.outputs[0].default_value[:3], np.float32)
@@ -80,20 +96,20 @@ lum = (base * np.array([0.2126, 0.7152, 0.0722], np.float32)).sum(-1, keepdims=T
 light = (lum + (base - lum) * 0.85) * 1.13                               # over a groove (no copper behind): lighter
 g = ((1 - shown) * 0.55)[..., None]
 top_rgb = base * (1 - g) + light * g
+bn = pcb.data.materials[0].node_tree.nodes
+if bn["See-through net"].outputs[0].default_value > 0.5:                  # the traces a little darker, more saturated
+    k = netb[..., None] * bn["See-through strength"].outputs[0].default_value / 0.12
+    blum = (top_rgb * np.array([0.2126, 0.7152, 0.0722], np.float32)).sum(-1, keepdims=True)
+    dark = (blum + (top_rgb - blum) * 1.15) * 0.88
+    top_rgb = top_rgb * (1 - k) + dark * k                                # on top of the groove look
 
-ox = np.clip((smooth_noise(int(16 * ppm), 2) - 0.42) / 0.30, 0, 1) * 0.8  # oxidised patches (soft, ~25 mm)
-tar = np.clip((smooth_noise(int(4 * ppm), 3) - 0.55) / 0.25, 0, 1) * 0.3
-cu_col = lin(L.COPPER) * (1 - 0.45 * ox[..., None]) + lin(L.COPPER_OX) * (0.45 * ox[..., None])
-cu_col = cu_col * (1 - tar[..., None]) + lin(L.COPPER_TARNISH) * tar[..., None]
-fl = np.clip(flux * 0.7, 0, 1)[..., None]
-cu_col = cu_col * (1 - fl) + (cu_col * 0.55 + lin("#7a4c12") * 0.45) * fl
+cu_col = np.broadcast_to(lin(L.COPPER), base.shape)                      # clean copper, the close-up's material
 milled = base * 0.6 + lin(L.FR4_MILLED) * 0.4
-milled = milled * (1 - fl) + (milled * 0.5 + lin(L.FLUX) * 0.5) * fl
 c = cu[..., None]
 bot_rgb = milled * (1 - c) + cu_col * c
-bot_mr = np.stack([np.zeros_like(cu), 0.8 * (1 - cu) + (0.33 + 0.17 * ox) * cu - 0.15 * flux * cu, cu], -1)
+bot_mr = np.stack([np.zeros_like(cu), 0.8 * (1 - cu) + 0.36 * cu, cu], -1)
 edge_rgb = tuple(float(x) for x in fr4 * 0.88 + np.array([0.25, 0.24, 0.16]) * 0.12)
-del mk, shown, ox, tar, fl, c, v1, base, light, g
+del mk, shown, c, v1, base, light, g
 
 
 def to_file(arr, name, srgb=True, size=TEX, quality=90):
@@ -113,7 +129,7 @@ def to_file(arr, name, srgb=True, size=TEX, quality=90):
 img_top = to_file(top_rgb, "board_top.jpg", size=TEX // 2)              # the grooves only show faintly on top
 img_bot = to_file(bot_rgb, "board_bottom.jpg")                           # 0.2 mm grooves: ~6 px at 4096
 img_bmr = to_file(bot_mr, "board_bottom_mr.png", srgb=False, size=TEX // 2)
-del top_rgb, bot_rgb, bot_mr, cu, flux
+del top_rgb, bot_rgb, bot_mr, cu, netb
 
 
 def principled(name, color=None, metal=0.0, rough=0.5, tex=None, mr=None, alpha=None, tex_alpha=False):

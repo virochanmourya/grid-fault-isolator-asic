@@ -29,6 +29,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from make_diagrams import THEMES                      # noqa: E402
 from make_wiring import check as check_wiring_pins, xdc_pins, RADIO_A, RADIO_B, STROBE, RA_NAME   # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "pcb3d"))
+import leads as LD                                    # noqa: E402  (board A's jumper leads and their colours)
 
 ROOT = os.path.abspath(os.path.join(HERE, "../../.."))
 GERBER = os.path.join(ROOT, "hardware/pcb/gerber/grid_fault_isolator_pcb_")
@@ -73,19 +75,40 @@ AS_BUILT = {                    # ref: (fitted, netlist)
 }
 # Text that must not appear in any output: the netlist values replaced above and the relays of older files.
 STALE = [r"180\s?k", r"22\s?nF", r"R_VDIV1\s+180", r"C_VFILT1\s+22", r"C_BIAS4\s+10\s?[uµ]F", r"R_GPD1\s+10\s?k",
-         r"SRD-05", r"DK2", r"Songle", r"Navinex", r"C_LORA1\s+10", r"R_LORA_RX1\s+220", r"(?i)wire\s+link", r"(?i)to\s+confirm", r"fitted\?"]
+         r"SRD-05", r"DK2", r"Songle", r"Navinex", r"C_LORA1\s+10", r"R_LORA_RX1\s+220", r"(?i)wire\s+link", r"(?i)to\s+confirm", r"fitted\?",
+         # board A as built (11 Dec 2026): the Ra-02 is docked, the ESP32 dock carries the FPGA's jumper leads, and
+         # the fuse is T2.5 A (6.3 A is its holder's rating)
+         r"(?i)(ESP32|LoRa) (dock|sockets?)[,:]? *\(?(empty|unused|EMPTY)", r"(?i)jumper-wired to the FPGA",
+         r"(?i)radio (is )?(jumper-)?wired (straight |directly )?to the (FPGA|Basys)",
+         r"(?i)6\.3\s?A (time-lag |slow-blow )?fuse", r"(?i)fuse,?\s+6\.3\s?A", r"F2\s+6\.3",
+         # the Teensy's analog pins by what they sense, never by a voltage-like "14 V" or VIN (its power pin)
+         r"(?<![\w.])(14 V|15 IA|16 IB)\b", r"(?i)\bV_?IN\b\W{0,3}(\(?pin )?14\b", r"(?i)\bpin 14\W{0,3}\(?V_?IN\b"]
 # Values checked on the real board (10 Dec 2026): each label must read exactly this.
 REQUIRED = {"C1": "100 µF", "C_ESP1": "10 µF", "C6": "100 µF", "C_REL_DEC3": "100 nF", "C_BIAS3": "100 nF",
             "C_BIAS4": "470 µF", "D3": "1N5819"}
 ELECTROLYTIC = {"C1", "C6", "C_BIAS4", "C_ESP1", "C_LORA1"}     # the others are ceramic / film (non-polar)
 NOT_FITTED = {"C_LORA1", "R_LORA_RX1"}
-UNUSED = {"J_ESP_J2", "J_ESP_J3", "C_ESP1", "J_LORA_L1", "J_LORA_R1", "R_LCS1", "R_JA17", "R_JA18", "R_JA11"}
+UNUSED = {"C_ESP1", "R_JA17", "R_JA18", "R_JA11"}      # routed, no signal in the final build (no ESP32; JA1/9/10 open)
+# docked modules besides the Teensy and the HW-122: the Ra-02 breakout in J_LORA_L1 / J_LORA_R1 (owner, 11 Dec 2026)
+RA02_BOX = None                                     # set below from the socket pads
+
+# The Teensy's three analog inputs, named by what they sense (not "14 V", which reads like a voltage; VIN is the
+# Teensy's power pin). Net -> label; check_teensy_adc() traces each CT through the netlist to its pin.
+TEENSY_ADC = {"SIG_V": "pin 14 (A0): V sense", "SIG_IA": "pin 15 (A1): I line", "SIG_IB": "pin 16 (A2): I neutral"}
+TEENSY_ADC_PIN = {"SIG_V": ("J_TNSY_R2", "13"), "SIG_IA": ("J_TNSY_R2", "12"), "SIG_IB": ("J_TNSY_R2", "11")}
 
 # Pmod JA pin -> FPGA pin (Basys 3). JA3/JA8 are checked against board A's demo XDC (ports teensy_rx, relay_en); the
 # others against board B's, where the same Pmod JA pins carry the radio (same board type, same pins).
 PMOD_JA = {"JA1": "J1", "JA2": "L2", "JA3": "J2", "JA4": "G2", "JA7": "H1", "JA8": "K2", "JA9": "H2", "JA10": "G3"}
 PMOD_JA_PORT = {"JA3": ("A", "teensy_rx"), "JA8": ("A", "relay_en"), "JA1": ("B", "ra_nss"), "JA2": ("B", "ra_mosi"),
                 "JA4": ("B", "ra_sck"), "JA7": ("B", "ra_miso"), "JA9": ("B", "ra_nreset"), "JA10": ("B", "ra_dio0")}
+
+
+def ra02_box():
+    """the Ra-02 breakout's outline (board mm): 27.8 x 20.4 mm round its 16 pins in J_LORA_L1 / J_LORA_R1"""
+    pts = [p for r in ("J_LORA_L1", "J_LORA_R1") for p in PADS[r].values()]
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return min(xs) - 1.31, min(ys) - 1.2, max(xs) + 1.31, max(ys) + 1.2
 
 
 def value(ref):
@@ -354,6 +377,25 @@ def check_stale(svg, name):
         if value(ref) != v: sys.exit(f"{ref}: value {value(ref)!r}, board has {v}")
 
 
+def check_teensy_adc():
+    """each analog label sits on its net's Teensy pin, and 'I line' / 'I neutral' are fed by the line / neutral CT:
+    SCT013_x pin 1 -> divider -> filter resistor -> SIG_Ix (walked through two-pin resistors in the netlist)"""
+    for net, (ref, pin) in TEENSY_ADC_PIN.items():
+        if PADS[ref][pin][3] != net: sys.exit(f"Teensy label {TEENSY_ADC[net]!r}: {ref}.{pin} is {PADS[ref][pin][3]}")
+    two = {ref: p for ref, p in PADS.items() if ref.startswith("R_") and len(p) == 2}
+    for ct, want in (("SCT013_L1", "SIG_IA"), ("SCT013_N1", "SIG_IB")):
+        seen, front = {PADS[ct]["1"][3]}, [PADS[ct]["1"][3]]
+        while front:
+            n = front.pop()
+            for ref, p in two.items():
+                nets = [v[3] for v in p.values()]
+                if n in nets:
+                    o = nets[1 - nets.index(n)]
+                    if o not in seen and o not in ("GND", "VBIAS"): seen.add(o); front.append(o)
+        sig = sorted(x for x in seen if x.startswith("SIG_"))
+        if sig != [want]: sys.exit(f"{ct} reaches {sig}, label says {TEENSY_ADC[want]!r}")
+
+
 def check_pmod():
     a, b = xdc_pins("fpga/demo/lora_node_demo_A.xdc"), xdc_pins("fpga/demo/lora_node_demo.xdc")
     for pm, (board, port) in PMOD_JA_PORT.items():
@@ -500,16 +542,17 @@ def board_svg(c, lab=LAB):
         s.append(f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" rx="0.8" fill="{fill}" stroke="{col}" stroke-width="{w}"{d}/>')
 
     # --- docked / unused modules (drawn first, underneath)
-    outline(*around(["J_ESP_J2", "J_ESP_J3"], 2.0, 2.0), c["ghost"], fill=c["ghost_fill"])           # ESP32 dock
-    s.append(T(99.75, 17.6, "ESP32 dock: headers fitted, UNUSED in the final build", lab * 1.1, c["ghost"], 600, "middle"))
-    s.append(T(99.75, 19.8, "leave it empty", lab * 1.1, c["ghost"], 600, "middle"))
-    outline(*around(["J_LORA_L1", "J_LORA_R1"], 1.9, 1.9), c["ghost"], fill=c["ghost_fill"])         # LoRa sockets
-    for i, t in enumerate(["LoRa sockets: EMPTY", "the Ra-02 is wired to", "board A's Pmod JB (1)"]):
-        s.append(T(109.8, 56.6 + i * 1.85, t, lab * 0.95, c["ghost"], 600, "middle"))
+    outline(*around(["J_ESP_J2", "J_ESP_J3"], 2.0, 2.0), c["mod"], w=0.4)                            # ESP32 dock
+    s.append(T(99.75, 17.6, "FPGA link: jumper wires from Basys 3 board A", lab * 1.0, c["mod"], 700, "middle"))
+    s.append(T(99.75, 19.7, "(no ESP32 fitted; the dock's tracks run to the Ra-02)", lab * 0.82, c["mod"], 600, "middle"))
+    rx0, ry0, rx1, ry1 = ra02_box()                                                                  # Ra-02, docked
+    outline(rx0, ry0, rx1, ry1, c["mod"], w=0.4)
+    for i, t in enumerate(["Ra-02 breakout (docked)", "SX1278, 433 MHz; 3.3 V", "from the HW-122", "pin 1 end →"]):
+        s.append(T(109.8, 55.4 + i * 1.85, t, lab * (1.05 if i == 0 else 0.9), c["mod"], 700 if i == 0 else 600, "middle"))
     tx0, ty0, tx1, ty1 = around(["J_TNSY_L2", "J_TNSY_R2"], 0, 0)                                    # Teensy 4.0,
     tcx, tcy = (tx0 + tx1) / 2, (ty0 + ty1) / 2                                     # 17.78 x 35.56 mm on its pins
     outline(tcx - 8.89, tcy - 17.78, tcx + 8.89, tcy + 17.78, c["mod"], w=0.4)
-    s.append(T(88.4, 76.5, "Teensy 4.0 (docked)", lab * 1.4, c["mod"], 700, "middle", -90))
+    s.append(T(88.4, 78.3, "Teensy 4.0 (docked)", lab * 1.25, c["mod"], 700, "middle", -90))   # below the pin 14-16 names
     s.append(T(tcx, tcy + 17.78 + 2.0, "USB end", lab, c["mod"], 600, "middle"))
     outline(*around(["HW_122_L1", "HW_122_R1"], 2.0, 2.0), c["mod"], w=0.4)                          # HW-122, docked
     s.append(T(128.7, 42.6, "HW-122 3.3 V", lab * 0.9, c["mod"], 700, "middle", -90))
@@ -563,6 +606,12 @@ def board_svg(c, lab=LAB):
                 s.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{col}"/>')
             s.append(f'<circle cx="{x}" cy="{y}" r="{d / 2:.3f}" fill="{c["bg"]}"/>')
 
+    # --- the jumper leads to Basys 3 board A: a ring in the lead's colour round each pin that has one
+    for ref, pin, pm, port, sig, what in LD.LEADS:
+        x, y = pad(ref, pin)
+        s.append(f'<circle cx="{x}" cy="{y}" r="1.25" fill="none" stroke="{c["text"]}" stroke-width="0.75"/>'
+                 f'<circle cx="{x}" cy="{y}" r="1.25" fill="none" stroke="{LD.colour(sig)[1]}" stroke-width="0.5"/>')
+
     # --- wires on the copper side
     for name, a, b in WIRES:
         (x1, y1), (x2, y2) = pad(*a), pad(*b)
@@ -592,13 +641,15 @@ def board_svg(c, lab=LAB):
         dx, dy, a = {"J_AC_IN1": (0, 4.6, "middle"), "J_LOAD1": (4.1, -1.4 if pin == "1" else 0.5, "start"),
                      "J_EXT_DC1": (4.1, 0.5, "start"), "SCT013_L1": (0, -4.3, "middle"), "SCT013_N1": (0, -4.3, "middle")}[ref]
         labels.append(T(x + dx, y + dy, t, lab * 0.95, c["red_wire"] if t == "red" else c["muted"], 700 if t in ("red", "white") else 600, a, halo=c["board"]))
-    teensy = {("J_TNSY_R2", "1"): "VIN", ("J_TNSY_R2", "2"): "GND", ("J_TNSY_R2", "3"): "3.3V", ("J_TNSY_R2", "11"): "16 IB",
-              ("J_TNSY_R2", "12"): "15 IA", ("J_TNSY_R2", "13"): "14 V", ("J_TNSY_L2", "1"): "GND", ("J_TNSY_L2", "2"): "0 RX1",
+    teensy = {("J_TNSY_R2", "1"): "VIN", ("J_TNSY_R2", "2"): "GND", ("J_TNSY_R2", "3"): "3.3V",
+              ("J_TNSY_R2", "11"): TEENSY_ADC["SIG_IB"], ("J_TNSY_R2", "12"): TEENSY_ADC["SIG_IA"],
+              ("J_TNSY_R2", "13"): TEENSY_ADC["SIG_V"], ("J_TNSY_L2", "1"): "GND", ("J_TNSY_L2", "2"): "0 RX1",
               ("J_TNSY_L2", "3"): "1 TX1"}
     for (ref, pin), t in teensy.items():                  # pin names inside the module outline
         x, y = pad(ref, pin)
         right = ref == "J_TNSY_R2"
-        labels.append(T(x + (1.9 if right else -1.9), y + 0.5, t, lab * 0.95, c["mod"], 600, "start" if right else "end"))
+        size = lab * (0.75 if t in TEENSY_ADC.values() else 0.95)    # the analog-pin names span the module's width
+        labels.append(T(x + (1.9 if right else -1.9), y + 0.5, t, size, c["mod"], 600, "start" if right else "end"))
     for i in range(1, 7):
         x, y = pad("J_PMOD_TOP1", str(i)); labels.append(T(x + 2.0, y + 0.5, f"JA{i}", lab * 0.95, c["mod"], 600, "start", halo=c["board"]))
         x, y = pad("J_PMOD_BOT1", str(i)); labels.append(T(x, y - 2.0, str(i + 6), lab * 0.85, c["mod"], 600, "middle", halo=c["board"]))
@@ -606,7 +657,7 @@ def board_svg(c, lab=LAB):
                                 "HW_122_R1": (126.6, 39.5, -90, "middle"), "HW_122_L1": (125.85, 49.9, 0, "middle"),
                                 "J_ESP_J3": (99.75, 3.9, 0, "middle"), "J_ESP_J2": (99.75, 29.8, 0, "middle"),
                                 "J_LORA_L1": (100.0, 40.6, 0, "start"), "J_LORA_R1": (110.4, 66.9, 0, "middle")}.items():
-        col = c["ghost"] if ref in UNUSED else c["mod"]
+        col = c["mod"]
         labels.append(T(x, y, ref, lab * ({"HW_122_R1": 0.9, "HW_122_L1": 0.8}.get(ref, 1)), col, 600, a, rot, halo=c["board"]))
 
     s += labels
@@ -617,43 +668,46 @@ def board_svg(c, lab=LAB):
 # its box: "v" leaves vertically (through a gutter below the board if the box is not straight below), "h" horizontally.
 BADGES = {
     "screen": {"6": (12.0, -3.0, "v"), "3b": (44.6, -3.0, "v"), "5": (-2.6, 63.5, "v"), "7": (5.7, 102.9, "v"),
-               "4": (37.1, 102.9, "v"), "3a": (112.0, 102.9, "v")},
+               "4": (37.1, 102.9, "v"), "3a": (112.0, 102.9, "v"), "1": (99.75, -3.0, "v")},
     "print": {"6": (-2.4, 6.6, "h"), "5": (-2.4, 63.5, "h"), "7": (-2.4, 86.0, "h"), "3b": (44.6, -2.6, "h"),
-              "3a": (132.0, 83.2, "h"), "4": (37.1, 102.6, "v")},
+              "3a": (132.0, 83.2, "h"), "4": (37.1, 102.6, "v"), "1": (132.0, 19.0, "h")},
 }
 
 
 # ------------------------------------------------------------------ callouts
+
+SW = {r[0]: LD.colour(r[6])[1] for r in LD.trace()}      # PCB pin -> its lead's colour
+
 
 def callouts():
     # radio and strobe pins come from make_wiring's lists, which check() tests against the two demo XDCs
     b_by_port = {port: (pm, fp) for port, pm, fp in RADIO_B}
     so, si = STROBE
     return {
-        "1": ("Ra-02 radios → Basys 3 (off the PCB)", [
-            ("table", [("Ra-02", "Board A, Pmod JB", "Board B, Pmod JA")]
-             + [(RA_NAME[port], f"{pm} ({fp})", "{} ({})".format(*b_by_port[port])) for port, pm, fp in RADIO_A]
-             + [("GND", "JB5", "JA5"), ("3.3 V", "JB6 (from the Basys)", "JA6 (from the Basys)")]),
-            "8 jumper wires per radio; antennas on both. Hands off board A's harness during a run."]),
+        "1": ("Radio link (the exception): Basys 3 board A Pmod JB → the ESP32 dock → the docked Ra-02", [
+            ("table", [("", "Basys pin (ball)", "Lands on", "Ra-02")]
+             + [(LD.colour(r[6])[1], f"{r[1]} ({r[2]})", r[0], r[5]) for r in LD.trace() if r[4]]),
+            "Every other lead lands on the Pmod headers (3a, 3b). The radio leads land on the dock because no Pmod "
+            "pin on this PCB carries a radio net (JA9/JA10 carry the FPGA UART through R_JA17/R_JA18). JB5/JB11 GND "
+            "and JB6/JB12 3.3 V: not wired.",
+            "The Ra-02 sits in J_LORA_L1 / J_LORA_R1 and runs from the HW-122's 3.3 V (5 V adapter on); its ground is "
+            "the PCB's. Full map: basys_pcb_map_*.png.",
+            "Board B (no PCB): its Ra-02 wired to its own Pmod JA: "
+            + ", ".join(f"{RA_NAME[p]} {pm}" for p, pm, fp in RADIO_B) + ", GND JA5, 3.3 V JA6."]),
         "2": ("Fault-detect wire between the boards (off the PCB)", [
             f"Board A {so[1]} ({so[2]}, {so[0]}) → board A {si[1]} AND board B {si[1]} ({si[2]}, {si[0]}); a breadboard row works.",
             "Common ground: board A JC5 → board B JC5.",
             "Both Basys 3 boards on the laptop USB (power, JTAG, UART)."]),
         "3a": ("PCB → board A Pmod JA, pins 1-6 (J_PMOD_TOP1)", [
-            "pin 1 (square) → JA1 (J1): Teensy RX1 via R_JA11, unused",
-            "pin 2 → JA2: not connected",
-            "pin 3 → JA3 (J2): Teensy TX1 via R_JA13 → teensy_rx",
-            "pin 4 → JA4: not connected",
-            "pin 5 → JA5: GND",
-            "pin 6 → JA6 (3.3 V): not connected on the PCB"]),
+            ("sw", SW["J_PMOD_TOP1.3"], "pin 3 → JA3 (J2): Teensy TX1 via R_JA13 → teensy_rx"),
+            ("sw", SW["J_PMOD_TOP1.5"], "pin 5 → JA5: GND"),
+            "pin 1 (square), JA1 (J1): Teensy RX1 via R_JA11, unused: no lead",
+            "pins 2, 4, 6 (JA2, JA4, JA6 3.3 V): not connected: no lead"]),
         "3b": ("PCB → board A Pmod JA, pins 7-12 (J_PMOD_BOT1)", [
-            "pin 1 (square) → JA7: not connected",
-            "pin 2 → JA8 (K2): relay_en → R_JA16 → R_G1 → Q1 gate",
-            "pin 3 → JA9 (H2): ESP32 dock via R_JA17, unused",
-            "pin 4 → JA10 (G3): ESP32 dock via R_JA18, unused",
-            "pin 5 → JA11: GND",
-            "pin 6 → JA12 (3.3 V): not connected on the PCB",
-            "The two rows sit far apart: wire each pin to its Pmod pin."]),
+            ("sw", SW["J_PMOD_BOT1.2"], "pin 2 → JA8 (K2): relay_en → R_JA16 → R_G1 → Q1 gate"),
+            ("sw", SW["J_PMOD_BOT1.5"], "pin 5 → JA11: GND"),
+            "pins 3, 4 (JA9, JA10): to the ESP32 dock's UART via R_JA17 / R_JA18, unused: no lead",
+            "pins 1, 6 (JA7, JA12 3.3 V): not connected: no lead"]),
         "4": ("Current transformers → SCT013_L1 / SCT013_N1", [
             "Line CT (on the load board's line wire) → SCT013_L1; neutral CT → SCT013_N1.",
             "SCT013_L1: white lead → pin 1 (square, CT_L_RAW), red lead → pin 2 (VBIAS).",
@@ -680,6 +734,7 @@ LEGEND = [
     "Square pad = pin 1. Diode band = cathode (pin 2). Round blue = electrolytic, + = its positive (pin 1); yellow = ceramic / film capacitor (non-polar).",
     "Orange = built differently from the netlist (list: hardware/README.md, As built): R_VDIV1 150k, C_VFILT1 20 nF, C_BIAS4 470 µF (+ to VBIAS), R_GPD1 1k.",
     "Grey = not fitted or unused. Pink dashed = insulated wire on the copper side.",
+    "Coloured ring = a Dupont lead to Basys 3 board A, in its signal colour (the same colours as the 3D renders and WIRING.md).",
     "No ZMPT101B: the netlist has no footprint for it; the voltage is sensed by R_VDIV1 / R_VDIV2.",
 ]
 
@@ -688,6 +743,12 @@ def badge(x, y, n, c, r):
     t = n[0]
     s = f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="{c["badge"]}" stroke="{c["card"]}" stroke-width="{r * 0.18:.2f}"/>'
     return s + T(x, y + r * 0.38, t, r * 1.15, c["badge_t"], 700, "middle")
+
+
+def swatch(x, y, col, c, fs):
+    """a lead-colour swatch on a text line (baseline y)"""
+    return (f'<rect x="{x:.2f}" y="{y - fs * 0.78:.2f}" width="{fs * 1.15:.2f}" height="{fs * 0.82:.2f}" rx="{fs * 0.18:.2f}" '
+            f'fill="{col}" stroke="{c["muted"]}" stroke-width="{fs * 0.07:.2f}"/>')
 
 
 def callout_box(x, y, w, key, c, fs, title=None):
@@ -701,12 +762,24 @@ def callout_box(x, y, w, key, c, fs, title=None):
     yy += fs * 0.15
     for item in body:
         if isinstance(item, tuple) and item[0] == "table":
-            rows = item[1]; cols = [max(width(r[i], fs, 600 if j == 0 else 400) for j, r in enumerate(rows)) + fs * 1.2 for i in range(3)]
-            for j, r in enumerate(rows):
+            rows = item[1]
+            swc = rows[0][0] == ""                                   # a leading swatch column (lead colours)
+            cells = [r[1:] if swc else r for r in rows]
+            n = len(cells[0])
+            cols = [max(width(r[i], fs, 600 if j == 0 else 400) for j, r in enumerate(cells)) + fs * 1.2 for i in range(n)]
+            for j, (r, cr) in enumerate(zip(rows, cells)):
                 cx = x + pad_ + fs * 1.9
-                for i, cell in enumerate(r):
+                if swc:
+                    if j: s.append(swatch(cx, yy, r[0], c, fs))
+                    cx += fs * 1.6
+                for i, cell in enumerate(cr):
                     s.append(T(cx, yy, cell, fs, c["muted"] if j == 0 else c["text"], 600 if (j == 0 or i == 0) else 400)); cx += cols[i]
                 yy += lh
+            continue
+        if isinstance(item, tuple) and item[0] == "sw":
+            for i, ln in enumerate(wrap(item[2], fs, inner - fs * 1.6)):
+                if i == 0: s.append(swatch(x + pad_ + fs * 1.9, yy, item[1], c, fs))
+                s.append(T(x + pad_ + fs * 3.5, yy, ln, fs, c["text"])); yy += lh
             continue
         for ln in wrap(item, fs, inner):
             s.append(T(x + pad_ + fs * 1.9, yy, ln, fs, c["text"])); yy += lh
@@ -783,19 +856,20 @@ def sheet(theme, layout):
                       "Off-board connections numbered in the order to make them.", 12.6, c["muted"]))
         top = y + 58
         b6, h6 = callout_box(20, top, 300, "6", c, fs); b3b, h3b = callout_box(330, top, 330, "3b", c, fs)
-        lg, hl = text_box(670, top, 310, "How to read this sheet", LEGEND, c, fs * 0.95)
-        body += [b6, b3b, lg]
-        boxes["6"] = (20, top, 300, h6); boxes["3b"] = (330, top, 330, h3b)
-        OY = top + max(h6, h3b, hl) + 34
+        b1, h1 = callout_box(670, top, 310, "1", c, fs * 0.95)
+        body += [b6, b3b, b1]
+        boxes["6"] = (20, top, 300, h6); boxes["3b"] = (330, top, 330, h3b); boxes["1"] = (670, top, 310, h1)
+        OY = top + max(h6, h3b, h1) + 34
         by = OY + BH * S + 54
         xs = [(12, 223, "5"), (245, 235, "7"), (490, 250, "4"), (750, 230, "3a")]
         hs = []
         for x, w, k in xs:
             b, h = callout_box(x, by, w, k, c, fs); body.append(b); boxes[k] = (x, by, w, h); hs.append(h)
         y2 = by + max(hs) + 16
-        b1, h1 = callout_box(12, y2, 568, "1", c, fs); b2, h2 = callout_box(590, y2, 390, "2", c, fs)
-        body += [b1, b2]
-        H = y2 + max(h1, h2) + 46
+        lg, hl = text_box(12, y2, 568, "How to read this sheet", LEGEND, c, fs * 0.95)
+        b2, h2 = callout_box(590, y2, 390, "2", c, fs)
+        body += [lg, b2]
+        H = y2 + max(hl, h2) + 46
         body.append(T(24, H - 20, "Generated by docs/assets/src/make_assembly.py. Printable 1:1 version: "
                       "assembly_parts_side_print.pdf (A4).", 11.5, c["muted"]))
     else:
@@ -813,10 +887,11 @@ def sheet(theme, layout):
         body += [b6, b5, b7, b3b, b3a]
         by = OY + BH + 5
         b4, h4 = callout_box(OX - 2, by, 70, "4", c, fs); boxes["4"] = (OX - 2, by, 70, h4)
-        b1, h1 = callout_box(lx, max(OY + h6 + h5 + h7 + 12, by), lw, "1", c, fs * 0.92)
+        b1, h1 = callout_box(rx, OY + h3b + h3a + 8, rw, "1", c, fs * 0.92); boxes["1"] = (rx, OY + h3b + h3a + 8, rw, h1)
         b2, h2 = callout_box(OX + 72, by, 62, "2", c, fs)
-        lg, hl = text_box(rx, OY + h3b + h3a + 8, rw, "How to read this sheet", LEGEND, c, fs * 0.92)
+        lg, hl = text_box(lx, max(OY + h6 + h5 + h7 + 12, by), lw, "How to read this sheet", LEGEND, c, fs * 0.92)
         body += [b4, b1, b2, lg]
+        LAST["print_bottoms"] = (OY + h3b + h3a + 8 + h1, max(OY + h6 + h5 + h7 + 12, by) + hl)
         # scale bar: exactly 100 mm
         sy = 203.0; sx = 98.0
         body.append(f'<line x1="{sx}" y1="{sy}" x2="{sx + 100}" y2="{sy}" stroke="{c["text"]}" stroke-width="0.35"/>'
@@ -873,7 +948,7 @@ def placement(theme="light", S=8.0, m=10.0):
 
 def main():
     if set(ELEC_D) != ELECTROLYTIC: sys.exit("electrolytic set differs")
-    n_holes = check_drill(); n_nets = check_copper(); check_wiring_pins(); check_pmod(); n_refs, extra = check_board_refs()
+    n_holes = check_drill(); n_nets = check_copper(); check_wiring_pins(); check_pmod(); check_teensy_adc(); n_refs, extra = check_board_refs()
     n_sols, n_geo = check_placement(); pad_err, offsets = check_pads_vs_copper()
     os.makedirs(OUT, exist_ok=True); os.makedirs(SVG, exist_ok=True)
     for theme in ("dark", "light"):

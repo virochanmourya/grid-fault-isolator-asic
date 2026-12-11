@@ -19,8 +19,8 @@ Contents: 1 Hardware, 2 Builds and flashing, 3 Demo build controls, 4 Bring-up b
 | Item | Board A | Board B |
 |---|---|---|
 | FPGA board | Basys 3 (xc7a35tcpg236-1), 100 MHz clock on W5 (`fpga/demo/lora_node_demo_A.xdc:26-27`) | Basys 3, same (`fpga/demo/lora_node_demo.xdc:25-26`) |
-| Radio | Ra-02 (SX1278) jumper-wired to **Pmod JB** (`fpga/demo/lora_node_demo_A.xdc:29-35`) | Ra-02 jumper-wired to **Pmod JA** (`fpga/demo/lora_node_demo.xdc:28-34`) |
-| Smart-meter PCB | plugged into **Pmod JA** (JA3 = Teensy TX1, JA8 = relay MOSFET gate) (`fpga/demo/lora_node_demo_A.xdc:19-21`, `docs/BOARD_A_PINMAP.md:42-55`) | none |
+| Radio | Ra-02 (SX1278) docked on the PCB; six jumper leads from **Pmod JB** to the PCB's ESP32 dock sockets, which are tracked to the radio (`fpga/demo/lora_node_demo_A.xdc:29-35`, `hardware/wiring/WIRING.md` step 1) | Ra-02 jumper-wired to **Pmod JA** (`fpga/demo/lora_node_demo.xdc:28-34`) |
+| Smart-meter PCB | plugged into **Pmod JA** (JA3 = Teensy TX1, JA8 = relay MOSFET gate) (`fpga/demo/lora_node_demo_A.xdc:19-21`, `docs/BOARD_A_PINMAP.md:44-57`) | none |
 | Role in the demo | pole 1 (upstream) | pole 2 (end of line) |
 | USB serial (JTAG target) | 210183637234 (`docs/DEMO_CHECKLIST.md:23,26`) | 210183637250 (`docs/DEMO_CHECKLIST.md:24,26`) |
 
@@ -46,7 +46,7 @@ and the build log. Check the md5 before flashing (`docs/DEMO_CHECKLIST.md:4-5`):
 ```
 
 The A and B files are NOT interchangeable: the radio is on a different Pmod (section 5). A board-B bitstream on board A
-damages nothing but the radio does not work (`docs/BOARD_A_PINMAP.md:68-71`).
+damages nothing but the radio does not work (`docs/BOARD_A_PINMAP.md:70-73`).
 
 ### 2.2 Flashing (JTAG, volatile)
 
@@ -271,7 +271,7 @@ Sources: `fpga/demo/lora_node_demo.xdc:7-19,28-43`; `fpga/bringup/radio_bringup.
 | JB7 | A15 | Ra-02 MISO (in, pull-up) | same |
 | JB9 | C15 | Ra-02 RESET (out) | same |
 | JB10 | C16 | Ra-02 DIO0 (in, pull-down) | same |
-| JB5 / JB6 | - | Ra-02 GND / 3.3 V | same |
+| JB5 / JB6 | - | not wired as built (radio GND through JA5 / JA11, 3.3 V from the PCB's HW-122) | same |
 | JB3, JB8 | B15, A17 | not used | not used |
 | JA (PCB) | - | JA3 (J2) = Teensy TX1 -> teensy_rx (pull-up); JA8 (K2) = relay_en -> Q1 gate; other JA pins unconstrained | JA completely unconstrained: the relay gate stays off (R_GPD1 pull-down on the PCB, 1 k as built) |
 | JC1 | K17 | strobe_out: 100 ms test pulse (BTNC / 'F') OR board A's own core over-current held 20 ms | not used |
@@ -280,16 +280,19 @@ Sources: `fpga/demo/lora_node_demo.xdc:7-19,28-43`; `fpga/bringup/radio_bringup.
 
 Sources: `fpga/demo/lora_node_demo_A.xdc:5-21,29-44`; `fpga/bringup/radio_bringup_A.xdc:5-21,29-35`;
 `fpga/demo/basys3_lora_node.sv:153-160` (JC1 content). The PCB-side meaning of every JA pin is in
-`docs/BOARD_A_PINMAP.md:42-62`.
+`docs/BOARD_A_PINMAP.md:44-64`.
 
 ## 6. Wiring
 
 ### 6.1 Radios
 - Board B: Ra-02 breakout on JA with 8 jumpers: NSS JA1, MOSI JA2, SCK JA4, MISO JA7, RESET JA9, DIO0 JA10, GND JA5,
-  3.3 V JA6 (`docs/BOARD_A_PINMAP.md:99-100`).
-- Board A: the same harness on JB: NSS JB1, MOSI JB2, SCK JB4, MISO JB7, RESET JB9, DIO0 JB10, GND JB5, 3.3 V JB6
-  (`docs/BOARD_A_PINMAP.md:172-177`). The PCB's own Ra-02 sockets go to the ESP32 dock, not to the Basys
-  (`docs/BOARD_A_PINMAP.md:25-27`).
+  3.3 V JA6 (`docs/BOARD_A_PINMAP.md:101-102`).
+- Board A (as built): the Ra-02 breakout is docked in the PCB's LoRa sockets, powered by the PCB's HW-122 3.3 V module
+  (so the PCB's 5 V adapter must be on), with no ESP32 fitted. The PCB tracks the radio to the ESP32 dock, not to the
+  Basys (`docs/BOARD_A_PINMAP.md:25-29`), so six jumper leads run from Pmod JB to the dock sockets: NSS JB1 → J_ESP_J3.8,
+  MOSI JB2 → J_ESP_J3.1, SCK JB4 → J_ESP_J3.7, MISO JB7 → J_ESP_J3.6, RESET JB9 → J_ESP_J2.11, DIO0 JB10 → J_ESP_J2.9
+  (`docs/BOARD_A_PINMAP.md:183-190`, option 2). Ground is common through JA5 / JA11. Colours and drawing:
+  `hardware/wiring/basys_pcb_map_light.png`.
 - Antennas on both radios. Bench used: antennas about 60 cm apart on one table (`sim/results/hw_soak_20261127_1459.md:169`),
   TX power +2 dBm (`sim/results/hw_bringup_20261126_summary.md:5`).
 - Board A's jumper wiring is touch-sensitive: radio re-inits were seen only while the jumpers were handled
@@ -302,9 +305,9 @@ Sources: `fpga/demo/lora_node_demo_A.xdc:5-21,29-44`; `fpga/bringup/radio_bringu
 - Whether a board acts on the wire is set by its SW9 (SEES_FAULT).
 
 ### 6.3 Smart-meter PCB on board A
-- The PCB's two 6-pin headers (JA1-6 and JA7-12) are wired pin by pin to board A's Pmod JA (`docs/BOARD_A_PINMAP.md:42`).
+- The PCB's two 6-pin headers (JA1-6 and JA7-12) are wired pin by pin to board A's Pmod JA (`docs/BOARD_A_PINMAP.md:44`).
 - JA3: Teensy TX1 -> FPGA (1 Mbaud frames to the metering core); JA8: FPGA -> 100 R -> 100 R -> IRLZ44N gate, 1 k
-  pull-down (R_GPD1, as built); the relay (LeOne SC5SDC, 5 V coil) switches the load; no contact feedback (`docs/BOARD_A_PINMAP.md:46-55,108-118`; `fpga/demo/lora_node_demo_A.xdc:19-21`).
+  pull-down (R_GPD1, as built); the relay (LeOne SC5SDC, 5 V coil) switches the load; no contact feedback (`docs/BOARD_A_PINMAP.md:48-57,110-120`; `fpga/demo/lora_node_demo_A.xdc:19-21`).
 - Assembly, every connection pin by pin and the checks before power-on: `hardware/wiring/WIRING.md`.
 - No laptop USB on the Teensy (`docs/DEMO_CHECKLIST.md:85`).
 

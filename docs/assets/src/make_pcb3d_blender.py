@@ -145,6 +145,7 @@ STILLS = [  # view, output, corner label
     ("hero", "pcb_3d_hero.png", BOARD),
     ("relay", "pcb_3d_relay_driver.png", "Relay driver: Q1, K1, D_FLY1, R_G1, R_GPD1"),
     ("teensy", "pcb_3d_teensy_adc.png", "Teensy 4.0 and the ADC inputs"),
+    ("radio", "pcb_3d_radio_link.png", "Ra-02 docked; jumper leads to Basys 3 board A"),
     ("copper_close", "pcb_3d_copper_closeup.png", f"{COPPER}: solder joints"),
 ]
 

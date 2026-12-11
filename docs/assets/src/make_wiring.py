@@ -72,42 +72,46 @@ def wiring(c):
               "Not to scale.", c, 13, 400, mut)
 
     # ---- radios (top row)
-    for x, title, rows in ((340, "Ra-02 (SX1278), board A", RADIO_A), (650, "Ra-02 (SX1278), board B", RADIO_B)):
+    for x, title, rows in ((340, "Ra-02, board A (docked)", RADIO_A), (650, "Ra-02 (SX1278), board B", RADIO_B)):
         s += box(x, 76, 250, 176, c, title, accent=radio)
         body = [f"{RA_NAME[p]:6s} → {pm} ({fp})" for p, pm, fp in rows]
         pm0 = rows[0][1][:2]
-        body += [f"GND    → {pm0}5", f"3.3 V  → {pm0}6 (from the Basys)"]
+        if pm0 == "JB":     # as built: the leads land on the PCB's ESP32 dock, tracked to the LoRa sockets
+            body += ["GND via the PCB (JA5, JA11)", "3.3 V from the PCB's HW-122"]
+        else:
+            body += [f"GND    → {pm0}5", f"3.3 V  → {pm0}6 (from the Basys)"]
         s += lines(x + 14, 116, body, c, 13)
     s += wire([(590, 120), (650, 120)], c, radio, 1.8, dash=True)
     s += text(620, 112, "radio", c, 12.5, 500, radio, "middle")
 
     # ---- PCB (left column)
     s += box(20, 76, 290, 444, c, "Smart-meter PCB (board A)", accent=warm)
-    s += text(32, 120, "plugs into board A's Pmod JA (both rows)", c, 13, 400, mut)
+    s += text(32, 120, "4 leads to board A's Pmod JA (JA3, 5, 8, 11)", c, 13, 400, mut)
     s += box(34, 134, 262, 96, c, "Teensy 4.0 (docked)", fill=c["card"])
-    s += lines(46, 176, ["pin 14 / A0 ← SIG_V", "pin 15 / A1 ← SIG_IA,  16 / A2 ← SIG_IB",
-                         "TX1 (pin 1) → 100 Ω → JA3"], c, 13)
+    s += lines(46, 172, ["pin 14 (A0): V sense ← SIG_V", "pin 15 (A1): I line ← SIG_IA",
+                         "pin 16 (A2): I neutral ← SIG_IB", "TX1 (pin 1) → 100 Ω → JA3"], c, 12.5, gap=15)
     s += box(34, 242, 262, 70, c, "CT screw terminals", fill=c["card"])
     s += lines(46, 284, ["SCT013_L1: line CT, SCT013_N1: neutral", "→ dividers → SIG_IA, SIG_IB"], c, 13)
     s += box(34, 324, 262, 88, c, "Relay driver", fill=c["card"])
     s += lines(46, 366, ["JA8 → 100 Ω → 100 Ω → IRLZ44N gate", "(pull-down to GND); relay coil on 5 V",
                          "contacts: L_FUSED → L_OUT (load)"], c, 13)
-    s += box(34, 424, 262, 82, c, "Power and AC", fill=c["card"])
-    s += lines(46, 466, ["J_EXT_DC1 5 V → Teensy VIN, relay rail", "J_AC_IN1 12 V AC in, J_LOAD1 load out"], c, 13)
+    s += box(34, 424, 262, 90, c, "Power and AC", fill=c["card"])
+    s += lines(46, 466, ["J_EXT_DC1 5 V → Teensy VIN, relay rail,", "HW-122 3.3 V → the docked Ra-02",
+                         "J_AC_IN1 12 V AC in, J_LOAD1 load out"], c, 13)
 
     # ---- board A (middle column)
     s += box(340, 290, 250, 230, c, "Basys 3, board A", accent=ok)
     s += lines(354, 332, ["Pmod JA ← PCB:", "JA3 → J2 (teensy_rx)", "JA8 → K2 (relay_en)", "JA5, JA11 GND",
-                          "Pmod JB ← Ra-02 (above)", "Pmod JC: JC1 → K17 (out),", "JC2 → M18 (in), JC5 GND"], c, 13)
+                          "Pmod JB ↔ Ra-02 (6 leads)", "Pmod JC: JC1 → K17 (out),", "JC2 → M18 (in), JC5 GND"], c, 13)
     # ---- board B (right column)
     s += box(650, 290, 250, 230, c, "Basys 3, board B", accent=ok)
     s += lines(664, 332, ["Pmod JA ← Ra-02 (above)", "JA3, JA8 open (no PCB)", "Pmod JC: JC2 → M18 (in),",
                           "JC5 GND", "", "Same RTL as board A; only", "the radio pins differ."], c, 13)
 
-    # radio harnesses: 8 jumpers each
-    for x in (465, 775):
+    # radio harnesses: board A 6 leads to the PCB's ESP32 dock, board B 8 jumpers
+    for x, lab in ((465, "6 leads, via the PCB's ESP32 dock"), (775, "8 jumpers")):
         s += wire([(x, 252), (x, 290)], c, radio, 3)
-        s += text(x + 8, 276, "8 jumpers", c, 12.5, 500, radio)
+        s += text(x + 8, 276, lab, c, 12.5, 500, radio)
     # PCB -> board A Pmod JA
     for y, lab in ((330, "JA3 TEENSY_TX"), (352, "JA8 relay gate"), (374, "JA5 / JA11 GND")):
         s += wire([(310, y), (340, y)], c, warm, 2.4)
@@ -129,8 +133,8 @@ def wiring(c):
     s += lines(34, 562, ["Off the board:", "• 5 V adapter → J_EXT_DC1 (only supply;", "   no laptop USB on the Teensy)",
                          "• 2 × SCT-013-030 clip-on CTs, 3 turns", "• 12 V AC isolation transformer and",
                          "   load board → J_AC_IN1 / J_LOAD1"], c, 13, gap=18)
-    s += text(340, 664, "Both boards on the laptop by USB (power, JTAG, UART). Board A's jumper harness is", c, 13, 400, mut)
-    s += text(340, 682, "touch-sensitive: do not handle it during a run (docs/FPGA_GUIDE.md, 6.1).", c, 13, 400, mut)
+    s += text(340, 664, "Both boards on the laptop by USB (power, JTAG, UART). Board A's radio leads are", c, 13, 400, mut)
+    s += text(340, 682, "touch-sensitive: do not handle them during a run (docs/FPGA_GUIDE.md, 6.1).", c, 13, 400, mut)
     return svg_doc(W, H, c, s)
 
 

@@ -22,7 +22,9 @@ used, because they describe the board as milled.
 
 **a) Where the radio, the Teensy UART and the relay gate go on the PCB**
 
-- **Ra-02 SPI, RESET, DIO0:** these go to the ESP32 dock only. No radio signal reaches the Basys.
+- **Ra-02 SPI, RESET, DIO0:** on the PCB these go to the ESP32 dock only; no radio net reaches a Pmod header pin.
+  As built, the Ra-02 breakout is docked in the LoRa sockets, no ESP32 is fitted, and board A's Pmod JB reaches the
+  radio by six jumper leads plugged into the dock sockets (option 2 below).
   - The PCB has no Ra-02 footprint. It has two 8-pin "LoRa skt" sockets (J_LORA_L1, J_LORA_R1) for the
     Ra-02 breakout.
 - **Teensy TX1:** goes to JA3 through 100 Ω.
@@ -85,12 +87,12 @@ Board A FPGA-side map (lora_node_demo_A.xdc):
 
 | Port | Pmod | FPGA | Connection |
 |---|---|---|---|
-| ra_nss | JB1 | A14 | jumper wire to Ra-02 NSS |
-| ra_mosi | JB2 | A16 | jumper wire to Ra-02 MOSI |
-| ra_sck | JB4 | B16 | jumper wire to Ra-02 SCK |
-| ra_miso | JB7 | A15 | jumper wire to Ra-02 MISO (weak pull-up) |
-| ra_nreset | JB9 | C15 | jumper wire to Ra-02 RESET |
-| ra_dio0 | JB10 | C16 | jumper wire to Ra-02 DIO0 (weak pull-down) |
+| ra_nss | JB1 | A14 | jumper lead to J_ESP_J3.8 (dock) → J_LORA_R1.2, the docked Ra-02's NSS |
+| ra_mosi | JB2 | A16 | jumper lead to J_ESP_J3.1 (dock) → J_LORA_R1.3, the docked Ra-02's MOSI |
+| ra_sck | JB4 | B16 | jumper lead to J_ESP_J3.7 (dock) → J_LORA_R1.5, the docked Ra-02's SCK |
+| ra_miso | JB7 | A15 | jumper lead to J_ESP_J3.6 (dock) → J_LORA_R1.4, the docked Ra-02's MISO (weak pull-up) |
+| ra_nreset | JB9 | C15 | jumper lead to J_ESP_J2.11 (dock) → J_LORA_L1.4, the docked Ra-02's RESET |
+| ra_dio0 | JB10 | C16 | jumper lead to J_ESP_J2.9 (dock) → J_LORA_L1.5, the docked Ra-02's DIO0 (weak pull-down) |
 | teensy_rx | JA3 | J2 | through the PCB (Teensy TX1) |
 | relay_en | JA8 | K2 | through the PCB (Q1 gate) |
 | strobe_out | JC1 | K17 | wire to A JC2 and B JC2 |
@@ -120,7 +122,7 @@ cannot latch. This is checked in demo_tb case D3.
 **d) Voltage divider: on the LINE side of the relay contacts**
 
 - **Values in the files** (as built: R_VDIV1 150 kΩ, C_VFILT1 20 nF; [hardware/README.md](../hardware/README.md#as-built)): R_VDIV1 = 180 kΩ from L_FUSED to N_VDIV, and R_VDIV2 = 10 kΩ from N_VDIV to VBIAS (1.65 V).
-- **Filter:** R_VFILT1 1 kΩ and C_VFILT1 22 nF take SIG_V to Teensy pin 14 (NET, PT p.4, F1).
+- **Filter:** R_VFILT1 1 kΩ and C_VFILT1 22 nF take SIG_V to the Teensy's pin 14 (A0): V sense (NET, PT p.4, F1). The CT channels: SIG_IA (line CT SCT013_L1) to pin 15 (A1): I line, SIG_IB (neutral CT SCT013_N1) to pin 16 (A2): I neutral.
 - **Location:** L_FUSED is the fuse output, which is also relay COM. So the voltage is sensed before the relay
   and stays visible when the relay is open.
 - **Consequences:**
@@ -167,15 +169,18 @@ cannot latch. This is checked in demo_tb case D3.
   - V_NOM, UV and OV in that config are the reset values already.
   - demo_tb checks these reset values on board A.
 
-## Physical wiring needed (not done yet: nothing depending on it has been programmed)
+## Physical wiring
 
-1. **Board A Ra-02 to Pmod JB.** Two ways; pick one.
-   - **Option 1 (recommended): use the same harness as board B.**
+As built (11 Dec 2026): **option 2** below. The full lead list with colours: [Basys 3 → PCB wiring
+map](../hardware/wiring/basys_pcb_map_light.png) and [WIRING.md, step 1](../hardware/wiring/WIRING.md#step-1-radio-links-to-the-basys-3-boards).
+
+1. **Board A Ra-02 to Pmod JB.** Two ways were considered.
+   - **Option 1: use the same harness as board B** (the wiring of the 26-30 Nov bench runs, `sim/results/`).
      - Take the Ra-02 breakout out of the PCB's LoRa sockets and wire it with 8 jumpers to board A's JB:
        NSS → JB1, MOSI → JB2, SCK → JB4, MISO → JB7, RESET → JB9, DIO0 → JB10, GND → JB5, 3.3 V → JB6.
      - Advantages: it does not need the PCB's 5 V input or the HW-122 regulator, and it avoids reading
        ESP32-dock pin numbers.
-   - **Option 2: leave the breakout in the PCB socket and wire from the empty ESP32 dock sockets.**
+   - **Option 2 (as built): leave the breakout in the PCB socket and wire from the ESP32 dock sockets (no ESP32).**
      - Wires: J_ESP_J3.8 → JB1 (NSS), J_ESP_J3.1 → JB2 (MOSI), J_ESP_J3.7 → JB4 (SCK), J_ESP_J3.6 → JB7 (MISO),
        J_ESP_J2.11 → JB9 (RESET), J_ESP_J2.9 → JB10 (DIO0).
      - No power wires: the radio then runs from the PCB's +3V3_RF, so the PCB 5 V input must be on. GND is

@@ -21,11 +21,8 @@ MM = 0.001
 FR4_CHOICES = {"A": "#A8B16A", "B": "#B0B773", "C": "#B8BE7C"}      # the three candidates (preview)
 FR4_DEFAULT = FR4_CHOICES["A"]                                       # chosen
 FR4_MILLED = "#d6d3b4"          # FR4 at the bottom of a milled groove: cut glass fibre, whitish and rough
-COPPER = "#c26b3a"              # bare copper, lightly oxidised
-COPPER_OX = "#9a4e2a"           # oxidised patches (darker, redder)
-COPPER_TARNISH = "#8c5a4c"      # faint violet-brown tarnish
+COPPER = "#c26b3a"              # bare copper, clean (the copper close-up's material)
 TIN = "#c3c6c9"                 # tin-lead solder and tinned lead ends, satin
-FLUX = "#c8902e"                # rosin flux residue: amber
 
 
 def lin(h):
@@ -411,11 +408,12 @@ def board_uv_map(pcb):
     return ax, bx, ay, by
 
 
-def board_masks(pcb, cu_img, joints, groove_mm=0.2, seed=11):
+def board_masks(pcb, cu_img, joints, groove_mm=0.2, seed=11, net_blur_mm=0.4):
     """From pcb2blender's rasterised bottom copper (green channel = the Gerber's net copper):
     R = copper left on the board (isolation milling: everything but a groove_mm groove round each net),
     G = the same, blurred (what shows through 1.6 mm of laminate, seen from the top),
-    B = rosin flux residue round some joints (thickness 0..1).
+    B = the net copper (the Gerber's tracks and pads) blurred by net_blur_mm: the traces seen through the laminate
+        (see-through option 'net', board_material).
     joints: (x, y) of the solder joints in the board object's frame (metres). Returns (image, px per mm)."""
     from PIL import Image, ImageDraw, ImageFilter
     w, h = cu_img.size
@@ -437,36 +435,9 @@ def board_masks(pcb, cu_img, joints, groove_mm=0.2, seed=11):
     groove = dil & ~net
     copper = Image.fromarray(((~groove) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6))
     shown = copper.filter(ImageFilter.GaussianBlur(0.45 * ppm))
-    # flux: irregular blobs round about a third of the joints, darker at the rim (where rosin dries)
-    rng = np.random.default_rng(seed)
-    flux = Image.new("L", (w, h), 0)
-    d = ImageDraw.Draw(flux)
-    for (x, y) in joints:
-        if rng.random() > 0.45:
-            continue
-        cx, cy = ax * x + bx, ay * y + by
-        cx, cy = cx * w, cy * h
-        rad = rng.uniform(1.1, 2.6) * ppm
-        k = rng.uniform(0, 2 * math.pi, 4)
-        amp = rng.uniform(0.05, 0.22, 4)
-        off = rng.normal(0, 0.35 * ppm, 2)
-        pts = []
-        for i in range(72):
-            a = 2 * math.pi * i / 72
-            rr = rad * (1 + sum(amp[j] * math.sin((j + 2) * a + k[j]) for j in range(4)))
-            pts.append((cx + off[0] + rr * math.cos(a), cy + off[1] + rr * math.sin(a)))
-        d.polygon(pts, fill=int(rng.uniform(120, 230)))
-        for _ in range(rng.integers(0, 4)):                  # a few spatters
-            a, dd = rng.uniform(0, 2 * math.pi), rng.uniform(1.2, 2.2) * rad
-            rs = rng.uniform(0.1, 0.3) * ppm
-            sx, sy = cx + dd * math.cos(a), cy + dd * math.sin(a)
-            d.ellipse([sx - rs, sy - rs, sx + rs, sy + rs], fill=int(rng.uniform(90, 180)))
-    soft = flux.filter(ImageFilter.GaussianBlur(0.12 * ppm))
-    inner = flux.filter(ImageFilter.GaussianBlur(0.45 * ppm))
-    f = np.asarray(soft, np.float32) / 255
-    fi = np.asarray(inner, np.float32) / 255
-    rim = np.clip((f - fi) * 2.5, 0, 1)
-    fl = np.clip(0.55 * f + 0.6 * rim, 0, 1)
+    # the tracks and pads (net copper) as light through 1.6 mm of laminate spreads them: blurred ~0.4 mm
+    netb = Image.fromarray((net * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(net_blur_mm * ppm))
+    fl = np.asarray(netb, np.float32) / 255
     rgba = np.empty((h, w, 4), np.float32)
     rgba[..., 0] = np.asarray(copper, np.float32) / 255
     rgba[..., 1] = np.asarray(shown, np.float32) / 255
@@ -482,8 +453,8 @@ def board_masks(pcb, cu_img, joints, groove_mm=0.2, seed=11):
 
 
 def board_material(pcb, masks, fr4_hex):
-    """bare FR4 (satin, slightly translucent, faint glass weave, slight colour variation), isolation-milled copper
-    on the bottom (warm, lightly oxidised, scrubbed), rosin flux round some joints."""
+    """bare FR4 (satin, slightly translucent, faint glass weave, slight colour variation; the copper pattern seen
+    faintly through it), isolation-milled copper on the bottom, clean."""
     m = pcb.data.materials[0]
     nt = m.node_tree
     for nd in list(nt.nodes):
@@ -504,7 +475,7 @@ def board_material(pcb, masks, fr4_hex):
     mk.image, mk.interpolation = masks, "Cubic"
     sep = n.new("ShaderNodeSeparateColor")
     n.link(mk.outputs["Color"], sep.inputs["Color"])
-    cu, shown, flux = sep.outputs["Red"], sep.outputs["Green"], sep.outputs["Blue"]
+    cu, shown, netb = sep.outputs["Red"], sep.outputs["Green"], sep.outputs["Blue"]
 
     fr4 = n.new("ShaderNodeRGB")
     fr4.name = fr4.label = "FR4"
@@ -531,7 +502,21 @@ def board_material(pcb, masks, fr4_hex):
     lightc = n.new("ShaderNodeHueSaturation")
     n.link(base, lightc.inputs["Color"])
     lightc.inputs["Saturation"].default_value, lightc.inputs["Value"].default_value = 0.85, 1.13
-    top_col = n.mix(n.math("MULTIPLY", n.math("SUBTRACT", 1.0, shown), 0.55), base, lightc.outputs["Color"])
+    groove_col = n.mix(n.math("MULTIPLY", n.math("SUBTRACT", 1.0, shown), 0.55), base, lightc.outputs["Color"])
+    # over each 0.2 mm milled groove a touch lighter (above); see-through option 'net' adds the traces (net copper,
+    # blurred) a little darker and more saturated, the FR4 unchanged elsewhere
+    darkc = n.new("ShaderNodeHueSaturation")
+    n.link(groove_col, darkc.inputs["Color"])
+    darkc.inputs["Saturation"].default_value, darkc.inputs["Value"].default_value = 1.15, 0.88
+    st = n.new("ShaderNodeValue")
+    st.name = st.label = "See-through strength"
+    st.outputs[0].default_value = float(os.environ.get("PCB_SEE_THROUGH_K", "0.12"))
+    net_col = n.mix(n.math("MULTIPLY", netb, n.math("MULTIPLY", st.outputs[0], 1.0 / 0.12)), groove_col,
+                    darkc.outputs["Color"])                                # on top of the groove look
+    mode = n.new("ShaderNodeValue")
+    mode.name = mode.label = "See-through net"
+    mode.outputs[0].default_value = 0.0 if os.environ.get("PCB_SEE_THROUGH") == "grooves" else 1.0
+    top_col = n.mix(mode.outputs[0], groove_col, net_col)
     # contact shadow: occlusion close to the parts (a few mm), on the top face
     ao = n.new("ShaderNodeAmbientOcclusion")
     ao.samples = 8
@@ -563,29 +548,19 @@ def board_material(pcb, masks, fr4_hex):
     fr4b.inputs["Subsurface Scale"].default_value = 0.5 * MM
     n.link(bmp_c.outputs["Normal"], fr4b.inputs["Normal"])
 
-    # copper: warm, oxidised in soft patches, a faint violet-brown tarnish, scrubbed (fine straight scratches)
-    c1 = n.noise(p, 40.0, 4.0, 0.6, distortion=0.4)
-    c2 = n.noise(p, 260.0, 3.0, 0.55)
-    ox = n.ramp(c1, 0.42, 0.72)
-    cu_col = n.mix(n.math("MULTIPLY", ox, 0.45), lin4(COPPER), lin4(COPPER_OX))
-    cu_col = n.mix(n.math("MULTIPLY", n.ramp(c2, 0.55, 0.8), 0.35), cu_col, lin4(COPPER_TARNISH))
+    # copper: the close-up's material, clean: its base colour, metallic, glossy, with its fine straight scrub lines
+    # (in the roughness only); no oxide patches, tarnish or flux
     q = n.N.new("ShaderNodeVectorMath"); q.operation = "MULTIPLY"
     n.link(n.rot(p, n.math("MULTIPLY", n.noise(p, 6.0, 0.0), 2.0)), q.inputs[0])
     q.inputs[1].default_value = (1.0, 45.0, 1.0)
     scr = n.ramp(n.noise(q.outputs[0], 4200.0, 1.0, 0.5), 0.6, 0.67)
-    cu_rough = n.math("ADD", n.math("ADD", 0.33, n.math("MULTIPLY", ox, 0.17)), n.math("MULTIPLY", scr, 0.12))
-    fl = n.math("MULTIPLY", flux, bot)                                    # flux only on the copper side
-    cu_col = n.mix(n.math("MULTIPLY", fl, 0.7), cu_col, n.mix(0.45, cu_col, lin4("#7a4c12")))
+    cu_col = lin4(COPPER)
+    cu_rough = n.math("ADD", 0.33, n.math("MULTIPLY", scr, 0.12))
     cub = n.new("ShaderNodeBsdfPrincipled")
-    n.link(cu_col, cub.inputs["Base Color"])
+    cub.inputs["Base Color"].default_value = cu_col
     cub.inputs["Metallic"].default_value = 1.0
     n.link(cu_rough, cub.inputs["Roughness"])
     n.link(bmp_c.outputs["Normal"], cub.inputs["Normal"])
-    for b_ in (cub, fr4b):                                                # rosin: an amber glossy film
-        n.link(n.math("MULTIPLY", fl, 2.0, clamp=True), b_.inputs["Coat Weight"])
-        b_.inputs["Coat Roughness"].default_value = 0.06
-        b_.inputs["Coat Tint"].default_value = lin4(FLUX)
-        b_.inputs["Coat IOR"].default_value = 1.55
     mixs = n.new("ShaderNodeMixShader")
     n.link(n.math("MULTIPLY", cu, n.math("MAXIMUM", bot, n.math("MULTIPLY", edge, n.math(
         "LESS_THAN", pz.outputs["Z"], -0.765 * MM)))), mixs.inputs["Fac"])  # copper: bottom, and its 35 um on the edge

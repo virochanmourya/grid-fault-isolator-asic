@@ -86,8 +86,9 @@ that hears none is the last one before the fault, and it trips.
 The figure shows the two cases measured on the two-board bench: a fault between the poles (A trips, B is locked out),
 and a fault beyond B (B trips, A is blocked and trips only as backup).
 
-**Design evolution.** The first version used an ESP32 microcontroller as a bridge to the radio, and the metering PCB
-still has its (now unused) dock. The radio side moved into the RTL: message framing (`lora_frame_tx`,
+**Design evolution.** The first version used an ESP32 microcontroller as a bridge to the radio. The metering PCB
+still has its dock, but no ESP32: board A's radio leads from the FPGA plug into the dock, whose tracks run to the
+Ra-02 docked beside it. The radio side moved into the RTL: message framing (`lora_frame_tx`,
 `lora_frame_rx`), CRC checking and radio control (`sx127x_ctl`), and retries (`lora_node`). So there is no processor
 in the radio and protection path, on the FPGA or on the chip; the only microcontroller left is the Teensy that
 samples the sensors ([before and after](docs/HOW_IT_WORKS.md#design-evolution)).

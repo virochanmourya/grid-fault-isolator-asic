@@ -34,6 +34,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import blender_look as L                    # noqa: E402
 import blender_parts as P                   # noqa: E402
+import leads as LD                          # noqa: E402  (board A's jumper leads to the Basys and their colours)
 
 PCB3D, OUT = sys.argv[sys.argv.index("--") + 1:][:2]
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../.."))
@@ -137,11 +138,20 @@ P.mosfet(refs)
 P.fuse(refs, pcb)
 P.teensy(refs, pcb)
 P.hw122(refs, pcb)
+ra = P.ra02(refs, pcb)
+for o in bpy.data.objects:                           # the antenna: render-only, outside the framing and the floor
+    if o.name.startswith("Antenna"):
+        o["render_extra"] = 1
 for r in P.MARKS:
     print("MARK | " + " | ".join(r))
 for o in list(bpy.data.objects):                     # decals and drawn parts belong to the board's light set
     if o.parent is not None and o.parent in parts and o not in parts:
         parts.append(o)
+# the Dupont leads to Basys 3 board A (render-only: drawn here, not in the KiCad model); they lie on the floor
+lead_pads = {k: (v[1], v[2]) for k, v in LD.pins().items()}
+extras = P.leads(pcb, board_xy, z_low - 0.0002, LD.LEADS, LD.colour, lead_pads)
+for r in P.MARKS[-1:]:
+    print("MARK | " + " | ".join(r))
 
 
 # ------------------------------------------------------------------ stage
@@ -200,7 +210,7 @@ def area(name, azim, elev, dist, size, power, color=(1, 1, 1), shape="RECTANGLE"
 
 
 board_set = bpy.data.collections.new("Board (rim light receivers)")
-for o in [pcb] + parts:
+for o in [pcb] + parts + extras:
     board_set.objects.link(o)
 area("Key", -48, 42, 0.60, 0.50, 1.6, (1.0, 0.97, 0.93), size_y=0.34, spread=70)        # large softbox, 45 deg
 area("Fill", 62, 16, 0.65, 0.55, 0.2, (0.92, 0.95, 1.0), shape="DISK")                 # weak, opposite side
@@ -228,6 +238,12 @@ fl.light_linking.receiver_collection = fuse_set
 fl.parent, fl.matrix_parent_inverse = holder, holder.matrix_world.inverted()
 plan = area("Top", 0, 88, 0.55, 0.9, 6.0, (1.0, 0.98, 0.95), shape="DISK")              # plan view only
 plan.hide_render = True
+# the plan view's soft box: a 100 x 70 mm panel 0.3 m straight over the board, seen only in reflections (glossy rays):
+# the glossy copper, seen straight on, mirrors it as a soft pinkish highlight that falls off towards the board's
+# corners, as the close-up's copper mirrors its card (the FR4 is lit by 'Top' as before)
+box = area("Softbox", 0, 89.9, 0.30, 0.10, 0.3, (1.0, 0.97, 0.94), size_y=0.07)
+box.visible_diffuse = box.visible_transmission = box.visible_volume_scatter = False
+box.hide_render = True
 
 # world: a neutral studio HDRI (Poly Haven "Studio Small 09", CC0, 1k), low: soft fill and real reflections in the
 # metals and glossy parts; the camera sees the dark stage colour. 'Uniform' (1 in the plan view, blender_render.py)
@@ -337,7 +353,8 @@ def fit(target, azim, elev, lens, pts, aspect=16 / 9, margin=0.90):
 
 
 bpy.context.view_layer.update()
-corners = [o.matrix_world @ Vector(c) for o in [pcb] + parts if o.type == "MESH" for c in o.bound_box]
+corners = [o.matrix_world @ Vector(c) for o in [pcb] + parts if o.type == "MESH" and not o.get("render_extra")
+           for c in o.bound_box]                    # the framing as before the antenna and the leads
 spin = [Matrix.Rotation(math.radians(k * 15), 3, "Z") @ p for k in range(24) for p in corners]
 HERO = dict(target=(0.0, 0.0, 0.004), azim=-34, elev=27, lens=90)
 camera("CAM_hero", dist=fit(pts=corners, margin=0.92, **HERO), **HERO)
@@ -351,8 +368,15 @@ teensy = part("Module_Teensy40_block")[0]
 tcen = bbox_centre(teensy)
 f_t = focus_empty("FOCUS_Teensy", teensy, Vector((tcen.x, tcen.y, (11.0 + 1.6 + 0.8) * MM)))   # its board's top
 camera("CAM_teensy", board_xy(79, 70, 6), -38, 22, 0.25, 85, focus=f_t, depth_mm=18)
+# the radio: the docked Ra-02 in focus, the jumper leads in the ESP32 dock behind it
+can = next(o for o in bpy.data.objects if o.name == "Ra-02 can A")
+cc_ = bbox_centre(can)
+f_r = focus_empty("FOCUS_Ra02", ra, Vector((cc_.x, cc_.y, (12.6 + 0.8 + 2.0 + 0.8) * MM)))
+camera("CAM_radio", board_xy(104, 36, 9), 24, 30, 0.215, 85, focus=f_r, depth_mm=24)
 # copper side: the board is turned over about its long (x) axis for these (blender_render.py): (x, y, z) -> (x, -y, -z)
-row = bpy.data.objects["SOLDER__J_ESP_J2_32_7"]                       # the middle joint of the ESP32 header's row J2
+row = next(o for o in bpy.data.objects if re.fullmatch(r"SOLDER__J_ESP_J2_\d+_7", o.name))   # the middle joint of
+#                                                                   the ESP32 header's row J2 (the number between is the
+#                                                                   importer's footprint index, not stable)
 rp = row.matrix_world.translation                                    # (15 joints along x; the camera looks across)
 camera("CAM_copper_close", (rp.x - 3 * MM, -rp.y, 1.4 * MM), 8, 14, 0.12, 85, focus=row, depth_mm=4)
 camera("CAM_copper", (0.0, 0.0, 0.0), 0, 90, 1.0, 50, ortho=0.136)

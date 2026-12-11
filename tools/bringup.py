@@ -2,8 +2,8 @@
 """
 bringup.py - two-board radio bring-up over the Basys 3 USB-UARTs (no ESP32, FPGA only).
 
-Both boards run fpga/bringup (basys3_radio_bringup), same RTL. Board A (the PCB on Pmod JA, Ra-02
-jumper-wired to JB) gets the _A bitstream, board B (Ra-02 on JA) the _B one (docs/BOARD_A_PINMAP.md):
+Both boards run fpga/bringup (basys3_radio_bringup), same RTL. Board A (the PCB on Pmod JA; its Ra-02
+docked on the PCB, linked to JB by jumper leads) gets the _A bitstream, board B (Ra-02 on JA) the _B one (docs/BOARD_A_PINMAP.md):
 
     vivado -mode batch -nojournal -nolog -source fpga/bringup/program.tcl -tclargs list
     vivado -mode batch -nojournal -nolog -source fpga/bringup/program.tcl -tclargs A <serial of A>

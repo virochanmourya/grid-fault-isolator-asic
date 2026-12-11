@@ -116,8 +116,9 @@ longer; on the bench this gives the 471 ms backup trip.
 ## Design evolution
 
 The first version used an ESP32 microcontroller as a bridge between the FPGA and the radio. The metering PCB still
-has its dock: the PCB's own Ra-02 socket is wired to it, so on the bench board A's radio is a separate Ra-02 module on
-a Pmod port ([BOARD_A_PINMAP.md](BOARD_A_PINMAP.md), [FPGA_GUIDE.md](FPGA_GUIDE.md#61-radios)). The radio side then
+has its dock, wired to the PCB's own Ra-02 sockets. As built, board A's Ra-02 sits in those sockets with no ESP32, and
+six jumper leads from the FPGA's Pmod JB plug into the dock in its place ([BOARD_A_PINMAP.md](BOARD_A_PINMAP.md),
+[FPGA_GUIDE.md](FPGA_GUIDE.md#61-radios)). The radio side then
 moved into the RTL:
 
 | | First version | Now |

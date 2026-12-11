@@ -7,7 +7,8 @@ A view is a camera name without its CAM_ prefix (hero, relay, teensy, copper_clo
 <out_dir>/turntable/f%03d.png and skipped when a frame exists. The copper views turn the board over (about its long
 axis) and lower the floor under it (it rests on its tallest parts); 'copper' is the plan view, lit by one soft
 overhead light instead of the studio lights. The fuse holder's lid (open in the scene) is closed for the copper
-views.
+views, and the render-only extras (the jumper leads to the Basys and the Ra-02's antenna) are left out of them: the
+board is turned over unplugged, resting where it rests without them.
 """
 import json
 import math
@@ -50,7 +51,15 @@ if FR4:
     bpy.data.objects["PCB_pcb"].data.materials[0].node_tree.nodes["FR4"].outputs[0].default_value = tuple(
         x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c) + (1.0,)
     print("FR4 override", FR4)
+ST = os.environ.get("PCB_SEE_THROUGH")           # preview: the see-through option ('net' or 'grooves')
+if ST:
+    nd = bpy.data.objects["PCB_pcb"].data.materials[0].node_tree.nodes
+    nd["See-through net"].outputs[0].default_value = 1.0 if ST == "net" else 0.0
+    if os.environ.get("PCB_SEE_THROUGH_K"):
+        nd["See-through strength"].outputs[0].default_value = float(os.environ["PCB_SEE_THROUGH_K"])
+    print("see-through override", ST)
 z_floor = sweep.location.z
+extras = [o for o in bpy.data.objects if o.get("render_extra")]
 times = {}
 
 for view in views:
@@ -75,7 +84,7 @@ for view in views:
     sc.camera = bpy.data.objects[f"CAM_{view}"]
     plan = view == "copper"                    # plan view: one soft overhead light (+ the metals' card), no shadows
     for k, o in lights.items():
-        o.hide_render = (k not in ("Top", "Card")) if plan else not (STUDIO[k] or (k == "Card copper" and view == "copper_close"))
+        o.hide_render = (k not in ("Top", "Card", "Softbox")) if plan else not (STUDIO[k] or (k == "Card copper" and view == "copper_close"))
         if k == "Fuse light" and view.startswith("copper"):            # the lid is closed: nothing for it to light
             o.hide_render = True
     bg = sc.world.node_tree.nodes["Background"].inputs["Strength"]
@@ -91,11 +100,13 @@ for view in views:
     if view.startswith("copper") and lid:      # rest on it open)
         lid.rotation_euler.y = math.radians(100)
         lid.location.z += 0.0008
+    for o in extras:
+        o.hide_render = view.startswith("copper")
     if view.startswith("copper"):              # turned over about the board's long (x) axis; the floor goes down
         pivot.rotation_euler.x = math.pi       # under the parts, which now point down
         bpy.context.view_layer.update()
         low = min((o.matrix_world @ v.co).z for o in bpy.data.objects if o.type == "MESH" and o != sweep
-                  for v in o.data.vertices)
+                  and not o.get("render_extra") for v in o.data.vertices)
         sweep.location.z = low - 0.0002
     sc.render.filepath = os.path.join(out_dir, f"{view}.png")
     bpy.ops.render.render(write_still=True)
@@ -109,6 +120,8 @@ for view in views:
     uni.default_value = 0.0
     for k, o in lights.items():
         o.hide_render = not STUDIO[k]
+    for o in extras:
+        o.hide_render = False
     times[view] = round(time.time() - t0, 1)
     print(f"rendered {view} {size[0]}x{size[1]} {samples} spp in {times[view]} s")
 

@@ -20,6 +20,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "pcb3d"))
 import make_assembly as A                     # noqa: E402  (the verified board data; its checks run on import)
 import models as M                            # noqa: E402
+import leads as LD                            # noqa: E402  (board A's jumper leads to the Basys, their colours)
 
 ROOT = A.ROOT
 OUT3D = os.path.join(ROOT, "hardware/3d")
@@ -53,16 +54,21 @@ TERMINAL_ROLE = {"J_AC_IN1": "12 V AC in: pin 1 L, pin 2 N", "J_LOAD1": "to the 
                  "SCT013_N1": "neutral CT: red on pin 1, white on pin 2"}
 HEADER = {   # ref: (male?, description)
     "J_TNSY_L2": (False, "1×14 female header: Teensy 4.0 dock (left row)"),
-    "J_TNSY_R2": (False, "1×14 female header: Teensy 4.0 dock (right row)"),
+    "J_TNSY_R2": (False, "1×14 female header: Teensy 4.0 dock (right row): VIN (power), GND, 3.3 V; pin 14 (A0): V "
+                         "sense, pin 15 (A1): I line, pin 16 (A2): I neutral"),
     "HW_122_L1": (False, "1×2 female header (female assumed): HW-122 dock, input"),
     "HW_122_R1": (False, "1×2 female header (female assumed): HW-122 dock, output"),
-    "J_LORA_L1": (False, "1×8 female header: LoRa dock, empty"),
-    "J_LORA_R1": (False, "1×8 female header: LoRa dock, empty"),
-    "J_ESP_J2": (False, "1×15 female header: ESP32 dock, empty"),
-    "J_ESP_J3": (False, "1×15 female header: ESP32 dock, empty"),
-    "J_PMOD_TOP1": (True, "1×6 male header, straight (assumed): to Pmod JA1-6"),
-    "J_PMOD_BOT1": (True, "1×6 male header, straight (assumed): to Pmod JA7-12"),
-    "J_ADC_IN1": (True, "1×6 male header (male assumed): probe header SIG_V, SIG_IA, SIG_IB, GND"),
+    "J_LORA_L1": (False, "1×8 female header: LoRa dock, the Ra-02 breakout docked in it (its left pin row)"),
+    "J_LORA_R1": (False, "1×8 female header: LoRa dock, the Ra-02 breakout docked in it (its right pin row)"),
+    "J_ESP_J2": (False, "1×15 female header: ESP32 dock (no ESP32 fitted); exception leads from Basys 3 board A's Pmod "
+                        "JB (RST, DIO0): no Pmod header pin on the PCB carries a radio net; its tracks run to the Ra-02"),
+    "J_ESP_J3": (False, "1×15 female header: ESP32 dock (no ESP32 fitted); exception leads from Basys 3 board A's Pmod "
+                        "JB (NSS, MOSI, SCK, MISO): no Pmod header pin on the PCB carries a radio net; its tracks run to "
+                        "the Ra-02"),
+    "J_PMOD_TOP1": (False, "1×6 female header: Pmod JA1-6 of Basys 3 board A (male jumper leads: JA3, JA5)"),
+    "J_PMOD_BOT1": (False, "1×6 female header: Pmod JA7-12 of Basys 3 board A (male jumper leads: JA8, JA11)"),
+    "J_ADC_IN1": (True, "1×6 male header (male assumed): probe header SIG_V (V sense), SIG_IA (I line), SIG_IB "
+                        "(I neutral), GND"),
     "JP_NGND1": (True, "1×2 male header + jumper (ON): ties N to GND, 12 V tests only"),
 }
 LEGEND = [  # type key, legend text, colour (dark theme)
@@ -78,6 +84,9 @@ LEGEND = [  # type key, legend text, colour (dark theme)
 ]
 TYPE_COL = {k: c for k, _, c in LEGEND}
 TYPE_NAME = {k: t for k, t, _ in LEGEND}
+
+
+F2_TEXT = "T2.5 A time-lag fuse (5x20 mm) in a 6.3 A / 250 V-rated BLX-A holder"     # the owner's wording
 
 
 def kind(ref):
@@ -119,8 +128,8 @@ def info(ref):
     if k == "diode":
         return dict(value="1N5819", type="Schottky diode", rating="40 V, 1 A, DO-41; band = cathode = pin 2", status=st)
     if k == "fuse":
-        return dict(value="T2.5 A", type="fuse in a Selittel BLX-A 5×20 mm holder",
-                    rating="T2.5 A time-lag, 250 V, 5×20 mm, glass (glass assumed); holder 6.3 A 250 V AC", status=st)
+        return dict(value="T2.5 A", type=F2_TEXT, rating="fuse 250 V, glass (glass assumed); holder Selittel BLX-A",
+                    status=st)
     if k == "relay":
         return dict(value="LeOne SC5SDC", type="relay, SPDT sugar-cube",
                     rating="5 V DC coil; contacts 7 A 240 V AC, 10 A 125 V AC", status=st, asb=" (as built)")
@@ -129,7 +138,12 @@ def info(ref):
     if ref == "MOD_TEENSY":
         return dict(value="Teensy 4.0", type="module: sampling front end", rating="600 MHz Cortex-M7, 3.3 V I/O; docked", status="docked")
     if ref == "MOD_HW122":
-        return dict(value="HW-122", type="module: 3.3 V regulator (AMS1117-3.3)", rating="3.3 V out; docked (feeds only the empty LoRa dock)", status="docked")
+        return dict(value="HW-122", type="module: 3.3 V regulator (AMS1117-3.3)",
+                    rating="3.3 V out (+3V3_RF, through wire W2): feeds the docked Ra-02; docked", status="docked")
+    if ref == "MOD_RA02":
+        return dict(value="Ra-02 (SX1278)", type="module: LoRa / FSK radio, Ai-Thinker Ra-02 on a breakout",
+                    rating="SX1278, 410-525 MHz (433 MHz used), SPI; 3.3 V from the HW-122; docked in J_LORA_L1 / "
+                           "J_LORA_R1; spring antenna on its IPEX", status="docked")
     if ref in TERMINAL_ROLE:
         return dict(value="TE 282837-2", type="screw terminal, 2-pin, 5.08 mm", rating=f"13.5 A, 300 V AC; {TERMINAL_ROLE[ref]}", status=st)
     male, d = HEADER[ref]
@@ -149,6 +163,7 @@ def label_text(ref):
     if ref == "F2": return "F2 T2.5 A"
     if ref == "MOD_TEENSY": return "Teensy 4.0"
     if ref == "MOD_HW122": return "HW-122 3.3 V"
+    if ref == "MOD_RA02": return "Ra-02 (docked)"
     return f"{ref} {value(ref)}".strip()
 
 
@@ -191,6 +206,7 @@ def model(file, offset=(0, 0, 0), rot=(0, 0, 0)):
 
 TEENSY_C = None
 FLASH_OFF = []
+MODULES = ["MOD_TEENSY", "MOD_HW122", "MOD_RA02"]
 
 
 def footprint_specs(flashes):
@@ -263,6 +279,9 @@ def footprint_specs(flashes):
                     models=[model(f"{PRJ}/Module_Teensy40_block.step")], description="Teensy 4.0, docked (block model)"))
     fps.append(dict(ref="MOD_HW122", value="HW-122", pos=list(HW122_C), orient=0, pads=[], board_only=True,
                     models=[model(f"{PRJ}/Module_HW-122_block.step")], description="HW-122 AMS1117-3.3 module, docked (block model)"))
+    fps.append(dict(ref="MOD_RA02", value="Ra-02", pos=list(RA02_C), orient=0, pads=[], board_only=True,
+                    models=[model(f"{PRJ}/Module_Ra-02_breakout.step")],
+                    description="Ra-02 (SX1278) breakout, docked in J_LORA_L1 / J_LORA_R1, spring antenna on its IPEX"))
     for name, a, b in A.WIRES:
         p0 = PADS[a[0]][a[1]][:2]
         fps.append(dict(ref=name, value="wire", pos=list(p0), orient=0, pads=[], board_only=True,
@@ -275,6 +294,12 @@ HW122_PINS = [p[:2] for r in ("HW_122_L1", "HW_122_R1") for p in PADS[r].values(
 HW122_BOX = (min(p[0] for p in HW122_PINS) - 2.0, min(p[1] for p in HW122_PINS) - 2.0,
              min(max(p[0] for p in HW122_PINS) + 2.0, BW - 0.5), max(p[1] for p in HW122_PINS) + 2.0)
 HW122_C = ((HW122_BOX[0] + HW122_BOX[2]) / 2, (HW122_BOX[1] + HW122_BOX[3]) / 2)
+RA02_PINS = [p[:2] for r in ("J_LORA_L1", "J_LORA_R1") for p in PADS[r].values()]
+RA02_C = ((min(p[0] for p in RA02_PINS) + max(p[0] for p in RA02_PINS)) / 2,
+          (min(p[1] for p in RA02_PINS) + max(p[1] for p in RA02_PINS)) / 2)
+RA02_BOX = (RA02_C[0] - M.RA02_BOARD[0] / 2, RA02_C[1] - M.RA02_BOARD[1] / 2,
+            RA02_C[0] + M.RA02_BOARD[0] / 2, RA02_C[1] + M.RA02_BOARD[1] / 2)
+UNDER_RA02 = ("R_LCS1", "C_LORA1", "R_LORA_RX1")            # parts under the docked breakout: labelled beside it
 
 
 def write_models():
@@ -289,6 +314,11 @@ def write_models():
     x0, y0 = rel(HW122_BOX[0], HW122_BOX[3]); x1, y1 = rel(HW122_BOX[2], HW122_BOX[1])
     M.hw122(os.path.join(MODELS, "Module_HW-122_block.step"), x0, y0, x1, y1, [rel(*p) for p in HW122_PINS])
     M.shunt(os.path.join(MODELS, "Jumper_Shunt_2.54mm.step"))
+    # pin 1 of both rows at +x, J_LORA_L1 (the breakout's left row) at +y: checked against the netlist by leads.check()
+    assert PADS["J_LORA_L1"]["1"][0] > PADS["J_LORA_L1"]["8"][0] and PADS["J_LORA_R1"]["1"][0] > PADS["J_LORA_R1"]["8"][0]
+    assert PADS["J_LORA_L1"]["1"][1] < PADS["J_LORA_R1"]["1"][1]
+    rc = lambda x, y: (x - RA02_C[0], -(y - RA02_C[1]))
+    M.ra02(os.path.join(MODELS, "Module_Ra-02_breakout.step"), [rc(*p) for p in RA02_PINS])
     for name, a, b in A.WIRES:
         p0, p1 = PADS[a[0]][a[1]][:2], PADS[b[0]][b[1]][:2]
         M.wire(os.path.join(MODELS, f"Wire_{name}.step"), f"Wire_{name}", [(0, 0), (p1[0] - p0[0], -(p1[1] - p0[1]))])
@@ -308,7 +338,7 @@ def silk_specs():
 
     for ref in PARTS:
         p = PARTS[ref]
-        if ref in ("K1", "F2"): continue                                 # labelled beside their bodies below
+        if ref in ("K1", "F2") or ref in UNDER_RA02: continue           # labelled beside their bodies below
         k = 1.0
         if ref in LABEL_MOVE: x, y, r, an, nl, *k = LABEL_MOVE[ref]; k = k[0] if k else 1.0
         elif p["label_x"]: x, y, r, an, nl = float(p["label_x"]), float(p["label_y"]), int(p["label_rot"] or 0), p["label_anchor"] or "middle", p["label_lines"]
@@ -321,12 +351,14 @@ def silk_specs():
     # module / dock labels (positions from the drawing), plus the dock notes
     for ref, (x, y, rot, a) in {"J_TNSY_R2": (80.0, 56.2, 0, "middle"), "J_TNSY_L2": (95.25, 56.2, 0, "middle"),
                                 "J_ESP_J3": (99.75, 3.9, 0, "middle"), "J_ESP_J2": (99.75, 29.8, 0, "middle"),
-                                "J_LORA_L1": (100.0, 41.4, 0, "start"), "J_LORA_R1": (110.4, 66.9, 0, "middle")}.items():
+                                "J_LORA_L1": (100.0, 35.9, 0, "start"),
+                                "J_LORA_R1 · Ra-02 (docked)": (110.4, 66.9, 0, "middle")}.items():
         T(x, y, ref, lab * (0.8 if ref.startswith("HW") else 1.0), a, rot)
-    T(99.75, 17.6, "ESP32 dock (empty)", lab * 1.1)
+    T(99.75, 16.6, "FPGA link: jumper wires", lab * 1.1)
+    T(99.75, 18.95, "from Basys 3 board A", lab * 1.1)
     T(129.5, 35.5, "HW_122_L1 · HW_122_R1", lab * 0.8, "end")
-    for i, t in enumerate(["LoRa dock (radio", "jumper-wired to the FPGA", "in the final setup)"]):
-        T(108.6, 56.0 + i * 1.8, t, lab * 0.85)
+    for i, t in enumerate(f"{label_text(r)} (under it)" for r in UNDER_RA02):
+        T(110.4, 68.6 + i * 1.7, t, lab * 0.8)
     T(TEENSY_C[0], TEENSY_C[1] + 17.78 + 2.4, "Teensy 4.0 (docked) · USB end", lab)
     # K1 (body covers the drawing's label): pin names stay outside the body, the label goes below it
     for pin, (dx, dy) in {"NO": (0, -2.4), "NC": (0, 3.4), "A2": (0, -2.4), "A1": (0, 3.4)}.items():
@@ -644,6 +676,7 @@ def anchor_mm(ref):
     """Where a callout points: the body centre (top view)."""
     if ref == "MOD_TEENSY": return TEENSY_C
     if ref == "MOD_HW122": return HW122_C
+    if ref == "MOD_RA02": return RA02_C
     pts = [p[:2] for p in PADS[ref].values()]
     if kind(ref) == "relay":
         o, u, L = _frame(ref)
@@ -661,11 +694,12 @@ def callout_text(ref):
     if k == "mosfet": return "Q1  IRLZ44N MOSFET"
     if ref == "MOD_TEENSY": return "Teensy 4.0 (docked)"
     if ref == "MOD_HW122": return "HW-122 3.3 V module (docked)"
+    if ref == "MOD_RA02": return "Ra-02 radio (docked)"
     if ref in TERMINAL_ROLE: return f"{ref}  screw terminal"
     if k == "connector":
         d = {"J_TNSY_L2": "Teensy dock", "J_TNSY_R2": "Teensy dock", "HW_122_L1": "HW-122 dock", "HW_122_R1": "HW-122 dock",
-             "J_LORA_L1": "LoRa dock, empty", "J_LORA_R1": "LoRa dock, empty", "J_ESP_J2": "ESP32 dock, empty",
-             "J_ESP_J3": "ESP32 dock, empty", "J_PMOD_TOP1": "Pmod JA1-6", "J_PMOD_BOT1": "Pmod JA7-12",
+             "J_LORA_L1": "LoRa dock (Ra-02)", "J_LORA_R1": "LoRa dock (Ra-02)", "J_ESP_J2": "FPGA link (ESP32 dock)",
+             "J_ESP_J3": "FPGA link (ESP32 dock)", "J_PMOD_TOP1": "Pmod JA1-6", "J_PMOD_BOT1": "Pmod JA7-12",
              "J_ADC_IN1": "probe header", "JP_NGND1": "jumper ON"}[ref]
         return f"{ref}  {d}"
     return f"{ref}  {value(ref)}"
@@ -693,7 +727,7 @@ def annotate(top=None, name="pcb_3d_annotated_kicad.png"):
     c.alpha_composite(board, (bx, by))
     d = ImageDraw.Draw(c)
     mm2px = lambda x, y: (bx + (pad + x * s) * k, by + (pad + y * s) * k)
-    refs = sorted(PARTS) + ["MOD_TEENSY", "MOD_HW122"]
+    refs = sorted(PARTS) + MODULES
     mm = {r: anchor_mm(r) for r in refs}
     pts = {r: mm2px(*mm[r]) for r in refs}
     width = {r: d.textlength(callout_text(r), font=f) + 22 for r in refs}
@@ -758,7 +792,7 @@ def annotate(top=None, name="pcb_3d_annotated_kicad.png"):
             lead(r, [(cx, ey), (cx, gy), pts[r]], col)
 
     d.text((MARGIN, 30), "Metering PCB (board A): every part, colour-coded by type", font=font(600, 40), fill=hexrgb(style.TEXT))
-    d.text((MARGIN, 92), "Reference and fitted value of every part (61 from the netlist, 2 docked modules); "
+    d.text((MARGIN, 92), "Reference and fitted value of every part (61 from the netlist, 3 docked modules); "
            "not-fitted positions are empty pads", font=font(400, 24), fill=hexrgb(style.MUTED))
     lx, ly = MARGIN, row_bot + lh + 40
     for key, text, colr in LEGEND:
@@ -815,7 +849,7 @@ def hotspot_data(lift=None):
     if TEENSY_C is None: footprint_specs(gerber_copper()[1])
     bb = glb_pack.bboxes(os.path.join(BUILD, "pcb_raw.glb"))
     out = []
-    for ref in sorted(PARTS) + ["MOD_TEENSY", "MOD_HW122"]:
+    for ref in sorted(PARTS) + MODULES:
         i = info(ref)
         if ref in bb:
             lo, hi = bb[ref]
@@ -824,6 +858,11 @@ def hotspot_data(lift=None):
             else: y = hi[1]
             if ref in ("J_TNSY_L2", "J_TNSY_R2"):                     # under the Teensy: point at the socket's end
                 x = anchor_mm(ref)[0] / 1000; z = (max(p[1] for p in PADS[ref].values()) + 1.3) / 1000; y = 0.0016 + 0.0085
+            if ref in ("J_ESP_J2", "J_ESP_J3"):                       # beside the leads, on a socket with no lead
+                x = PADS[ref]["13"][0] / 1000
+            if ref == "MOD_RA02":                                       # on the can, not the antenna's tip
+                x, z = (RA02_C[0] + RA02_CAN_C[0]) / 1000, (RA02_C[1] - RA02_CAN_C[1]) / 1000
+                y = 0.0016 + RA02_CAN_TOP / 1000
             pos, nrm = (x, y + 0.0004 + lift.get(kind(ref), 0.0), z), (0, 1, 0)
         else:                                                          # not fitted: the empty pads
             ax, ay = anchor_mm(ref)
@@ -831,6 +870,7 @@ def hotspot_data(lift=None):
         out.append(dict(ref=ref, label=label_text(ref), value=i["value"] + i.get("asb", ""), type=TYPE_NAME[kind(ref)],
                         key=kind(ref), detail=i["type"], rating=i["rating"], status=i["status"],
                         pos=[round(v, 5) for v in pos], n=list(nrm)))
+    out += extra_hotspots()
     for name, a, b_ in A.WIRES:
         lo, hi = bb[name]
         out.append(dict(ref=name, label=f"{name} wire", value="insulated wire", type="Connector", key="connector",
@@ -838,6 +878,44 @@ def hotspot_data(lift=None):
                         rating=f"{a[0]} pin {a[1]} to {b_[0]} pin {b_[1]}; insulation colour assumed",
                         status="fitted", pos=[round((lo[0] + hi[0]) / 2, 5), round(lo[1] - 0.0003, 5), round((lo[2] + hi[2]) / 2, 5)],
                         n=[0, -1, 0]))
+    return out
+
+
+RA02_CAN_C = ((M.RA02_CAN[0] + M.RA02_CAN[2]) / 2, (M.RA02_CAN[1] + M.RA02_CAN[3]) / 2)     # module frame, mm
+RA02_CAN_TOP = M.RA02_Z0 + M.RA02_BOARD[2] + 0.8 + 2.0                                       # above the board's top
+DUPONT_TOP = 9.5 + 14.0    # a male lead's housing top above the board: 1 mm of pin, then the housing (blender_parts.leads)
+
+
+def extra_hotspots():
+    """The antenna and the jumper-lead groups: not KiCad parts (drawn in the Blender scene only), placed from the same
+    dimensions as there; glTF frame (x = board X, y up, z = board Y; metres, the board's top at y = 1.6 mm)."""
+    out = []
+    ax, ay = RA02_C[0] + M.RA02_IPEX[0], RA02_C[1] - M.RA02_IPEX[1]
+    top = M.RA02_Z0 + M.RA02_BOARD[2] + 0.8 + 2.25 + M.RA02_ANT_H
+    out.append(dict(ref="Antenna", label="Antenna, 433 MHz", value="433 MHz spring antenna", type=TYPE_NAME["module"],
+                    key="module", detail="helical spring antenna on the Ra-02's IPEX antenna connector (simple model)",
+                    rating="433 MHz; the Ra-02 covers 410-525 MHz", status="fitted",
+                    pos=[round(ax / 1000, 5), round(0.0016 + (top + 0.6) / 1000, 5), round(ay / 1000, 5)], n=[0, 1, 0]))
+    names = {"NSS": "NSS", "MOSI": "MOSI", "SCK": "SCK", "MISO": "MISO", "RST": "Ra-02 RST", "DIO0": "DIO0",
+             "TEENSY_TX": "Teensy TX1", "RELAY": "relay gate", "GND": "GND"}
+    for ref in ("J_ESP_J3", "J_ESP_J2", "J_PMOD_TOP1", "J_PMOD_BOT1"):
+        rows = [l for l in LD.LEADS if l[0] == ref]
+        pts = [PADS[ref][l[1]][:2] for l in rows]
+        x, y = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+        h = DUPONT_TOP + 3.0
+        hdr = LD.GROUPS[ref]
+        pins = ", ".join(l[2] for l in rows)
+        tag = "Leads " + "/".join(sorted({l[2] for l in rows}, key=lambda q: int(q[2:])))
+        where = ("the ESP32 dock's sockets (no ESP32 fitted; exception: these radio nets have no Pmod header pin on "
+                 "the PCB); the dock's tracks run to the docked Ra-02" if ref.startswith("J_ESP")
+                 else f"the female Pmod header {ref}")
+        out.append(dict(ref=tag, label=f"Jumper leads to {hdr}", value=f"to Basys 3 board A, {hdr} ({pins})",
+                        type=TYPE_NAME["connector"], key="connector",
+                        detail="; ".join(f"{l[2]} - {names[l[4]]} - {LD.colour(l[4])[0]} lead" for l in rows),
+                        rating=f"male Dupont jumper leads (black housings) in {where}; {ref} pins "
+                               + ", ".join(l[1] for l in rows),
+                        status="as built (the leads are drawn in the Blender renders and this viewer only)",
+                        pos=[round(x / 1000, 5), round(0.0016 + h / 1000, 5), round(y / 1000, 5)], n=[0, 1, 0]))
     return out
 
 
@@ -850,7 +928,7 @@ def viewer(glb_src=os.path.join(OUT3D, "pcb.glb")):
     data = hotspot_data(None if glb_src else BLENDER_LIFT)
     legend = "".join(f'<button class="chip on" type="button" data-k="{k}" aria-pressed="true"><i style="background:{c}"></i>{t}</button>'
                      for k, t, c in LEGEND)
-    hs = "".join(f'<button class="hs" type="button" slot="hotspot-{d["ref"]}" data-position="{d["pos"][0]}m {d["pos"][1]}m {d["pos"][2]}m" '
+    hs = "".join(f'<button class="hs" type="button" slot="hotspot-{re.sub(r"[^A-Za-z0-9_-]", "_", d["ref"])}" data-position="{d["pos"][0]}m {d["pos"][1]}m {d["pos"][2]}m" '
                  f'data-normal="{d["n"][0]} {d["n"][1]} {d["n"][2]}" data-k="{d["key"]}" data-i="{i}" '
                  f'style="--c:{TYPE_COL[d["key"]]}" aria-label="{d["ref"]}"><span>{d["ref"]}</span></button>'
                  for i, d in enumerate(data))
@@ -1016,7 +1094,7 @@ footer { background: var(--panel); border-top: 1px solid var(--line); padding: .
 @@HOTSPOTS@@
   </model-viewer>
   <div id="loading">Loading the 3D model…</div>
-  <div id="hint">Tap or click a coloured dot to see the part. Not fitted: C_LORA1 and R_LORA_RX1 (empty pads). The two wires W1 and W2 are under the board.</div>
+  <div id="hint">Tap or click a coloured dot to see the part. Not fitted: C_LORA1 and R_LORA_RX1 (empty pads, under the Ra-02). The two wires W1 and W2 are under the board.</div>
   <aside id="card" hidden aria-live="polite">
     <button class="x" id="c-x" type="button" aria-label="Close">×</button>
     <h2><i id="c-dot"></i><span id="c-ref"></span></h2>
@@ -1138,6 +1216,9 @@ def check_bands():
     probs, rows = [], []
     for ref in sorted(PARTS):
         if kind(ref) != "resistor" or ref in A.NOT_FITTED: continue
+        if ref in UNDER_RA02:                                # hidden under the docked Ra-02 in the top view
+            print(f"{ref:11s} {value(ref):5s} under the docked Ra-02, not visible from the top: skipped")
+            continue
         (x1, y1), (x2, y2) = PADS[ref]["1"][:2], PADS[ref]["2"][:2]
         L = math.hypot(x2 - x1, y2 - y1); ux, uy = (x2 - x1) / L, (y2 - y1) / L
         seq = []
@@ -1229,6 +1310,7 @@ def bodies():
     cx, cy = TEENSY_C
     out.append(("MOD_TEENSY", _rect(cx - 8.89, cy - 17.78, cx + 8.89, cy + 17.78 + 0.6)))
     out.append(("MOD_HW122", _rect(*HW122_BOX)))
+    out.append(("MOD_RA02", _rect(*RA02_BOX)))
     return out
 
 
@@ -1244,7 +1326,8 @@ def _sat(a, b):
     return True
 
 
-STACKED = {("MOD_TEENSY", "J_TNSY_L2"), ("MOD_TEENSY", "J_TNSY_R2"), ("MOD_HW122", "HW_122_L1"), ("MOD_HW122", "HW_122_R1")}
+STACKED = {("MOD_TEENSY", "J_TNSY_L2"), ("MOD_TEENSY", "J_TNSY_R2"), ("MOD_HW122", "HW_122_L1"), ("MOD_HW122", "HW_122_R1"),
+           ("MOD_RA02", "J_LORA_L1"), ("MOD_RA02", "J_LORA_R1"), ("MOD_RA02", "R_LCS1")}     # R_LCS1 lies under it
 
 
 def check_geometry(silk_json, spec):

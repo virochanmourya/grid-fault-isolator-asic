@@ -7,7 +7,8 @@ in [`sim/results/`](../sim/results/); the file for each test is listed in
 ## The bench
 
 Two Basys 3 boards, each with an SX1278 (Ra-02) module, run the same RTL. Board A carries the metering PCB (CTs,
-voltage divider, Teensy front end, relay driving a 12 V lamp load); board B is the downstream pole.
+voltage divider, Teensy front end, relay driving a 12 V lamp load), with its Ra-02 docked on the PCB and linked to the
+FPGA by jumper leads; board B is the downstream pole, its Ra-02 wired straight to its Pmod JA.
 
 <!-- PHOTO: two-board bench setup (both Basys 3 boards, Ra-02 modules, load board with the lamp) -->
 
@@ -31,6 +32,7 @@ safety rules used on the bench: [FPGA_GUIDE.md](FPGA_GUIDE.md#64-load-board-and-
 </p>
 
 **Build and wire it yourself:** [assembly and wiring drawing](../hardware/wiring/WIRING.md) ·
+[Basys 3 → PCB wiring map](../hardware/wiring/basys_pcb_map_light.png) ([PDF](../hardware/wiring/basys_pcb_map_print.pdf)) ·
 [component list](../hardware/bom.md) · [Gerbers](../hardware/pcb/)
 
 The PCB's Gerber files, the assembly and wiring drawing with every pin table, the component list and the load board:

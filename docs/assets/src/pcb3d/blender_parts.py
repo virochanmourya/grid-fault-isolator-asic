@@ -511,8 +511,10 @@ def fuse(refs, pcb):
     add_geometry(ob, v, f, lidm, smooth=True)
     v, f = L.box_mesh((24.15 * MM, -2.2 * MM, 8.6 * MM), (24.55 * MM, 2.2 * MM, 9.4 * MM))   # the base's catch
     add_geometry(ob, v, f, bodym)
-    img = L.text_image("fuseholder_lid", 13.0, 5.0, [("6.3A 250V~", 1.25, True)], fg=(226, 228, 230), blur=0.6)
-    dm = L.decal_material("Fuse holder print", img, rough=0.5)
+    # the holder's own rating, moulded into the lid: small raised lettering in the lid's black plastic, seen only by
+    # its sheen (a shade lighter and glossier than the lid)
+    img = L.text_image("fuseholder_lid", 13.0, 5.0, [("6.3A 250V~", 0.9, True)], fg=(58, 60, 64), blur=0.5)
+    dm = L.decal_material("Fuse holder moulding", img, rough=0.22, spec=0.6)
     L.plane_decal("Mark F2 holder", lid, tilt((-2.45, 0, 20.5)), tdir((0, 0, 1)), (0, 1, 0), 13.0 * MM, 5.0 * MM, dm)
 
     # the fuse: caps x 1.25..6.25 and 16.25..21.25 (radius 2.6), axis at z 6.2
@@ -574,13 +576,14 @@ def fuse(refs, pcb):
             c.objects.link(cob)
     L.delete_faces(cob, {i for i in range(len(me.materials)) if i != caps})
     L.delete_faces(ob, {caps})
-    cap = L.text_image("fuse_cap", 3.0, 5.4, [("T2.5A", 0.7, True), ("250V", 0.7, True)], fg=(70, 72, 76), blur=0.5)
+    # the stamp round the cap (as fuses are marked), big enough to read in the close-ups: T2.5A over 250V
+    cap = L.text_image("fuse_cap", 5.4, 3.0, [("T2.5A", 0.95, True), ("250V", 0.62, True)], fg=(28, 29, 32), blur=0.35)
     cm = L.decal_material("Fuse cap stamp", cap, rough=0.4, metal=0.0)
     for k, xc in enumerate((3.75, 18.75)):
         L.cyl_decal(f"Mark F2 cap {k}", ob, (xc * MM, 0, 6.2 * MM), (1, 0, 0), (0, 0, 1), 2.6 * MM,
-                    math.radians(62), -math.radians(62), 3.0 * MM, cm, text_along="axis", seg=16)
-    mark("F2", "fuse holder BLX-A (lid open, as in the KiCad model)", "6.3A 250V~ on the lid",
-         "the holder's own rating, 6.3 A 250 V AC (BLX-A drawing, .notes/pcb3d_parts.md)")
+                    -math.radians(62), math.radians(62), 3.0 * MM, cm, text_along="angle", seg=24)
+    mark("F2", "fuse holder BLX-A (lid open, as in the KiCad model)", "6.3A 250V~ moulded on the lid",
+         "the HOLDER's rating, 6.3 A 250 V AC (BLX-A drawing, .notes/pcb3d_parts.md); not the fuse's")
     mark("F2", "fuse 5x20 mm, clear glass (glass assumed), time-lag element", "T2.5A / 250V on the end caps",
          "fitted T2.5 A time-lag 250 V (bom.md)")
 
@@ -815,3 +818,210 @@ def hw122(refs, pcb):
     L.box("HW-122 LED", ob, (-3.3, -5.6, z0), (-2.5, -4.2, z0 + 0.55), ledm)
     res = L.surface("0805 resistor", "#141415", rough=0.5)
     L.box("HW-122 R", ob, (2.4, 2.4, z0), (3.4, 3.8, z0 + 0.45), res)
+
+
+# ------------------------------------------------------------------ Ra-02 breakout (docked in J_LORA_L1 / J_LORA_R1)
+# module frame (models.ra02): x along the pin rows, pin 1 at +x; y across, J_LORA_L1's row at +y; z up from the PCB.
+# Photo frame (the breakout upright, pin 1 at the top; the reference photo is not used as a texture): up = +x, left = +y.
+RA02_W, RA02_H = 27.8, 20.4             # the breakout as in the photo: width (across the rows), height (along them)
+RA02_LEFT = ["GND", "GND", "3.3V", "RST", "DIO0", "DIO1", "DIO2", "DIO3"]       # J_LORA_L1, pin 1 first
+RA02_RIGHT = ["GND", "NSS", "MOSI", "MISO", "SCK", "DIO5", "DIO4", "GND"]       # J_LORA_R1
+
+
+def ra02(refs, pcb, ant_h=20.0, ipex=(7.38, 5.16), can=(-7.7, -7.8, 9.76, 8.07), notch=(5.5, 2.8)):
+    """the breakout's blue soldermask with its white pin names, tinned pads and solder on the 16 pins, the Ra-02 module
+    (its PCB with castellated pads, the can etched Ra-02 / Ai-Thinker / ISM:410-525MHz / PA:+18dBm / LoRa/FSK/OOK, no
+    logo), the IPEX connector, C1 and C2, and a 433 MHz spring antenna on the IPEX (a simple model)"""
+    from PIL import ImageFont
+    ob = next(o for o in bpy.data.objects if o.name.startswith("Module_Ra-02_breakout"))
+    L.delete_faces(ob, {i for i, (zlo, zhi, nf) in slot_z(ob).items() if zlo > 12.59})
+    z0 = 12.6                                                              # the breakout's top
+    pins = [(8.89 - 2.54 * i, 12.7) for i in range(8)] + [(8.89 - 2.54 * i, -12.7) for i in range(8)]
+    tm = lambda x, y: (RA02_W / 2 - y, RA02_H / 2 - x)                     # module -> texture mm (top-left origin)
+
+    def extra(d, ppm):
+        f = ImageFont.truetype(L.font_path(True), round(0.78 * ppm / 0.73))
+        for i in range(8):
+            for col, names, x_t, anchor in ((0, RA02_LEFT, 2.55, "l"), (1, RA02_RIGHT, RA02_W - 2.55, "r")):
+                px, py = tm(*pins[col * 8 + i])
+                r = 0.82
+                if i == 0:
+                    d.rectangle([(px - r) * ppm, (py - r) * ppm, (px + r) * ppm, (py + r) * ppm], fill=(205, 208, 212))
+                else:
+                    d.ellipse([(px - r) * ppm, (py - r) * ppm, (px + r) * ppm, (py + r) * ppm], fill=(205, 208, 212))
+                bb = d.textbbox((0, 0), names[i], font=f)
+                tw, th = bb[2] - bb[0], bb[3] - bb[1]
+                tx = x_t * ppm - bb[0] if anchor == "l" else x_t * ppm - tw - bb[0]
+                d.text((tx, py * ppm - th / 2 - bb[1]), names[i], font=f, fill=(238, 240, 238))
+        for name, (cx, cy) in (("C2", tm(-8.86, 2.78)), ("C1", tm(-8.86, -1.35))):
+            bb = d.textbbox((0, 0), name, font=f)
+            dx = -1.45 if name == "C2" else 1.45
+            d.text(((cx + dx) * ppm - (bb[2] - bb[0]) / 2 - bb[0], cy * ppm - (bb[3] - bb[1]) / 2 - bb[1]), name,
+                   font=f, fill=(238, 240, 238))
+            d.rectangle([(cx - 0.85) * ppm, (cy - 0.5) * ppm, (cx + 0.85) * ppm, (cy + 0.5) * ppm],
+                        outline=(238, 240, 238), width=max(1, round(0.1 * ppm)))
+    tex = _board_texture("ra02_top", RA02_W, RA02_H, (24, 84, 186), [], [], ppm=60, pad_col=(205, 208, 212),
+                         trace_seed=8, extra=extra)
+    top = L.decal_material("Ra-02 breakout top (soldermask, tinned pads, silkscreen)", tex, rough=0.33, opaque=True,
+                           spec=0.5)
+    top.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = 0.2
+    top["decal"] = 0
+    L.plane_decal("Ra-02 breakout top", ob, (0, 0, z0 * MM), (0, -1, 0), (1, 0, 0), RA02_W * MM, RA02_H * MM, top,
+                  lift=0.004 * MM)
+    solder = bpy.data.materials["Solder (tin-lead, hand-soldered)"]
+    gold = bpy.data.materials.get("Gold contact") or L.surface("Gold contact", "#e1b965", metal=1.0, rough=0.22)
+    for i, (x, y) in enumerate(pins):
+        L.frustum(f"Ra-02 fillet {i}", ob, (x, y, z0), 0.78, 0.36, 0.45, solder, seg=16)
+        L.box(f"Ra-02 pin {i}", ob, (x - 0.32, y - 0.32, z0), (x + 0.32, y + 0.32, z0 + 1.1), solder)
+    # the module: its PCB (dark green, gold castellations), the can (notched round the IPEX)
+    x0, y0, x1, y1 = can
+    nx, ny = notch
+    mpcb = L.surface("Ra-02 module PCB", "#123a24", rough=0.35, bevel=0.04, coat=0.2)
+    L.box("Ra-02 module PCB", ob, (x0 - 0.3, y0 - 0.3, z0), (x1 + 0.3, y1 + 0.3, z0 + 0.8), mpcb)
+    for k in range(8):                                                     # castellated pads, both long sides
+        xx = x0 + 0.9 + k * (x1 - x0 - 1.8) / 7
+        for yy in (y0 - 0.32, y1 + 0.32):
+            L.box(f"Ra-02 castellation {k} {yy:.0f}", ob, (xx - 0.45, yy - 0.12, z0), (xx + 0.45, yy + 0.12, z0 + 0.8), gold)
+            L.frustum(f"Ra-02 castellation fillet {k} {yy:.0f}", ob, (xx, yy + (-0.25 if yy < 0 else 0.25), z0), 0.5,
+                      0.15, 0.5, solder, seg=12)
+    canm = L.surface("Ra-02 can (dark plated steel)", "#2b2c2f", metal=0.85, rough=0.36, bevel=0.06, var=0.04,
+                     scratches=0.08, cvar=0.03)
+    zc = z0 + 0.8
+    L.box("Ra-02 can A", ob, (x0, y0, zc), (nx, y1, zc + 2.0), canm)
+    L.box("Ra-02 can B", ob, (nx, y0, zc), (x1, ny, zc + 2.0), canm)
+    img = L.text_image("ra02_can", 11.0, 9.6, [("Ra-02", 1.7, True), ("Ai-Thinker", 1.05, True),
+                                               ("ISM:410-525MHz", 0.82, True), ("PA:+18dBm", 0.82, True),
+                                               ("LoRa/FSK/OOK", 0.82, True)], fg=(208, 206, 196), blur=0.45, etched=True)
+    dm = L.decal_material("Ra-02 can etching", img, rough=0.6)
+    # the text reads down the breakout (photo: turned 90 degrees clockwise): its right = -x, its up = -y
+    L.plane_decal("Mark Ra-02 can", ob, (-1.3 * MM, -0.2 * MM, (zc + 2.0) * MM), (-1, 0, 0), (0, -1, 0), 11.0 * MM,
+                  9.6 * MM, dm)
+    mark("Ra-02", "LoRa module on its breakout (docked)", "Ra-02 / Ai-Thinker / ISM:410-525MHz / PA:+18dBm / LoRa/FSK/OOK",
+         "Ai-Thinker Ra-02 (SX1278); as on the module, no logo")
+    mark("Ra-02", "breakout silkscreen", "GND GND 3.3V RST DIO0 DIO1 DIO2 DIO3 | GND NSS MOSI MISO SCK DIO5 DIO4 GND, C1, C2",
+         "the breakout's pin names; pin 1 (square pads) in J_LORA_L1.1 / J_LORA_R1.1, as the netlist")
+    # IPEX (U.FL) connector and C1 / C2
+    ix, iy = ipex
+    L.box("Ra-02 IPEX base", ob, (ix - 1.3, iy - 1.3, zc), (ix + 1.3, iy + 1.3, zc + 0.3), gold)
+    nickel = bpy.data.materials.get("Nickel (USB shell)") or L.surface("Nickel (IPEX)", "#b9bcbf", metal=1.0, rough=0.18)
+    v, f = cyl(32, (ix * MM, iy * MM, 0), 1.0 * MM, (zc + 0.3) * MM, (zc + 1.25) * MM)
+    L.mesh_object("Ra-02 IPEX socket", v, f, None, ob, nickel, smooth=True)
+    tan = bpy.data.materials.get("0402 ceramic") or L.surface("0402 ceramic", "#b59a78", rough=0.5)
+    tinm = bpy.data.materials.get("Tinned end") or L.surface("Tinned end", "#c4c6c8", metal=1.0, rough=0.3)
+    for name, yy in (("C2", 2.78), ("C1", -1.35)):
+        L.box(f"Ra-02 {name}", ob, (-9.25, yy - 0.42, z0), (-8.47, yy + 0.42, z0 + 0.55), tan)
+        for ey in (yy - 0.62, yy + 0.42):
+            L.box(f"Ra-02 {name} end {ey:.1f}", ob, (-9.25, ey, z0), (-8.47, ey + 0.2, z0 + 0.55), tinm)
+    # the antenna: a U.FL plug on the IPEX and a 433 MHz helical spring (tinned copper wire), standing up
+    plug = L.surface("U.FL plug (black)", "#161618", rough=0.4, bevel=0.05)
+    v, f = cyl(32, (ix * MM, iy * MM, 0), 1.15 * MM, (zc + 1.25) * MM, (zc + 2.25) * MM)
+    L.mesh_object("Antenna plug", v, f, None, ob, plug, smooth=True)
+    spring = L.surface("Antenna spring (tinned copper)", "#c98c58", metal=1.0, rough=0.26, var=0.04, scratches=0.05)
+    zb, r_c, pitch, wire_r = zc + 2.25, 2.25, 1.15, 0.33
+    turns = (ant_h - 1.0) / pitch
+    pts = [(ix, iy, zb)] + [(ix + r_c * math.cos(2 * math.pi * t / 24), iy + r_c * math.sin(2 * math.pi * t / 24),
+                             zb + 0.6 + pitch * t / 24) for t in range(int(turns * 24) + 1)]
+    v, f = wire_path(pts, wire_r, nring=8)
+    L.mesh_object("Antenna spring", v, f, None, ob, spring, smooth=True)
+    mark("Antenna", "433 MHz spring antenna on the IPEX (simple model)", "(none)", f"{ant_h:.0f} mm coil, 4.5 mm across")
+    return ob
+
+
+# ------------------------------------------------------------------ Dupont leads to Basys 3 board A
+def leads(pcb, board_xy, z_floor, rows, colours, pads):
+    """Dupont jumper leads (black housings), one per signal, coloured by signal (leads.py), plugged into the PCB's pins:
+    a male lead (its pin in the socket, its housing standing on the socket) into a female header: the Pmod headers, and
+    for the radio nets (no Pmod header pin on the PCB) the ESP32 dock. Each wire rises, arcs over the nearest board edge and lies on the floor in a neat flat
+    bundle running away from the board (towards where the FPGA would be), out of the frame. rows: leads.LEADS;
+    pads: (ref, pin) -> (x, y) board mm; z_floor: the floor (metres). Returns the new objects (render-only)."""
+    housing = L.surface("Dupont housing (black)", "#121214", rough=0.48, bevel=0.12, var=0.08, dust=0.3)
+    made = []
+    BZ = 0.8                                                              # board top above the board's centre, mm
+    zf = z_floor / MM + 0.66                                              # a wire's centre on the floor, mm
+    groups = {}
+    for row in rows:
+        groups.setdefault(row[0], []).append(row)
+    # where each group leaves the board and how its bundle runs on the floor (board mm; KiCad frame, y down)
+    SEAT = 8.6 + 1.0                       # the housing's bottom: 1 mm of its metal pin shows above the socket
+    plan = {"J_ESP_J3": dict(edge="back", top=SEAT + 14.0, rise=5.5, bundle=(92.0, -1.0, 1.0, -1.7)),
+            "J_ESP_J2": dict(edge="back", top=SEAT + 14.0, rise=10.5, bundle=(92.0, -1.0, 1.0, -1.7)),
+            "J_PMOD_BOT1": dict(edge="back", top=SEAT + 14.0, rise=5.0, bundle=(35.0, -1.0, -0.45, -1.0)),
+            "J_PMOD_TOP1": dict(edge="right", top=SEAT + 14.0, rise=5.0, bundle=(1.0, 82.0, 1.0, -0.55))}
+    pin_m = bpy.data.materials.get("Dupont pin (tinned)") or L.surface("Dupont pin (tinned)", "#c9cbcd", metal=1.0,
+                                                                        rough=0.24, bevel=0.03)
+    # one flat bundle per run: its leads side by side (1.35 mm apart) in the order they reach the edge
+    order = {}
+    for r in rows:
+        order.setdefault(plan[r[0]]["bundle"], []).append(r)
+    for key, rs in order.items():
+        rs.sort(key=lambda r: pads[(r[0], r[1])][0 if plan[r[0]]["edge"] == "back" else 1])
+    for ref, grp in groups.items():
+        p = plan[ref]
+        for row in grp:
+            x, y = pads[(ref, row[1])]
+            sig = row[4]
+            col = colours(sig)
+            mat = bpy.data.materials.get(f"Lead {col[0]}") or L.surface(f"Lead {col[0]}", col[1], rough=0.36,
+                                                                        var=0.03, coat=0.15, coat_rough=0.2, cvar=0.02)
+            z_lo = SEAT
+            v, f = L.box_mesh(((x - 65 - 0.32) * MM, (50 - y - 0.32) * MM, (6.0 + BZ) * MM),
+                              ((x - 65 + 0.32) * MM, (50 - y + 0.32) * MM, (SEAT + 0.2 + BZ) * MM))
+            made.append(L.mesh_object(f"Dupont pin {ref}.{row[1]}", v, f, None, None, pin_m))
+            v, f = L.box_mesh(((x - 65 - 1.24) * MM, (50 - y - 1.24) * MM, (z_lo + BZ) * MM),
+                              ((x - 65 + 1.24) * MM, (50 - y + 1.24) * MM, (p["top"] + BZ) * MM))
+            made.append(L.mesh_object(f"Dupont housing {ref}.{row[1]}", v, f, None, None, housing))
+            v, f = cyl(16, ((x - 65) * MM, (50 - y) * MM, 0), 0.78 * MM, (p["top"] + BZ) * MM, (p["top"] + BZ + 1.6) * MM)
+            made.append(L.mesh_object(f"Dupont boot {ref}.{row[1]}", v, f, None, None, housing, smooth=True))
+            # the wire's path (board mm, y down; z above the board's top)
+            k = order[p["bundle"]].index(row)
+            n = len(order[p["bundle"]])
+            off = (k - (n - 1) / 2) * 1.35
+            zt = p["top"] + 1.6
+            zr = zt + p["rise"]
+            if p["edge"] == "back":
+                bx, by, dx, dy = p["bundle"]
+                pts = [(x, y, zt), (x, y, zr - 2.0), (x, y - 3.0, zr + 0.6), (x, -1.5, zr - 1.0),
+                       (x + (bx + off - x) * 0.25, -9.0, zr * 0.45), (bx + off, -16.0, 2.5), (bx + off, -22.0, -999)]
+            else:
+                bx, by, dx, dy = p["bundle"]
+                pts = [(x, y, zt), (x, y, zr - 2.0), (x + 3.0, y, zr + 0.6), (131.5, y, zr - 1.0),
+                       (139.0, y + (by + off - y) * 0.25, zr * 0.45), (146.0, by + off, 2.5), (152.0, by + off, -999)]
+            # on the floor: straight on along the bundle's heading, 420 mm (under the backdrop's sweep, out of frame)
+            hx, hy = dx, dy
+            hl = math.hypot(hx, hy)
+            hx, hy = hx / hl, hy / hl
+            last = pts[-1]
+            pts += [(last[0] + hx * 18, last[1] + hy * 18, -999)]             # turning towards the heading
+            l2 = pts[-1]
+            pts += [(l2[0] + hx * 420, l2[1] + hy * 420, -999)]
+            world = [((px - 65) * MM, (50 - py) * MM, ((zf if pz == -999 else pz + BZ)) * MM) for px, py, pz in pts]
+            cu = bpy.data.curves.new(f"Lead {ref}.{row[1]}", "CURVE")
+            cu.dimensions = "3D"
+            cu.bevel_depth, cu.bevel_resolution, cu.resolution_u, cu.use_fill_caps = 0.65 * MM, 3, 14, True
+            sp = cu.splines.new("BEZIER")
+            sp.bezier_points.add(len(world) - 1)
+            for bp, w in zip(sp.bezier_points, world):
+                bp.co = w
+                bp.handle_left_type = bp.handle_right_type = "AUTO"
+            tmp = bpy.data.objects.new("tmp lead", cu)
+            bpy.context.scene.collection.objects.link(tmp)
+            bpy.context.view_layer.update()
+            me = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+            bpy.data.objects.remove(tmp)
+            bpy.data.curves.remove(cu)
+            for vv in me.vertices:                                        # resting on the floor, never through it
+                vv.co.z = max(vv.co.z, z_floor + 0.02 * MM)
+            me.materials.clear()
+            me.materials.append(mat)
+            for poly in me.polygons:
+                poly.use_smooth = True
+            ob = bpy.data.objects.new(f"Lead wire {ref}.{row[1]} {col[0]}", me)
+            bpy.context.scene.collection.objects.link(ob)
+            made.append(ob)
+    for o in made:                                                        # they turn with the board
+        o.parent = pcb
+        o.matrix_parent_inverse = pcb.matrix_world.inverted()
+        o["render_extra"] = 1
+    mark("leads", "Dupont jumper leads to Basys 3 board A", ", ".join(f"{r[2]} {colours(r[4])[0]}" for r in rows),
+         "one colour per signal type (leads.py)")
+    return made

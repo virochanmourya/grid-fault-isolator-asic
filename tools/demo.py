@@ -3,7 +3,7 @@
 demo.py - two-board protection demo over the Basys 3 USB-UARTs (bitstream fpga/demo).
 
 Board A = pole 1 (SW7:4 = 0001), board B = pole 2 (SW7:4 = 0010). Both run the same RTL; board A
-(PCB on JA, Ra-02 on JB) gets fpga/demo program.tcl -tclargs A <serial>, board B -tclargs B <serial>
+(PCB on JA, Ra-02 linked to JB) gets fpga/demo program.tcl -tclargs A <serial>, board B -tclargs B <serial>
 (docs/BOARD_A_PINMAP.md). A's JC1 (fault strobe out) is wired to JC2 on both boards (common GND).
 The script triggers the fault with 'F' on board A, rearms both boards with 'U' after each trial
 and reads the event lines of both boards. These cases drive the relays: run them only with the
