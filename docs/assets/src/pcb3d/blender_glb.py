@@ -55,19 +55,24 @@ pcb = bpy.data.objects["PCB_pcb"]
 
 # the jumper leads to the Basys: in the renders they run on along the floor out of the frame; the viewer has no floor,
 # so each lead is cut 18 mm past the board's edge (its plug, the arc over the edge and the start of the drop stay)
-import bmesh                                                              # noqa: E402
+
 inv = pcb.matrix_world.inverted()
+bx = [c[0] for c in pcb.bound_box]; by = [c[1] for c in pcb.bound_box]   # the board in its own frame (from a corner)
+x0, x1, y0, y1 = min(bx) - 0.018, max(bx) + 0.018, min(by) - 0.018, max(by) + 0.018
 n_cut = 0
 for o in bpy.data.objects:
     if o.type == "MESH" and o.name.startswith("Lead wire"):
         bm = bmesh.new()
         bm.from_mesh(o.data)
-        far = [v for v in bm.verts if (lambda q: abs(q.x) > 0.065 + 0.018 or abs(q.y) > 0.050 + 0.018)(
+        far = [v for v in bm.verts if (lambda q: not (x0 <= q.x <= x1 and y0 <= q.y <= y1))(
             inv @ (o.matrix_world @ v.co))]
         bmesh.ops.delete(bm, geom=far, context="VERTS")
+        left = len(bm.verts)
         bm.to_mesh(o.data); bm.free()
+        if left < 50:
+            sys.exit(f"{o.name}: only {left} vertices left after the cut at the board edge + 18 mm")
         n_cut += 1
-print("GLB leads cut at the board edge + 18 mm:", n_cut)
+print(f"GLB leads cut at the board edge + 18 mm ({(x1 - x0) * 1000:.0f} x {(y1 - y0) * 1000:.0f} mm box):", n_cut)
 
 # ------------------------------------------------------------------ board textures from the scene's masks
 mimg = bpy.data.images["board_masks"]
