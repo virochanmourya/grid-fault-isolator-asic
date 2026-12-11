@@ -63,7 +63,27 @@ def export():
     print("  " + [l for l in out.splitlines() if l.startswith("pcb2blender")][-1])
 
 
+# the studio HDRI: Poly Haven "Studio Small 09" by Sergej Majboroda, CC0 (https://polyhaven.com/a/studio_small_09);
+# fetched once into .notes/ (not committed); the scene packs it into pcb.blend
+HDRI = os.path.join(ROOT, ".notes/pcb3d/cache/studio_small_09_1k.hdr")
+HDRI_URL = "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr"
+
+
+def fetch_hdri():
+    if os.path.exists(HDRI) and os.path.getsize(HDRI) > 1e6:
+        return
+    import urllib.request
+    os.makedirs(os.path.dirname(HDRI), exist_ok=True)
+    print(f"  fetching {HDRI_URL}")
+    req = urllib.request.Request(HDRI_URL, headers={"User-Agent": "pcb3d-build"})
+    with urllib.request.urlopen(req, timeout=60) as r, open(HDRI + ".part", "wb") as f:
+        shutil.copyfileobj(r, f)
+    os.replace(HDRI + ".part", HDRI)
+
+
 def scene():
+    fetch_hdri()
+    os.environ["PCB_HDRI"] = HDRI
     blender("-P", os.path.join(SRC, "blender_scene.py"), "--", PCB3D, SCENE)
     shutil.rmtree(os.path.join(BL, "pcb"), ignore_errors=True)        # the importer's unpacked .pcb3d
     print(f"  {os.path.relpath(SCENE, ROOT)} {os.path.getsize(SCENE) / 1e6:.2f} MB")
@@ -193,7 +213,7 @@ def turntable():
 def viewer():
     os.makedirs(VIEWER, exist_ok=True)
     glb = os.path.join(VIEWER, "pcb.glb")
-    blender("-P", os.path.join(SRC, "blender_glb.py"), "--", glb, "2048", blend=SCENE)
+    blender("-P", os.path.join(SRC, "blender_glb.py"), "--", glb, "4096", blend=SCENE)
     shutil.rmtree(os.path.join(VIEWER, "_glb_tex"), ignore_errors=True)
     if os.path.getsize(glb) > 8e6:
         sys.exit("the GLB is over 8 MB")

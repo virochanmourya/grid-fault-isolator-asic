@@ -803,9 +803,10 @@ CAPTION = "3D model from the design files, as built (bare FR4, no soldermask or 
 PAGE_URL = "https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"
 
 
-# the Blender scene (make_pcb3d_blender.py, blender_scene.py) changes two things for the renders and its GLB: the fuse
-# holder's lid is closed (1.6 mm on top of the holder) and the ceramic discs stand 1.6 mm higher on their legs
-BLENDER_LIFT = {"fuse": 0.0016, "ceramic": 0.0016}
+# the Blender scene (make_pcb3d_blender.py, blender_scene.py) redraws the ceramic capacitors as dip-coated blobs standing
+# higher on their legs (their tops about 3.2 mm above the KiCad discs'); the fuse holder's lid stays open, as in the
+# KiCad model, so the fuse's hotspot stays at the holder's rim, over the fuse
+BLENDER_LIFT = {"fuse": 0.0, "ceramic": 0.0032}
 
 
 def hotspot_data(lift=None):
@@ -842,7 +843,7 @@ def hotspot_data(lift=None):
 
 def viewer(glb_src=os.path.join(OUT3D, "pcb.glb")):
     """docs/pcb3d/index.html (and the GLB, unless glb_src is None: make_pcb3d_blender.py writes the Blender one, with
-    the lid closed and the discs raised, so the hotspots follow them)."""
+    the ceramic capacitors raised, so the hotspots follow them)."""
     os.makedirs(VIEWER, exist_ok=True)
     if glb_src:
         shutil.copyfile(glb_src, os.path.join(VIEWER, "pcb.glb"))

@@ -6,7 +6,8 @@ A view is a camera name without its CAM_ prefix (hero, relay, teensy, copper_clo
 240 frames of the 8 s turntable (30 fps; the board turns once, the camera and lights stay), written as
 <out_dir>/turntable/f%03d.png and skipped when a frame exists. The copper views turn the board over (about its long
 axis) and lower the floor under it (it rests on its tallest parts); 'copper' is the plan view, lit by one soft
-overhead light instead of the studio lights.
+overhead light instead of the studio lights. The fuse holder's lid (open in the scene) is closed for the copper
+views.
 """
 import json
 import math
@@ -43,6 +44,12 @@ pivot = bpy.data.objects["Turntable"]
 lights = {o.name: o for o in bpy.data.objects if o.type == "LIGHT"}
 STUDIO = {k: not o.hide_render for k, o in lights.items()}           # as saved: every light but the plan light
 sweep = bpy.data.objects["Sweep"]
+FR4 = os.environ.get("PCB_FR4")                  # preview: another laminate colour (the board's 'FR4' node)
+if FR4:
+    c = [int(FR4.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    bpy.data.objects["PCB_pcb"].data.materials[0].node_tree.nodes["FR4"].outputs[0].default_value = tuple(
+        x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c) + (1.0,)
+    print("FR4 override", FR4)
 z_floor = sweep.location.z
 times = {}
 
@@ -69,10 +76,21 @@ for view in views:
     plan = view == "copper"                    # plan view: one soft overhead light (+ the metals' card), no shadows
     for k, o in lights.items():
         o.hide_render = (k not in ("Top", "Card")) if plan else not (STUDIO[k] or (k == "Card copper" and view == "copper_close"))
+        if k == "Fuse light" and view.startswith("copper"):            # the lid is closed: nothing for it to light
+            o.hide_render = True
     bg = sc.world.node_tree.nodes["Background"].inputs["Strength"]
+    uni = sc.world.node_tree.nodes["Uniform"].outputs[0]
     bg0 = bg.default_value
+    bgc = sc.world.node_tree.nodes["Background"].inputs["Color"]
+    bgc0 = tuple(bgc.default_value)
     if plan:                                   # even and shadow-free: the solder cones' sides reflect a light-grey
-        bg.default_value = bg0 * 14            # surround, not the black studio
+        bg.default_value = 1.0                 # surround, not the black studio
+        bgc.default_value = (0.32, 0.32, 0.33, 1.0)
+        uni.default_value = 1.0
+    lid = bpy.data.objects.get("F2 lid")       # the fuse holder's lid: closed for the copper views (the board would
+    if view.startswith("copper") and lid:      # rest on it open)
+        lid.rotation_euler.y = math.radians(100)
+        lid.location.z += 0.0008
     if view.startswith("copper"):              # turned over about the board's long (x) axis; the floor goes down
         pivot.rotation_euler.x = math.pi       # under the parts, which now point down
         bpy.context.view_layer.update()
@@ -82,8 +100,13 @@ for view in views:
     sc.render.filepath = os.path.join(out_dir, f"{view}.png")
     bpy.ops.render.render(write_still=True)
     pivot.rotation_euler.x = 0.0
+    if view.startswith("copper") and lid:
+        lid.rotation_euler.y = 0.0
+        lid.location.z -= 0.0008
     sweep.location.z = z_floor
     bg.default_value = bg0
+    bgc.default_value = bgc0
+    uni.default_value = 0.0
     for k, o in lights.items():
         o.hide_render = not STUDIO[k]
     times[view] = round(time.time() - t0, 1)

@@ -1,32 +1,46 @@
 """Export the Blender scene (the board as built) as a GLB for the web viewer (docs/pcb3d/), Draco-compressed.
 
-    blender -b pcb.blend -P blender_glb.py -- <out.glb> [texture_px]
+    blender -b pcb.blend -P blender_glb.py -- <out.glb> [board_texture_px]
 
-glTF carries only metallic-roughness materials, so the scene's shaders are turned into plain ones first:
-- the board (pcb2blender's layered shader) is split into its top, bottom and edge faces, each with textures made from
-  the importer's rasterised layers: the top is bare FR4 with the bottom copper showing faintly through, the bottom is
-  FR4 and lightly oxidised copper (metallic), the edges and hole walls FR4, in the scene's colours;
-- the parts keep the scene's Principled materials (any mat4cad one left becomes a Principled BSDF);
-- the scene's render-only changes come along: the fuse holder's lid closed, the ceramic discs raised, the leads cut.
-The board is placed as in the KiCad GLB (x = board X, glTF z = board Y, both in metres from the board's top-left
-corner, the board's bottom face at y = 0), so the viewer's 65 hotspot positions stay valid.
+glTF carries only metallic-roughness materials, so the scene's procedural shaders are baked down first:
+- the board (blender_look.board_material) is split into its top, bottom and edge faces, with textures made from the
+  scene's board masks (packed in the .blend) in the scene's colours: the top is the bare FR4 with the milled grooves
+  showing faintly through; the bottom is the isolation-milled copper (lightly oxidised, metallic) with the grooves
+  down to the laminate and the rosin flux round some joints; the edges FR4;
+- every part material made by blender_look.surface becomes a flat Principled one from the values it stores
+  (gltf_col, gltf_metal, gltf_rough; the fuse's glass is see-through, gltf_alpha); a lead end below the board
+  (the cut leads on the copper side) is tin, as in the renders;
+- the markings (printed, laser-etched, the modules' tops) are image textures on their own thin meshes, so they go
+  into the GLB as they are; for WebGL's depth buffer they are lifted 0.04 mm off their surfaces here.
+The scene's render-only changes come along (the ceramic capacitors, the modules' drawn parts, the leads cut); the fuse
+holder's lid is open, as in the KiCad model. The board is placed as in the KiCad GLB (x = board X, glTF z = board Y,
+both in metres from the board's top-left corner, the board's bottom face at y = 0), so the viewer's 65 hotspot
+positions stay valid.
 """
+import math
 import os
 import sys
 
+import bmesh
 import bpy
 import numpy as np
+from mathutils import Vector
 
 args = sys.argv[sys.argv.index("--") + 1:]
 OUT = os.path.abspath(args[0])
-TEX = int(args[1]) if len(args) > 1 else 2048
+TEX = int(args[1]) if len(args) > 1 else 4096
 TMP = os.path.join(os.path.dirname(OUT), "_glb_tex")
 os.makedirs(TMP, exist_ok=True)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import blender_look as L                    # noqa: E402  (the scene's colours)
+from PIL import Image, ImageFilter          # noqa: E402  (Pillow comes with the pcb2blender importer extension)
+
+MM = 0.001
+DECAL_LIFT = 0.04 * MM
 
 
 def lin(h):
-    c = np.array([int(h.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4)])
-    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return np.array(L.lin(h)[:3], np.float32)
 
 
 # ------------------------------------------------------------------ stage off, board into the KiCad GLB frame
@@ -39,79 +53,100 @@ pivot.location = (0.065, -0.05, 0.0008)
 bpy.context.view_layer.update()
 pcb = bpy.data.objects["PCB_pcb"]
 
-# ------------------------------------------------------------------ board textures from the rasterised layers
-cu_img = bpy.data.images["pcb_Cu.png"]
-w, h = cu_img.size
-cu = np.array(cu_img.pixels[:], dtype=np.float32).reshape(h, w, 4)       # bottom row first (Blender order)
-f_cu, b_cu = cu[..., 0], cu[..., 1]
-fr4, fr4_shadow = lin("#c2c584"), lin("#a3a66a")       # as blender_scene.py: FR4, FR4_THROUGH, COPPER, COPPER_DULL
-copper, tarnish = lin("#d68a5c"), lin("#bb7550")
+# ------------------------------------------------------------------ board textures from the scene's masks
+mimg = bpy.data.images["board_masks"]
+w, h = mimg.size
+px = np.empty(w * h * 4, np.float32)
+mimg.pixels.foreach_get(px)
+mk = px.reshape(h, w, 4)                                                 # bottom row first (Blender order)
+cu, shown, flux = mk[..., 0], mk[..., 1], mk[..., 2]
+del px
+fr4_node = pcb.data.materials[0].node_tree.nodes["FR4"]
+fr4 = np.array(fr4_node.outputs[0].default_value[:3], np.float32)
 rng = np.random.default_rng(7)
-# tarnish: smooth noise (a few mm), as the Blender shader's noise texture
-small = rng.random((h // 96 + 2, w // 96 + 2)).astype(np.float32)
-from PIL import Image  # noqa: E402  (Pillow comes with the pcb2blender importer extension)
 
 
-def upsample(a, shape):
-    im = Image.fromarray((a * 255).astype(np.uint8)).resize((shape[1], shape[0]), Image.BICUBIC)
-    return np.asarray(im, dtype=np.float32) / 255
+def smooth_noise(cell_px, seed):
+    """value noise, smooth over about cell_px pixels, 0..1"""
+    r = np.random.default_rng(seed).random((h // cell_px + 2, w // cell_px + 2)).astype(np.float32)
+    im = Image.fromarray((r * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)
+    return np.asarray(im, np.float32) / 255
 
 
-def save(rgb, name, quality=88):
-    """rgb: linear 0..1, bottom row first -> sRGB file, top row first; returns a Blender image"""
-    srgb = np.where(rgb <= 0.0031308, rgb * 12.92, 1.055 * np.power(np.clip(rgb, 0, 1), 1 / 2.4) - 0.055)
-    im = Image.fromarray((np.clip(srgb, 0, 1) * 255 + 0.5).astype(np.uint8)[::-1]).resize((TEX, round(TEX * h / w)), Image.LANCZOS)
+ppm = w / 132.1                                                          # px per mm (board 130 mm + the margin)
+v1 = smooth_noise(int(9 * ppm), 1)                                       # broad colour variation of the laminate
+base = fr4[None, None, :] * (1 + (v1[..., None] - 0.5) * 0.12)
+lum = (base * np.array([0.2126, 0.7152, 0.0722], np.float32)).sum(-1, keepdims=True)
+light = (lum + (base - lum) * 0.85) * 1.13                               # over a groove (no copper behind): lighter
+g = ((1 - shown) * 0.55)[..., None]
+top_rgb = base * (1 - g) + light * g
+
+ox = np.clip((smooth_noise(int(16 * ppm), 2) - 0.42) / 0.30, 0, 1) * 0.8  # oxidised patches (soft, ~25 mm)
+tar = np.clip((smooth_noise(int(4 * ppm), 3) - 0.55) / 0.25, 0, 1) * 0.3
+cu_col = lin(L.COPPER) * (1 - 0.45 * ox[..., None]) + lin(L.COPPER_OX) * (0.45 * ox[..., None])
+cu_col = cu_col * (1 - tar[..., None]) + lin(L.COPPER_TARNISH) * tar[..., None]
+fl = np.clip(flux * 0.7, 0, 1)[..., None]
+cu_col = cu_col * (1 - fl) + (cu_col * 0.55 + lin("#7a4c12") * 0.45) * fl
+milled = base * 0.6 + lin(L.FR4_MILLED) * 0.4
+milled = milled * (1 - fl) + (milled * 0.5 + lin(L.FLUX) * 0.5) * fl
+c = cu[..., None]
+bot_rgb = milled * (1 - c) + cu_col * c
+bot_mr = np.stack([np.zeros_like(cu), 0.8 * (1 - cu) + (0.33 + 0.17 * ox) * cu - 0.15 * flux * cu, cu], -1)
+edge_rgb = tuple(float(x) for x in fr4 * 0.88 + np.array([0.25, 0.24, 0.16]) * 0.12)
+del mk, shown, ox, tar, fl, c, v1, base, light, g
+
+
+def to_file(arr, name, srgb=True, size=TEX, quality=90):
+    """arr: 0..1 (linear colour if srgb), bottom row first -> file, top row first; returns a Blender image"""
+    if srgb:
+        arr = np.where(arr <= 0.0031308, arr * 12.92, 1.055 * np.power(np.clip(arr, 0, 1), 1 / 2.4) - 0.055)
+    im = Image.fromarray((np.clip(arr, 0, 1) * 255 + 0.5).astype(np.uint8)[::-1])
+    im = im.resize((size, round(size * h / w)), Image.LANCZOS)
     p = os.path.join(TMP, name)
-    im.save(p, quality=quality) if p.endswith(".jpg") else im.save(p, optimize=True)
-    return bpy.data.images.load(p)
-
-
-def save_data(arr3, name):
-    """non-colour data (metallic-roughness): stored as is"""
-    im = Image.fromarray((np.clip(arr3, 0, 1) * 255 + 0.5).astype(np.uint8)[::-1]).resize((TEX, round(TEX * h / w)), Image.LANCZOS)
-    p = os.path.join(TMP, name)
-    im.save(p, optimize=True)
+    im.save(p, quality=quality, optimize=True) if p.endswith(".jpg") else im.save(p, optimize=True)
     img = bpy.data.images.load(p)
-    img.colorspace_settings.name = "Non-Color"
+    if not srgb:
+        img.colorspace_settings.name = "Non-Color"
     return img
 
 
-noise = upsample(small, (h, w))
-t = np.clip((noise - 0.38) / 0.30, 0, 1)[..., None]
-cu_col = copper * (1 - t) + tarnish * t
-
-top_rgb = fr4 * (1 - 0.5 * b_cu[..., None]) + fr4_shadow * (0.5 * b_cu[..., None])
-bot_rgb = fr4 * (1 - b_cu[..., None]) + cu_col * b_cu[..., None]
-bot_mr = np.stack([np.zeros_like(b_cu), 0.6 * (1 - b_cu) + (0.28 + 0.12 * t[..., 0]) * b_cu, b_cu], -1)
-img_top = save(top_rgb, "board_top.jpg")
-img_bot = save(bot_rgb, "board_bottom.jpg")
-img_bmr = save_data(bot_mr, "board_bottom_mr.png")
-del cu, f_cu, small, noise
+img_top = to_file(top_rgb, "board_top.jpg", size=TEX // 2)              # the grooves only show faintly on top
+img_bot = to_file(bot_rgb, "board_bottom.jpg")                           # 0.2 mm grooves: ~6 px at 4096
+img_bmr = to_file(bot_mr, "board_bottom_mr.png", srgb=False, size=TEX // 2)
+del top_rgb, bot_rgb, bot_mr, cu, flux
 
 
-def principled(name, color=None, metal=0.0, rough=0.5, tex=None, mr=None):
+def principled(name, color=None, metal=0.0, rough=0.5, tex=None, mr=None, alpha=None, tex_alpha=False):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
     b = nt.nodes["Principled BSDF"]
     b.inputs["Metallic"].default_value, b.inputs["Roughness"].default_value = metal, rough
     if color is not None:
-        b.inputs["Base Color"].default_value = tuple(color) + (1.0,)
+        b.inputs["Base Color"].default_value = tuple(color)[:3] + (1.0,)
     if tex is not None:
-        n = nt.nodes.new("ShaderNodeTexImage"); n.image = tex
+        n = nt.nodes.new("ShaderNodeTexImage")
+        n.image = tex
         nt.links.new(n.outputs["Color"], b.inputs["Base Color"])
+        if tex_alpha:
+            nt.links.new(n.outputs["Alpha"], b.inputs["Alpha"])
     if mr is not None:
-        n = nt.nodes.new("ShaderNodeTexImage"); n.image = mr
+        n = nt.nodes.new("ShaderNodeTexImage")
+        n.image = mr
         sep = nt.nodes.new("ShaderNodeSeparateColor")
         nt.links.new(n.outputs["Color"], sep.inputs["Color"])
         nt.links.new(sep.outputs["Green"], b.inputs["Roughness"])
         nt.links.new(sep.outputs["Blue"], b.inputs["Metallic"])
+    if alpha is not None:
+        b.inputs["Alpha"].default_value = alpha
+    if alpha is not None or tex_alpha:
+        m.surface_render_method = "BLENDED"
     return m
 
 
-m_top = principled("FR4 top (bare)", tex=img_top, rough=0.6)
-m_bot = principled("FR4 bottom with copper", tex=img_bot, mr=img_bmr)
-m_edge = principled("FR4 edge", color=lin("#b3b57c"), rough=0.65)
+m_top = principled("FR4 top (bare)", tex=img_top, rough=0.55)
+m_bot = principled("Copper side (isolation-milled)", tex=img_bot, mr=img_bmr)
+m_edge = principled("FR4 edge", color=edge_rgb, rough=0.72)
 me = pcb.data
 me.materials.clear()
 for m in (m_top, m_bot, m_edge):
@@ -119,29 +154,82 @@ for m in (m_top, m_bot, m_edge):
 for p in me.polygons:
     p.material_index = 0 if p.normal.z > 0.9 else 1 if p.normal.z < -0.9 else 2
 
-# ------------------------------------------------------------------ parts: mat4cad -> Principled
+# ------------------------------------------------------------------ parts: the scene's materials -> flat ones
 ROUGH = {"GLOSSY": 0.18, "SEMI_GLOSSY": 0.3, "SEMI_MATTE": 0.45, "MATTE": 0.7}
-cache = {}
+tin = principled("Tin (cut lead ends)", lin(L.TIN), 1.0, 0.3)
+cache, kinds = {}, {}
+
+
+def flat(m):
+    img = next((n.image for n in m.node_tree.nodes if n.bl_idname == "ShaderNodeTexImage" and n.image),
+               None) if m.node_tree else None
+    if img is not None and "gltf_rough" in m:                             # markings and the modules' tops
+        decal = bool(m.get("decal"))
+        kinds["decal" if decal else "textured"] = kinds.get("decal" if decal else "textured", 0) + 1
+        return principled(m.name, tex=img, metal=m["gltf_metal"], rough=m["gltf_rough"], tex_alpha=decal), decal
+    if "gltf_col" in m:
+        kinds["flat"] = kinds.get("flat", 0) + 1
+        return principled(m.name, tuple(m["gltf_col"]), m["gltf_metal"], m["gltf_rough"],
+                          alpha=m.get("gltf_alpha")), False
+    mc = next((n for n in m.node_tree.nodes if n.bl_idname == "ShaderNodeBsdfMat4cad"), None) if m.node_tree else None
+    if mc is not None:
+        kinds["mat4cad"] = kinds.get("mat4cad", 0) + 1
+        return principled(m.name, tuple(mc.inputs["Color"].default_value)[:3], 1.0 if mc.mat_base == "METAL" else 0.0,
+                          ROUGH.get(mc.mat_variant, 0.45)), False
+    kinds["kept: " + m.name] = 1
+    return m, False
+
+
+lift_obs = []
+board_inv = pcb.matrix_world.inverted()
 for o in bpy.data.objects:
     if o.type != "MESH" or o == pcb:
         continue
+    decal_ob = False
     for slot in o.material_slots:
         m = slot.material
-        if m is None or m in cache:
+        if m is None:
             continue
-        nodes = m.node_tree.nodes if m.node_tree else []
-        mc = next((n for n in nodes if n.bl_idname == "ShaderNodeBsdfMat4cad"), None)
-        if m.name.startswith("Solder Joint"):
-            cache[m] = principled("Solder (tin)", lin("#c4c6c8"), 1.0, 0.22)
-        elif mc is not None:
-            c = tuple(mc.inputs["Color"].default_value)[:3]
-            metal = 1.0 if mc.mat_base == "METAL" else 0.0
-            cache[m] = principled(m.name, c, metal, ROUGH.get(mc.mat_variant, 0.45))
-        else:
-            cache[m] = m
-    for slot in o.material_slots:
-        if slot.material in cache:
-            slot.material = cache[slot.material]
+        if m not in cache:
+            cache[m] = flat(m)
+            cache[cache[m][0]] = cache[m]                                # a mesh shared with an object already done
+        slot.material, d = cache[m]
+        decal_ob |= d or (m.get("decal") == 0)                           # the modules' tops are decal planes too
+    if decal_ob:
+        lift_obs.append(o)
+
+# lead ends below the board: tin (the scene's shader does this by position; glTF needs it per face)
+n_tin, done = 0, set()
+for o in bpy.data.objects:
+    if o.type != "MESH" or o == pcb or o.data in done or not o.material_slots:
+        continue
+    done.add(o.data)
+    mw = board_inv @ o.matrix_world
+    metal_slots = {i for i, s in enumerate(o.material_slots) if s.material and
+                   s.material.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value > 0.5 and
+                   not s.material.node_tree.nodes["Principled BSDF"].inputs["Base Color"].is_linked}
+    faces = [p for p in o.data.polygons if p.material_index in metal_slots and
+             all((mw @ o.data.vertices[v].co).z < -0.79 * MM for v in p.vertices)]
+    if not faces:
+        continue
+    if tin.name not in [m.name for m in o.data.materials if m]:
+        o.data.materials.append(tin)
+    ti = [m.name for m in o.data.materials].index(tin.name)
+    for p in faces:
+        p.material_index = ti
+    n_tin += len(faces)
+
+# decals: off their surfaces along their normals (Draco quantisation and the depth buffer)
+for o in lift_obs:
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bm.normal_update()
+    s = 1.0 / max(o.matrix_world.to_scale())                             # local units per metre
+    for v in bm.verts:
+        v.co += v.normal * DECAL_LIFT * s
+    bm.to_mesh(o.data)
+    bm.free()
+print("GLB_MATERIALS", kinds, f"tin faces {n_tin}, decal objects lifted {len(lift_obs)}")
 
 # ------------------------------------------------------------------ export
 for o in bpy.data.objects:
@@ -149,13 +237,13 @@ for o in bpy.data.objects:
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", use_selection=True, export_apply=True, export_yup=True,
                           export_cameras=False, export_lights=False, export_extras=False,
                           export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7,
-                          export_draco_position_quantization=14, export_draco_normal_quantization=10,
+                          export_draco_position_quantization=16, export_draco_normal_quantization=10,
                           export_draco_texcoord_quantization=12, export_image_format="AUTO")
 # where some parts land, in glTF axes (x, y up, z): for the hotspot check against the KiCad GLB
 probe = {}
 for o in bpy.data.objects:
     if o.type == "MESH" and o.name.split(".")[0] in ("Relay_SPDT_SANYOU_SRD_Series_Form_C", "Module_Teensy40_block",
-                                                       "Fuseholder_BLX-A_5x20_open", "TO-220-3_Vertical"):
+                                                       "Fuseholder_BLX-A_5x20_open", "TO-220-3_Vertical", "F2 lid"):
         vs = [o.matrix_world @ v.co for v in o.data.vertices]
         lo = [min(v[i] for v in vs) for i in range(3)]
         hi = [max(v[i] for v in vs) for i in range(3)]

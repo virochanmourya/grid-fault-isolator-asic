@@ -122,13 +122,13 @@ over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp
 <!-- PHOTO: load board with lamp -->
 
 <p align="center">
-  <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"><img src="docs/assets/pcb_3d_hero.png" alt="3D render of the metering PCB as built, low three-quarter view in a dark studio: bare pale yellow-green FR4 without soldermask or silkscreen, the blue relay, the fuse holder with its lid closed, the MOSFET, green screw terminals, blue resistors, ceramic and electrolytic capacitors and the docked Teensy 4.0" width="92%"></a>
+  <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"><img src="docs/assets/pcb_3d_hero.png" alt="3D render of the metering PCB as built, three-quarter view in a dark studio: bare olive-green FR4 without soldermask or silkscreen, the blue relay, the fuse holder with its lid open over the glass fuse, the MOSFET, green screw terminals, blue resistors, ceramic and electrolytic capacitors and the docked Teensy 4.0" width="92%"></a>
   <br><sub>The metering PCB as built (3D render from the design files). Click it to rotate the board in 3D.</sub>
 </p>
 
 <p align="center">
-  <img src="docs/assets/pcb_3d_relay_driver.png" alt="Low-angle 3D close-up of the relay driver: the IRLZ44N MOSFET Q1 in focus with relay K1, the flyback diode D_FLY1 and the gate resistors R_G1 and R_GPD1, the rest of the board softly out of focus" width="49%">
-  <img src="docs/assets/pcb_3d_teensy_adc.png" alt="3D close-up of the docked Teensy 4.0 on its sockets and the ADC input header beside it, with the clamp diodes, filter resistors and capacitors of the input network" width="49%">
+  <img src="docs/assets/pcb_3d_relay_driver.png" alt="3D close-up of the relay driver: the IRLZ44N MOSFET Q1 in focus with relay K1 (its markings on top) and the open fuse holder with its glass fuse behind, the flyback diode D_FLY1 and the gate resistors R_G1 and R_GPD1, the rest of the board softly out of focus" width="49%">
+  <img src="docs/assets/pcb_3d_teensy_adc.png" alt="3D close-up of the docked Teensy 4.0 on its sockets (black i.MX RT1062 and flash chips with their markings, the micro-USB port) and the ADC input header beside it, with the clamp diodes, filter resistors and capacitors of the input network" width="49%">
   <br><sub>Close-ups (3D renders from the design files): the relay driver, and the Teensy 4.0 with the ADC inputs.</sub>
 </p>
 

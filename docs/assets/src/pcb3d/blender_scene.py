@@ -4,29 +4,41 @@
 
 Needs Blender 5.1 with the pcb2blender importer extension (pcb3d_importer 2.17.5) enabled.
 
-The board as built: bare FR4 (no soldermask, no silkscreen), single-sided, the copper on the bottom only (isolation
-milled; the holes are not plated), hand-soldered joints on the copper side. Placement is the .pcb3d's (centred).
+The board as built: bare FR4 (no soldermask, no silkscreen), single-sided, the copper on the bottom only, isolation
+milled (a 0.2 mm groove round each net, the rest of the copper left in place; the holes are not plated), hand-soldered
+joints on the copper side. Placement is the .pcb3d's (centred).
 
 Changed from the design files, for the renders only (the KiCad models, STEP and annotated figure keep them as they are):
-- the fuse holder's lid (F2, BLX-A) is closed (the KiCad model shows it open, standing 26 mm tall);
-- the ceramic disc capacitors are drawn as round-edged discs raised on their legs (the KiCad library model is a thin
-  lens sitting on the board);
+- the board, the parts and the modules get real materials, markings and drawn details (blender_look.py,
+  blender_parts.py): the ceramic capacitors as dip-coated blobs on their legs, the Teensy 4.0's and the HW-122's parts,
+  the fuse holder's hinge, ridges and latch, the fuse's glass tube and wound element, printed and laser-etched markings;
 - the lead ends on the copper side are cut to 1.8 mm below the board (Q1's TO-220 legs are 8 mm long in its model).
 
 Stage: a dark studio sweep (dark, slightly rough floor; a grey gradient on the wall), a large soft key light at 45
-degrees, a weak fill, two strong rim lights from behind (they light the board and the parts only), a dim reflection
-card that only the metals see, AgX with a high-contrast look and the exposure lowered. Cameras CAM_*: hero,
-turntable, relay, teensy, copper_close (the board turned over, see blender_render.py) and copper (plan).
+degrees, a weak fill, two strong rim lights from behind (they light the board and the parts only), a small soft light
+over the open fuse holder (it lights the fuse and the holder's inside only, which the holder's walls shade), a neutral studio
+HDRI at low strength (Poly Haven "Studio Small 09", CC0; diffuse and glossy only, the camera sees the dark backdrop),
+AgX with a high-contrast look and the exposure lowered. Cameras CAM_*: hero, turntable, relay, teensy, copper_close
+(the board turned over, see blender_render.py) and copper (plan).
 """
 import math
 import re
 import sys
 
+import os
+
 import bmesh
 import bpy
-from mathutils import Matrix, Quaternion, Vector
+from mathutils import Matrix, Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import blender_look as L                    # noqa: E402
+import blender_parts as P                   # noqa: E402
 
 PCB3D, OUT = sys.argv[sys.argv.index("--") + 1:][:2]
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../.."))
+KICAD_PCB = os.path.join(os.path.dirname(os.path.abspath(PCB3D)), "..", "pcb.kicad_pcb")
+HDRI = os.environ.get("PCB_HDRI", os.path.join(ROOT, ".notes/pcb3d/cache/studio_small_09_1k.hdr"))
 BW, BH = 130.0, 100.0                      # board size, mm (hardware/3d/pcb.kicad_pcb)
 OUT_W = 1600                               # width of the published stills: depth of field is sized for it
 MM = 0.001
@@ -87,65 +99,6 @@ def mat_index(me, colour):
 
 
 # ------------------------------------------------------------------ geometry fixes (renders only)
-# 1. F2's lid: turn it down about its hinge (the lid's lower edge, at the body's pin-1 end) onto the body
-fuse = part("Fuseholder_BLX-A_5x20_open")[0]
-me = fuse.data
-lid = mat_index(me, "#1a1a1c")                                          # the lid (0.1, 0.1, 0.11)
-lid_v = {v for p in me.polygons if p.material_index == lid for v in p.vertices}
-body = mat_index(me, "#121214")                                         # the body (0.07, 0.07, 0.08)
-body_v = {v for p in me.polygons if p.material_index == body for v in p.vertices}
-W = fuse.matrix_world
-lw = {i: W @ me.vertices[i].co for i in lid_v}
-bc = sum((W @ me.vertices[i].co for i in body_v), Vector()) / len(body_v)
-lc = sum(lw.values(), Vector()) / len(lw)
-d = Vector((bc.x - lc.x, bc.y - lc.y, 0)).normalized()                  # from the hinge towards the body
-hinge = Vector((lc.x, lc.y, min(p.z for p in lw.values())))
-rot = Quaternion(Vector((0, 0, 1)).cross(d), math.radians(90))
-half_t = 0.8 * MM
-for i, p in lw.items():
-    q = rot @ (p - hinge) + hinge + Vector((0, 0, half_t))
-    me.vertices[i].co = W.inverted() @ q
-fuse["lid"] = "closed (renders only)"
-
-# 2. ceramic discs: a round-edged disc (thickness 0.9 W, edges rounded), raised 1.6 mm on longer legs
-LIFT = 1.6 * MM
-for prefix in ("C_Disc_D3.8mm_W2.6mm_P2.50mm", "C_Disc_D5.0mm_W2.5mm_P2.50mm"):
-    obs = part(prefix)
-    me = obs[0].data                                                     # one mesh, shared by every instance
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bi = mat_index(me, "#ce6c25")                                       # the KiCad model's orange body
-    body_faces = [f for f in bm.faces if f.material_index == bi]
-    bverts = {v for f in body_faces for v in f.verts}
-    lo = Vector([min(v.co[k] for v in bverts) for k in range(3)])
-    hi = Vector([max(v.co[k] for v in bverts) for k in range(3)])
-    centre, size = (lo + hi) / 2, hi - lo
-    thin = 0 if size.x < size.y else 1
-    dia, wid = size.z, size[thin]
-    lead_tops = [v for v in bm.verts if v not in bverts and v.co.z > 0.2 * MM]
-    bmesh.ops.delete(bm, geom=body_faces, context="FACES")
-    for v in [v for v in bm.verts if not v.link_faces]:
-        bm.verts.remove(v)
-    for v in lead_tops:
-        if v.is_valid:
-            v.co.z += LIFT
-    axis = Matrix.Rotation(math.radians(90), 4, "Y" if thin == 0 else "X")
-    m = Matrix.Translation(centre + Vector((0, 0, LIFT))) @ axis
-    res = bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=48, radius1=dia / 2, radius2=dia / 2,
-                                depth=0.9 * wid, matrix=m)
-    new_v = set(res["verts"])
-    for f in bm.faces:
-        if set(f.verts) <= new_v:
-            f.material_index = bi
-    rims = [e for e in bm.edges if set(e.verts) <= new_v and len(e.link_faces) == 2
-            and abs(e.link_faces[0].normal.dot(e.link_faces[1].normal)) < 0.5]
-    bmesh.ops.bevel(bm, geom=rims, offset=0.32 * wid, segments=5, profile=0.5, affect="EDGES")
-    for f in bm.faces:
-        if f.material_index == bi:
-            f.smooth = True
-    bm.to_mesh(me)
-    bm.free()
-
 # 3. lead ends on the copper side: every through-hole lead ends 1.8 mm below the board (board bottom at -0.8 mm)
 LEAD_END = -2.6 * MM
 done = set()
@@ -164,118 +117,34 @@ for o in parts:
 bpy.context.view_layer.update()
 z_low = min((o.matrix_world @ Vector(c)).z for o in [pcb] + parts if o.type == "MESH" for c in o.bound_box)
 
-# ------------------------------------------------------------------ board: bare FR4, copper on the bottom
-FR4 = "#c2c584"            # bare FR4: pale yellow-green laminate
-FR4_THROUGH = "#a3a66a"    # where the bottom copper shows through the laminate (seen from the top)
-FR4_EDGE = "#b3b57c"
-COPPER, COPPER_DULL = "#d68a5c", "#bb7550"
-mat = pcb.data.materials[0]
-nt = mat.node_tree
-N, L = nt.nodes, nt.links
-out = N["output"]
-for s in out.inputs:
-    for link in list(s.links):
-        L.remove(link)
-for n in list(N):
-    if n.name not in ("cu", "seperate_cu", "output"):
-        N.remove(n)
+# ------------------------------------------------------------------ board: bare FR4, isolation-milled copper
+FR4 = os.environ.get("PCB_FR4", L.FR4_DEFAULT)
+joints = [(pcb.matrix_world.inverted() @ o.matrix_world.translation).xy for o in parts if o.name.startswith("SOLDER")]
+masks, ppm, _ = L.board_masks(pcb, bpy.data.images["pcb_Cu.png"], joints)
+L.board_material(pcb, masks, FR4)
+print(f"board masks: {masks.size[0]} x {masks.size[1]} px, {ppm:.1f} px/mm, FR4 {FR4}")
+
+# ------------------------------------------------------------------ parts: materials, markings, drawn details
+refs = P.ref_map(KICAD_PCB, parts, board_xy)
+P.materials(parts, pcb, raw_hex, near)
+solder = P.solder_material(pcb)
+print("solder joints varied:", P.vary_joints(parts, solder))
+P.ceramics(refs, pcb)
+P.electrolytics(refs)
+P.diodes(refs)
+P.relay(refs)
+P.mosfet(refs)
+P.fuse(refs, pcb)
+P.teensy(refs, pcb)
+P.hw122(refs, pcb)
+for r in P.MARKS:
+    print("MARK | " + " | ".join(r))
+for o in list(bpy.data.objects):                     # decals and drawn parts belong to the board's light set
+    if o.parent is not None and o.parent in parts and o not in parts:
+        parts.append(o)
 
 
-def node(kind, **inputs):
-    n = N.new(kind)
-    for k, v in inputs.items():
-        n.inputs[k].default_value = v
-    return n
-
-
-def math_(op, a, b=None, clamp=False):
-    n = N.new("ShaderNodeMath")
-    n.operation, n.use_clamp = op, clamp
-    for i, x in enumerate((a, b)):
-        if x is None:
-            continue
-        if isinstance(x, (int, float)):
-            n.inputs[i].default_value = x
-        else:
-            L.new(x, n.inputs[i])
-    return n.outputs[0]
-
-
-def mix_rgb(fac, a, b):
-    n = N.new("ShaderNodeMix")
-    n.data_type = "RGBA"
-    L.new(fac, n.inputs["Factor"])
-    for sock, v in ((n.inputs["A"], a), (n.inputs["B"], b)):
-        if isinstance(v, tuple):
-            sock.default_value = v
-        else:
-            L.new(v, sock)
-    return n.outputs["Result"]
-
-
-tc = N.new("ShaderNodeTexCoord")
-nz = N.new("ShaderNodeSeparateXYZ")
-L.new(tc.outputs["Normal"], nz.inputs["Vector"])                     # object space: the faces' own up / down
-top = math_("GREATER_THAN", nz.outputs["Z"], 0.5)
-bot = math_("LESS_THAN", nz.outputs["Z"], -0.5)
-bcu = N["seperate_cu"].outputs["Green"]                              # bottom copper, 0..1 (antialiased)
-through = math_("MULTIPLY", math_("MULTIPLY", bcu, top), 0.5)
-edge = math_("SUBTRACT", 1.0, math_("ADD", top, bot), clamp=True)
-fr4_col = mix_rgb(edge, mix_rgb(through, srgb(FR4), srgb(FR4_THROUGH)), srgb(FR4_EDGE))
-bump = node("ShaderNodeBump", Strength=0.6, Distance=0.035 * MM)     # 35 um copper: the trace edges catch the light
-L.new(bcu, bump.inputs["Height"])
-fr4 = node("ShaderNodeBsdfPrincipled", **{"Roughness": 0.6, "Specular IOR Level": 0.28, "Coat Weight": 0.0,
-                                          "Subsurface Weight": 0.12, "Subsurface Scale": 0.6 * MM})
-fr4.inputs["Subsurface Radius"].default_value = (1.0, 0.85, 0.45)
-L.new(fr4_col, fr4.inputs["Base Color"])
-L.new(bump.outputs["Normal"], fr4.inputs["Normal"])
-# copper: warm, lightly oxidised but clean: a broad, faint variation in tone and gloss
-noise = node("ShaderNodeTexNoise", Scale=45.0, Detail=2.0, Roughness=0.5)
-L.new(tc.outputs["Object"], noise.inputs["Vector"])
-cu_col = mix_rgb(noise.outputs["Fac"], srgb(COPPER), srgb(COPPER_DULL))
-cu_rough = N.new("ShaderNodeMapRange")
-cu_rough.inputs["To Min"].default_value, cu_rough.inputs["To Max"].default_value = 0.28, 0.40
-L.new(noise.outputs["Fac"], cu_rough.inputs["Value"])
-cu = node("ShaderNodeBsdfPrincipled", Metallic=1.0)
-L.new(cu_col, cu.inputs["Base Color"])
-L.new(cu_rough.outputs["Result"], cu.inputs["Roughness"])
-L.new(bump.outputs["Normal"], cu.inputs["Normal"])
-mixs = N.new("ShaderNodeMixShader")
-L.new(math_("MULTIPLY", bcu, bot), mixs.inputs["Fac"])
-L.new(fr4.outputs["BSDF"], mixs.inputs[1])
-L.new(cu.outputs["BSDF"], mixs.inputs[2])
-L.new(mixs.outputs["Shader"], out.inputs["Surface"])
-mat["look"] = "bare FR4 %s, copper %s" % (FR4, COPPER)
-
-# ------------------------------------------------------------------ parts: plain Principled materials
-# colour by the model's colour (the VRML colours are sRGB; the importer took them as linear), some by the part too
-METAL_GOLD = ("#e2bd6a", 1.0, 0.26)
-BLACK = ("#0e0e10", 0.0, 0.48)
-RECOLOUR = [   # (model colour, part name prefix or ""): (sRGB, metallic, roughness)
-    (("#56ad70", ""), ("#14843a", 0.0, 0.42)),            # terminal blocks: Phoenix green
-    (("#2367b8", "Relay"), ("#163f9e", 0.0, 0.38)),       # relay K1: deep blue
-    (("#2367b8", "CP_Radial"), ("#1c4fb0", 0.0, 0.30)),   # electrolytic sleeves: blue
-    (("#afa898", "CP_Radial"), ("#c9d2de", 0.0, 0.32)),   # their polarity stripe
-    (("#ce6c25", ""), ("#a5461a", 0.0, 0.45)),            # ceramic discs: orange-brown
-    (("#5b98e5", ""), ("#2c64c8", 0.0, 0.40)),            # metal-film resistor bodies: blue
-    (("#6b3511", ""), ("#6a3412", 0.0, 0.40)),            # bands: brown, red, orange, green, black
-    (("#d01111", ""), ("#c8141a", 0.0, 0.40)),
-    (("#fd7205", ""), ("#f06a0a", 0.0, 0.40)),
-    (("#0d8b26", ""), ("#138a32", 0.0, 0.40)),
-    (("#0f0f0f", ""), ("#0b0b0b", 0.0, 0.40)),
-    (("#252525", "D_DO-41"), ("#141416", 0.0, 0.36)),     # diode bodies
-    (("#e2e2ce", "D_DO-41"), ("#b9bcc0", 0.0, 0.40)),     # diode cathode band (paint)
-    (("#252525", ""), BLACK),                             # headers, sockets, TO-220 body, cap marks: black plastic
-    (("#121214", ""), BLACK),                             # fuse holder, module spacers
-    (("#1a1a1c", ""), ("#121214", 0.0, 0.42)),            # fuse holder lid
-    (("#0d582d", ""), ("#0f6a35", 0.0, 0.34)),            # Teensy PCB: green soldermask
-    (("#194cbe", ""), ("#1747b4", 0.0, 0.34)),            # HW-122 PCB: blue
-    (("#dabc7d", ""), METAL_GOLD),                        # header and socket pins: gold
-    (("#d8b14c", ""), METAL_GOLD),                        # module pin tips
-]
-ROUGH = {"GLOSSY": 0.18, "SEMI_GLOSSY": 0.3, "SEMI_MATTE": 0.42, "MATTE": 0.65}
-
-
+# ------------------------------------------------------------------ stage
 def principled(name, col, metal, rough):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -283,42 +152,9 @@ def principled(name, col, metal, rough):
     b.inputs["Base Color"].default_value = col
     b.inputs["Metallic"].default_value = metal
     b.inputs["Roughness"].default_value = rough
-    b.inputs["Coat Weight"].default_value = 0.0
-    if metal == 0.0:
-        b.inputs["Specular IOR Level"].default_value = 0.4       # moulded plastics: less sheen than the default
     return m
 
 
-cache = {}
-for o in parts:
-    if o.type != "MESH":
-        continue
-    for slot in o.material_slots:
-        m = slot.material
-        if m is None:
-            continue
-        raw = raw_hex(m)
-        rule = next((v for (c, pre), v in RECOLOUR if near(raw, c, 2) and o.name.startswith(pre)), None)
-        key = (m, rule)
-        if key not in cache:
-            mc = next((n for n in m.node_tree.nodes if n.bl_idname == "ShaderNodeBsdfMat4cad"), None) if m.node_tree else None
-            if m.name.startswith("Solder Joint"):
-                cache[key] = principled("Solder (tin-lead, satin)", srgb("#dde0e3"), 1.0, 0.34)
-            elif rule is not None:
-                h, metal, r = rule
-                cache[key] = principled(f"{raw} -> {h}", srgb(h), metal, r)
-            elif mc is not None:
-                c = mc.inputs["Color"].default_value
-                lin = srgb("#%02x%02x%02x" % tuple(round(min(1, max(0, v)) * 255) for v in c[:3]))
-                metal = mc.mat_base == "METAL"
-                cache[key] = principled(m.name + " part", lin, 1.0 if metal else 0.0,
-                                      0.28 if metal else ROUGH.get(mc.mat_variant, 0.42))
-            else:
-                cache[key] = m
-        slot.material = cache[key]
-
-
-# ------------------------------------------------------------------ stage
 def sweep():
     """A cyclorama: floor in front, a quarter-circle cove, a wall behind (+y)."""
     bm = bmesh.new()
@@ -371,9 +207,6 @@ area("Fill", 62, 16, 0.65, 0.55, 0.2, (0.92, 0.95, 1.0), shape="DISK")          
 for name, az, el in (("Rim L", 145, 10), ("Rim R", -150, 12)):                         # strips behind: the edges
     rl = area(name, az, el, 0.42, 0.34, 0.45, (0.9, 0.94, 1.0), size_y=0.05, spread=40)
     rl.light_linking.receiver_collection = board_set        # board and parts only (in the cove: a blown-out streak)
-card = area("Card", 0, 80, 0.75, 1.3, 0.3, (1.0, 1.0, 1.0), size_y=0.9)   # a soft reflection for the metals only:
-card.visible_diffuse = False                                                # it lights nothing
-card.visible_shadow = False
 glow = area("Glow", 0, 30, 0.42, 0.5, 16.0, (0.92, 0.94, 1.0), shape="DISK", spread=55)   # a pool, not a wash
 glow.location = (0.0, 0.06, 0.30)
 glow.rotation_euler = (Vector((0.0, 0.45, 0.10)) - glow.location).to_track_quat("-Z", "Y").to_euler()
@@ -381,15 +214,61 @@ glow.visible_glossy = False
 stage_set = bpy.data.collections.new("Stage (backdrop light receivers)")
 stage_set.objects.link(bpy.data.objects["Sweep"])
 glow.light_linking.receiver_collection = stage_set                                      # the wall's soft gradient
+# the fuse in its open holder: the holder's black walls shade it from the key light, so a small soft light above it
+# lights the fuse (glass, element, end caps) and the inside of the holder (seen through the glass) and gives the glass
+# its highlight; it turns with the board
+holder = part("Fuseholder_BLX-A_5x20_open")[0]
+fuse_set = bpy.data.collections.new("Fuse (fuse light receivers)")
+for o in [holder] + [o for o in bpy.data.objects if o.name.startswith(("F2 fuse", "Mark F2 cap"))]:
+    fuse_set.objects.link(o)
+fc = holder.matrix_world @ Vector((11.25 * MM, 0.0, 6.2 * MM))
+fl = area("Fuse light", -25, 62, 0.07, 0.05, float(os.environ.get("PCB_FUSE_LIGHT", "0.25")), (1.0, 0.98, 0.95),
+          size_y=0.02, target=tuple(fc))
+fl.light_linking.receiver_collection = fuse_set
+fl.parent, fl.matrix_parent_inverse = holder, holder.matrix_world.inverted()
 plan = area("Top", 0, 88, 0.55, 0.9, 6.0, (1.0, 0.98, 0.95), shape="DISK")              # plan view only
 plan.hide_render = True
 
+# world: a neutral studio HDRI (Poly Haven "Studio Small 09", CC0, 1k), low: soft fill and real reflections in the
+# metals and glossy parts; the camera sees the dark stage colour. 'Uniform' (1 in the plan view, blender_render.py)
+# swaps it for an even grey surround.
 world = bpy.data.worlds.get("World") or bpy.data.worlds.new("World")
 bpy.context.scene.world = world
 world.use_nodes = True
-bg = world.node_tree.nodes["Background"]
+wn = L.Nodes(world.node_tree)
+for nd in list(wn.N):
+    wn.N.remove(nd)
+wout = wn.new("ShaderNodeOutputWorld")
+env = wn.new("ShaderNodeTexEnvironment")
+env.image = bpy.data.images.load(HDRI)
+env.image.pack()
+env.image.filepath_raw = "//textures/" + os.path.basename(HDRI)
+mp = wn.new("ShaderNodeMapping")
+mp.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(float(os.environ.get("PCB_HDRI_ROT", "200"))))
+wn.link(wn.new("ShaderNodeTexCoord").outputs["Generated"], mp.inputs["Vector"])
+wn.link(mp.outputs["Vector"], env.inputs["Vector"])
+lp = wn.new("ShaderNodeLightPath")
+bg_d = wn.new("ShaderNodeBackground", Strength=float(os.environ.get("PCB_HDRI_DIFF", "0.08")))
+bg_d.name = bg_d.label = "HDRI diffuse"
+bg_g = wn.new("ShaderNodeBackground", Strength=float(os.environ.get("PCB_HDRI_GLOSS", "0.16")))
+bg_g.name = bg_g.label = "HDRI glossy"
+for b_ in (bg_d, bg_g):
+    wn.link(env.outputs["Color"], b_.inputs["Color"])
+hd = wn.new("ShaderNodeMixShader")
+wn.link(lp.outputs["Is Glossy Ray"], hd.inputs["Fac"])
+wn.link(bg_d.outputs[0], hd.inputs[1])
+wn.link(bg_g.outputs[0], hd.inputs[2])
+bg = wn.new("ShaderNodeBackground", Strength=0.05)
+bg.name = "Background"
 bg.inputs["Color"].default_value = srgb("#14161a")
-bg.inputs["Strength"].default_value = 0.05
+uni = wn.new("ShaderNodeValue")
+uni.name = uni.label = "Uniform"
+uni.outputs[0].default_value = 0.0
+fin = wn.new("ShaderNodeMixShader")
+wn.link(wn.math("MAXIMUM", lp.outputs["Is Camera Ray"], uni.outputs[0]), fin.inputs["Fac"])
+wn.link(hd.outputs[0], fin.inputs[1])
+wn.link(bg.outputs[0], fin.inputs[2])
+wn.link(fin.outputs[0], wout.inputs["Surface"])
 
 # ------------------------------------------------------------------ cameras
 COC_PX = 2.5                    # depth of field: the subject group's far edges blur by at most this, at OUT_W
@@ -460,14 +339,14 @@ def fit(target, azim, elev, lens, pts, aspect=16 / 9, margin=0.90):
 bpy.context.view_layer.update()
 corners = [o.matrix_world @ Vector(c) for o in [pcb] + parts if o.type == "MESH" for c in o.bound_box]
 spin = [Matrix.Rotation(math.radians(k * 15), 3, "Z") @ p for k in range(24) for p in corners]
-HERO = dict(target=(0.0, 0.0, 0.004), azim=-34, elev=20, lens=90)
+HERO = dict(target=(0.0, 0.0, 0.004), azim=-34, elev=27, lens=90)
 camera("CAM_hero", dist=fit(pts=corners, margin=0.92, **HERO), **HERO)
 TT = dict(target=(0.0, 0.0, 0.004), azim=0, elev=22, lens=85)
 camera("CAM_turntable", dist=fit(pts=spin, margin=0.94, **TT), **TT)
 
 q1 = part("TO-220-3_Vertical")[0]
 f_q1 = focus_empty("FOCUS_Q1", q1, bbox_centre(q1))
-camera("CAM_relay", board_xy(31, 35, 6), 38, 19, 0.185, 85, focus=f_q1, depth_mm=18)
+camera("CAM_relay", board_xy(31, 35, 6), 38, 31, 0.185, 85, focus=f_q1, depth_mm=18)
 teensy = part("Module_Teensy40_block")[0]
 tcen = bbox_centre(teensy)
 f_t = focus_empty("FOCUS_Teensy", teensy, Vector((tcen.x, tcen.y, (11.0 + 1.6 + 0.8) * MM)))   # its board's top
@@ -481,7 +360,7 @@ camera("CAM_copper", (0.0, 0.0, 0.0), 0, 90, 1.0, 50, ortho=0.136)
 # dark stage and goes brown-black); switched on for that view only (blender_render.py)
 ct = Vector((rp.x, -rp.y, 1.6 * MM))
 cv = (bpy.data.objects["CAM_copper_close"].location - ct).normalized()
-cc = area("Card copper", 0, 0, 0.1, 0.55, 0.7, (1.0, 0.96, 0.9), size_y=0.22)
+cc = area("Card copper", 0, 0, 0.1, 0.55, 0.35, (1.0, 0.96, 0.9), size_y=0.22)
 cc.location = ct + 0.35 * Vector((-cv.x, -cv.y, cv.z))
 cc.rotation_euler = (ct - cc.location).to_track_quat("-Z", "Y").to_euler()
 cc.visible_diffuse, cc.visible_shadow = False, False
