@@ -130,18 +130,24 @@ def to_file(arr, name, srgb=True, size=TEX, quality=90):
     return img
 
 
-img_top = to_file(top_rgb, "board_top.jpg", size=TEX // 2)              # the grooves only show faintly on top
+# Calibrate the laminate to the studio views under the viewer's neutral lighting.
+# Work in linear RGB and keep the baked grooves, copper and component materials.
+laminate_tint = np.array([0.68, 0.60, 0.16], np.float32)
+img_top = to_file(top_rgb * laminate_tint, "board_top.jpg", size=TEX // 2)
 img_bot = to_file(bot_rgb, "board_bottom.jpg")                           # 0.2 mm grooves: ~6 px at 4096
 img_bmr = to_file(bot_mr, "board_bottom_mr.png", srgb=False, size=TEX // 2)
 del top_rgb, bot_rgb, bot_mr, cu, netb
 
 
-def principled(name, color=None, metal=0.0, rough=0.5, tex=None, mr=None, alpha=None, tex_alpha=False):
+def principled(name, color=None, metal=0.0, rough=0.5, tex=None, mr=None, alpha=None, tex_alpha=False,
+               specular=None):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
     b = nt.nodes["Principled BSDF"]
     b.inputs["Metallic"].default_value, b.inputs["Roughness"].default_value = metal, rough
+    if specular is not None:
+        b.inputs["Specular IOR Level"].default_value = specular
     if color is not None:
         b.inputs["Base Color"].default_value = tuple(color)[:3] + (1.0,)
     if tex is not None:
@@ -164,9 +170,9 @@ def principled(name, color=None, metal=0.0, rough=0.5, tex=None, mr=None, alpha=
     return m
 
 
-m_top = principled("FR4 top (bare)", tex=img_top, rough=0.55)
+m_top = principled("FR4 top (bare)", tex=img_top, rough=0.66, specular=0.15)
 m_bot = principled("Copper side (isolation-milled)", tex=img_bot, mr=img_bmr)
-m_edge = principled("FR4 edge", color=edge_rgb, rough=0.72)
+m_edge = principled("FR4 edge", color=np.array(edge_rgb) * [0.55, 0.50, 0.14], rough=0.78, specular=0.15)
 me = pcb.data
 me.materials.clear()
 for m in (m_top, m_bot, m_edge):

@@ -302,7 +302,25 @@ def render(args, lid, floor):
     bpy.ops.wm.save_as_mainfile(filepath=str(args.out / "package.blend"))
 
 
-def export_glb(path):
+def export_glb(path, mould_body):
+    # The viewer's neutral environment places less light on the top face
+    # than the studio softboxes. Calibrate that face for the export only.
+    mould_top = mould_body.data.materials[0].copy()
+    mould_top.name = "Mould top"
+    mould_top.diffuse_color = look.lin4("#35383c")
+    mould_top.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = mould_top.diffuse_color
+    mould_body.data.materials.append(mould_top)
+    top_slot = len(mould_body.data.materials) - 1
+    for face in mould_body.data.polygons:
+        if face.normal.z > 0.99 and math.isclose(face.center.z, BODY_HEIGHT * MM, abs_tol=1e-7):
+            face.material_index = top_slot
+    try:
+        write_glb(path)
+    finally:
+        mould_body.data.materials.pop(index=top_slot)
+
+
+def write_glb(path):
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(
         filepath=str(path), export_format="GLB", use_selection=True, export_apply=True,
@@ -333,7 +351,7 @@ def main():
     die_stack(data, args.out)
     bond_wires(data)
     if args.glb:
-        export_glb(args.glb)
+        export_glb(args.glb, lid[0])
     if args.device:
         floor = studio(ROOT / ".notes/pcb3d/cache/studio_small_09_1k.hdr")
         render(args, lid, floor)

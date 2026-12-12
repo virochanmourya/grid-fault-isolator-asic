@@ -18,7 +18,7 @@ function setLid(hidden) {
   for (const {material, colour} of lidMaterials) {
     material.pbrMetallicRoughness.setBaseColorFactor([...colour.slice(0, 3), hidden ? 0 : colour[3]]);
     material.setAlphaMode(hidden ? "MASK" : "OPAQUE");
-    material.setAlphaCutoff(0.5);
+    if (hidden) material.setAlphaCutoff(0.5);
   }
   mould.setAttribute("aria-pressed", String(hidden));
   mould.textContent = hidden ? "Show mould" : "Hide mould";
@@ -73,10 +73,11 @@ async function loadPins() {
 }
 
 function onModelLoad() {
-  lidMaterials = ["Mould compound", "Laser marking"].map(name => viewer.model.getMaterialByName(name))
+  const requiredLid = ["Mould compound", "Laser marking"].map(name => viewer.model.getMaterialByName(name));
+  lidMaterials = [...requiredLid, viewer.model.getMaterialByName("Mould top")]
     .filter(Boolean)
     .map(material => ({material, colour: [...material.pbrMetallicRoughness.baseColorFactor]}));
-  mould.disabled = lidMaterials.length !== 2;
+  mould.disabled = requiredLid.some(material => !material);
   flip.disabled = false;
   reset.disabled = false;
   fallback.hidden = true;
