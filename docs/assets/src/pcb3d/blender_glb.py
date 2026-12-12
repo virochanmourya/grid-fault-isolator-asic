@@ -1,12 +1,11 @@
 """Export the Blender scene (the board as built) as a GLB for the web viewer (docs/pcb3d/), Draco-compressed.
 
-    blender -b pcb.blend -P blender_glb.py -- <out.glb> [board_texture_px]
+    blender -b pcb.blend -P blender_glb.py -- <out.glb> [board_texture_px] [OPTIX|CUDA|CPU]
 
 glTF carries only metallic-roughness materials, so the scene's procedural shaders are baked down first:
 - the board (blender_look.board_material) is split into its top, bottom and edge faces, with textures made from the
-  scene's board masks (packed in the .blend) in the scene's colours: the top is the bare FR4 with the milled grooves
-  showing faintly through (or, with the scene's see-through option 'net', the traces); the bottom is the
-  isolation-milled copper (clean, metallic) with the grooves down to the laminate; the edges FR4;
+  scene's board masks. The top shows the isolation grooves and faint copper through the bare laminate, and the
+  bottom shows the milled copper. Cycles bakes colour, tangent normals and packed occlusion/roughness/metallic;
 - every part material made by blender_look.surface becomes a flat Principled one from the values it stores
   (gltf_col, gltf_metal, gltf_rough; the fuse's glass is see-through, gltf_alpha); a lead end below the board
   (the cut leads on the copper side) is tin, as in the renders;
@@ -16,30 +15,48 @@ The scene's render-only changes come along (the ceramic capacitors, the modules'
 both in metres from the board's top-left corner, the board's bottom face at y = 0), so the viewer's hotspot
 positions stay valid (the antenna's and the jumper leads' hotspots are placed from the same dimensions).
 """
-import math
 import os
+from pathlib import Path
 import sys
 
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Vector
 
 args = sys.argv[sys.argv.index("--") + 1:]
 OUT = os.path.abspath(args[0])
-TEX = int(args[1]) if len(args) > 1 else 4096
+TEX = int(args[1]) if len(args) > 1 else 2048
+BACKEND = args[2] if len(args) > 2 else "OPTIX"
+if BACKEND not in ("OPTIX", "CUDA", "CPU"):
+    sys.exit("Choose OPTIX, CUDA or CPU for the board bake")
 TMP = os.path.join(os.path.dirname(OUT), "_glb_tex")
 os.makedirs(TMP, exist_ok=True)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import blender_look as L                    # noqa: E402  (the scene's colours)
-from PIL import Image, ImageFilter          # noqa: E402  (Pillow comes with the pcb2blender importer extension)
+from blender_board_bake import bake_board, surface_index, SURFACES  # noqa: E402
 
 MM = 0.001
 DECAL_LIFT = 0.04 * MM
+STUDIO_HEADING = 90  # Place a studio light in the laminate's reflection in the relay-driver view.
 
 
 def lin(h):
     return np.array(L.lin(h)[:3], np.float32)
+
+
+def save_studio_environment(path):
+    """Rotate the packed studio environment horizontally, preserving scene-linear radiance."""
+    source = bpy.data.images[path.name]
+    width, height = source.size
+    pixels = np.empty((height, width, 4), dtype=np.float32)
+    source.pixels.foreach_get(pixels.ravel())
+    shifted = np.roll(pixels, round(width * STUDIO_HEADING / 360), axis=1)
+    environment = bpy.data.images.new("Viewer lighting", width, height, float_buffer=True)
+    environment.colorspace_settings.name = "Non-Color"
+    environment.pixels.foreach_set(shifted.ravel())
+    environment.file_format = "HDR"
+    environment.filepath_raw = str(path)
+    environment.save()
 
 
 # ------------------------------------------------------------------ stage off, board into the KiCad GLB frame
@@ -73,73 +90,10 @@ for o in bpy.data.objects:
         n_cut += 1
 print(f"GLB leads cut at the board edge + 18 mm ({(x1 - x0) * 1000:.0f} x {(y1 - y0) * 1000:.0f} mm box):", n_cut)
 
-# ------------------------------------------------------------------ board textures from the scene's masks
-mimg = bpy.data.images["board_masks"]
-w, h = mimg.size
-px = np.empty(w * h * 4, np.float32)
-mimg.pixels.foreach_get(px)
-mk = px.reshape(h, w, 4)                                                 # bottom row first (Blender order)
-cu, shown, netb = mk[..., 0], mk[..., 1], mk[..., 2]
-del px
-fr4_node = pcb.data.materials[0].node_tree.nodes["FR4"]
-fr4 = np.array(fr4_node.outputs[0].default_value[:3], np.float32)
-rng = np.random.default_rng(7)
+# ------------------------------------------------------------------ bake the board under its fitted components
+textures = bake_board(pcb, TEX, TMP, BACKEND, tint=(1.05, 0.98, 0.32), edge_tint=(0.41, 0.34, 0.20))
 
-
-def smooth_noise(cell_px, seed):
-    """value noise, smooth over about cell_px pixels, 0..1"""
-    r = np.random.default_rng(seed).random((h // cell_px + 2, w // cell_px + 2)).astype(np.float32)
-    im = Image.fromarray((r * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)
-    return np.asarray(im, np.float32) / 255
-
-
-ppm = w / 132.1                                                          # px per mm (board 130 mm + the margin)
-v1 = smooth_noise(int(9 * ppm), 1)                                       # broad colour variation of the laminate
-base = fr4[None, None, :] * (1 + (v1[..., None] - 0.5) * 0.12)
-lum = (base * np.array([0.2126, 0.7152, 0.0722], np.float32)).sum(-1, keepdims=True)
-light = (lum + (base - lum) * 0.85) * 1.13                               # over a groove (no copper behind): lighter
-g = ((1 - shown) * 0.55)[..., None]
-top_rgb = base * (1 - g) + light * g
-bn = pcb.data.materials[0].node_tree.nodes
-if bn["See-through net"].outputs[0].default_value > 0.5:                  # the traces a little darker, more saturated
-    k = netb[..., None] * bn["See-through strength"].outputs[0].default_value / 0.12
-    blum = (top_rgb * np.array([0.2126, 0.7152, 0.0722], np.float32)).sum(-1, keepdims=True)
-    dark = (blum + (top_rgb - blum) * 1.15) * 0.88
-    top_rgb = top_rgb * (1 - k) + dark * k                                # on top of the groove look
-
-cu_col = np.broadcast_to(lin(L.COPPER), base.shape)                      # clean copper, the close-up's material
-milled = base * 0.6 + lin(L.FR4_MILLED) * 0.4
-c = cu[..., None]
-bot_rgb = milled * (1 - c) + cu_col * c
-bot_mr = np.stack([np.zeros_like(cu), 0.8 * (1 - cu) + 0.36 * cu, cu], -1)
-edge_rgb = tuple(float(x) for x in fr4 * 0.88 + np.array([0.25, 0.24, 0.16]) * 0.12)
-del mk, shown, c, v1, base, light, g
-
-
-def to_file(arr, name, srgb=True, size=TEX, quality=90):
-    """arr: 0..1 (linear colour if srgb), bottom row first -> file, top row first; returns a Blender image"""
-    if srgb:
-        arr = np.where(arr <= 0.0031308, arr * 12.92, 1.055 * np.power(np.clip(arr, 0, 1), 1 / 2.4) - 0.055)
-    im = Image.fromarray((np.clip(arr, 0, 1) * 255 + 0.5).astype(np.uint8)[::-1])
-    im = im.resize((size, round(size * h / w)), Image.LANCZOS)
-    p = os.path.join(TMP, name)
-    im.save(p, quality=quality, optimize=True) if p.endswith(".jpg") else im.save(p, optimize=True)
-    img = bpy.data.images.load(p)
-    if not srgb:
-        img.colorspace_settings.name = "Non-Color"
-    return img
-
-
-# Calibrate the laminate to the studio views under the viewer's neutral lighting.
-# Work in linear RGB and keep the baked grooves, copper and component materials.
-laminate_tint = np.array([0.68, 0.60, 0.16], np.float32)
-img_top = to_file(top_rgb * laminate_tint, "board_top.jpg", size=TEX // 2)
-img_bot = to_file(bot_rgb, "board_bottom.jpg")                           # 0.2 mm grooves: ~6 px at 4096
-img_bmr = to_file(bot_mr, "board_bottom_mr.png", srgb=False, size=TEX // 2)
-del top_rgb, bot_rgb, bot_mr, cu, netb
-
-
-def principled(name, color=None, metal=0.0, rough=0.5, tex=None, mr=None, alpha=None, tex_alpha=False,
+def principled(name, color=None, metal=0.0, rough=0.5, tex=None, orm=None, normal=None, alpha=None, tex_alpha=False,
                specular=None):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -156,13 +110,26 @@ def principled(name, color=None, metal=0.0, rough=0.5, tex=None, mr=None, alpha=
         nt.links.new(n.outputs["Color"], b.inputs["Base Color"])
         if tex_alpha:
             nt.links.new(n.outputs["Alpha"], b.inputs["Alpha"])
-    if mr is not None:
+    if orm is not None:
         n = nt.nodes.new("ShaderNodeTexImage")
-        n.image = mr
+        n.image = orm
         sep = nt.nodes.new("ShaderNodeSeparateColor")
         nt.links.new(n.outputs["Color"], sep.inputs["Color"])
         nt.links.new(sep.outputs["Green"], b.inputs["Roughness"])
         nt.links.new(sep.outputs["Blue"], b.inputs["Metallic"])
+        settings = bpy.data.node_groups.get("glTF Material Output")
+        if settings is None:
+            settings = bpy.data.node_groups.new("glTF Material Output", "ShaderNodeTree")
+            settings.interface.new_socket(name="Occlusion", in_out="INPUT", socket_type="NodeSocketFloat")
+        group = nt.nodes.new("ShaderNodeGroup")
+        group.node_tree = settings
+        nt.links.new(sep.outputs["Red"], group.inputs["Occlusion"])
+    if normal is not None:
+        tex_node = nt.nodes.new("ShaderNodeTexImage")
+        tex_node.image = normal
+        normal_map = nt.nodes.new("ShaderNodeNormalMap")
+        nt.links.new(tex_node.outputs["Color"], normal_map.inputs["Color"])
+        nt.links.new(normal_map.outputs["Normal"], b.inputs["Normal"])
     if alpha is not None:
         b.inputs["Alpha"].default_value = alpha
     if alpha is not None or tex_alpha:
@@ -170,15 +137,22 @@ def principled(name, color=None, metal=0.0, rough=0.5, tex=None, mr=None, alpha=
     return m
 
 
-m_top = principled("FR4 top (bare)", tex=img_top, rough=0.66, specular=0.15)
-m_bot = principled("Copper side (isolation-milled)", tex=img_bot, mr=img_bmr)
-m_edge = principled("FR4 edge", color=np.array(edge_rgb) * [0.55, 0.50, 0.14], rough=0.78, specular=0.15)
+def baked_image(face, pass_name):
+    suffix = "jpg" if pass_name == "base" else "png"
+    img = bpy.data.images.load(str(textures / f"board_{face}_{pass_name}.{suffix}"))
+    if pass_name != "base":
+        img.colorspace_settings.name = "Non-Color"
+    return img
+
+
 me = pcb.data
 me.materials.clear()
-for m in (m_top, m_bot, m_edge):
-    me.materials.append(m)
-for p in me.polygons:
-    p.material_index = 0 if p.normal.z > 0.9 else 1 if p.normal.z < -0.9 else 2
+for face, name, spec in zip(SURFACES, ("FR4 top (bare)", "Copper side (isolation-milled)", "FR4 edge"),
+                            (0.27, None, 0.11)):
+    me.materials.append(principled(name, tex=baked_image(face, "base"), orm=baked_image(face, "orm"),
+                                   normal=baked_image(face, "normal"), specular=spec))
+for face in me.polygons:
+    face.material_index = surface_index(face)
 
 # ------------------------------------------------------------------ parts: the scene's materials -> flat ones
 ROUGH = {"GLOSSY": 0.18, "SEMI_GLOSSY": 0.3, "SEMI_MATTE": 0.45, "MATTE": 0.7}
@@ -195,8 +169,13 @@ def flat(m):
         return principled(m.name, tex=img, metal=m["gltf_metal"], rough=m["gltf_rough"], tex_alpha=decal), decal
     if "gltf_col" in m:
         kinds["flat"] = kinds.get("flat", 0) + 1
-        return principled(m.name, tuple(m["gltf_col"]), m["gltf_metal"], m["gltf_rough"],
-                          alpha=m.get("gltf_alpha")), False
+        colour, roughness = tuple(m["gltf_col"]), m["gltf_rough"]
+        # Match the sleeves and terminal housing under the viewer's HDRI.
+        if m.name.startswith("#1d4fae CP_Radial_"):
+            colour, roughness = (0.011, 0.068, 0.31), 0.48
+        elif m.name.startswith("#16803a TerminalBlock_"):
+            roughness = 0.56
+        return principled(m.name, colour, m["gltf_metal"], roughness, alpha=m.get("gltf_alpha")), False
     mc = next((n for n in m.node_tree.nodes if n.bl_idname == "ShaderNodeBsdfMat4cad"), None) if m.node_tree else None
     if mc is not None:
         kinds["mat4cad"] = kinds.get("mat4cad", 0) + 1
@@ -275,4 +254,5 @@ for o in bpy.data.objects:
         hi = [max(v[i] for v in vs) for i in range(3)]
         probe[o.name] = [round((lo[0] + hi[0]) / 2, 4), round(hi[2], 4), round(-(lo[1] + hi[1]) / 2, 4)]
 print("GLB_PROBE", probe)
+save_studio_environment(Path(OUT).with_name("studio_small_09_1k.hdr"))
 print(f"GLB {OUT} {os.path.getsize(OUT) / 1e6:.2f} MB")

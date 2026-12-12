@@ -906,6 +906,8 @@ VIEWER_HTML = """<!DOCTYPE html>
 <meta name="twitter:image" content="@@URL@@og.jpg">
 <meta name="twitter:image:alt" content="3D render of the metering PCB as built">
 <link rel="preload" href="poster.jpg" as="image">
+<link rel="preload" href="pcb.glb" as="fetch" crossorigin fetchpriority="low">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='3' width='14' height='10' rx='1.5' fill='%232fbfae'/%3E%3Crect x='4' y='6' width='4' height='4' fill='%230d1117'/%3E%3C/svg%3E">
 <script>
 /* console-error counter for the self test, and the theme before the first paint (as in the grid demo) */
@@ -1027,7 +1029,7 @@ footer { background: var(--panel); border-top: 1px solid var(--line); padding: .
 <main>
   <model-viewer id="mv" src="pcb.glb" alt="3D model of the metering PCB with every part on its pads; @@N@@ clickable hotspots give each part's reference, value, type and rating"
     poster="poster.jpg" loading="eager" reveal="auto"
-    camera-controls touch-action="none" interaction-prompt="none" shadow-intensity="0.8" shadow-softness="0.9" exposure="1.0" environment-image="neutral" tone-mapping="aces"
+    camera-controls touch-action="none" interaction-prompt="none" shadow-intensity="0.86" shadow-softness="0.85" exposure="1.28" environment-image="studio_small_09_1k.hdr" tone-mapping="neutral"
     camera-orbit="-25deg 55deg auto" field-of-view="30deg" min-camera-orbit="auto auto 0.05m" max-camera-orbit="auto auto 0.6m">
 @@HOTSPOTS@@
   </model-viewer>

@@ -5,6 +5,7 @@ board as make_pcb3d.py (hardware/3d/pcb.kicad_pcb; its placement is not changed 
     python3 docs/assets/src/make_pcb3d_blender.py scene      hardware/3d/blender/pcb.blend (the studio scene)
     python3 docs/assets/src/make_pcb3d_blender.py stills     the labelled stills in docs/assets
     python3 docs/assets/src/make_pcb3d_blender.py turntable  8 s turntable: MP4 in .notes/pcb3d/ (not committed), GIF
+    python3 docs/assets/src/make_pcb3d_blender.py viewer-model  docs/pcb3d/: GLB, lighting and page
     python3 docs/assets/src/make_pcb3d_blender.py viewer     docs/pcb3d/: GLB, poster, Open Graph image, page
     python3 docs/assets/src/make_pcb3d_blender.py all
 
@@ -13,6 +14,7 @@ org.kicad.KiCad with the pcb2blender exporter 2.17.5 in its third-party plugin f
 The KiCad renders (the assembly reference figures, *_kicad.png) are made by make_pcb3d.py.
 """
 import json, math, os, shutil, subprocess, sys, time
+from tempfile import TemporaryDirectory
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -50,7 +52,7 @@ def blender(*args, blend=None):
     cmd = ["blender", "-b", "--python-exit-code", "1"] + ([blend] if blend else []) + list(args)
     out = run(cmd)
     for line in out.splitlines():
-        if line.startswith(("saved ", "rendered ", "RENDER_TIMES", "GLB", "MP4", "DOF")):
+        if line.startswith(("saved ", "rendered ", "RENDER_TIMES", "BOARD_BAKE", "GLB", "MP4", "DOF")):
             print("  " + line)
     return out
 
@@ -211,13 +213,21 @@ def turntable():
 
 
 # ------------------------------------------------------------------ viewer
-def viewer():
+def viewer_model():
+    os.makedirs(WORK, exist_ok=True)
     os.makedirs(VIEWER, exist_ok=True)
-    glb = os.path.join(VIEWER, "pcb.glb")
-    blender("-P", os.path.join(SRC, "blender_glb.py"), "--", glb, "4096", blend=SCENE)
-    shutil.rmtree(os.path.join(VIEWER, "_glb_tex"), ignore_errors=True)
-    if os.path.getsize(glb) > 8e6:
-        sys.exit("the GLB is over 8 MB")
+    with TemporaryDirectory(dir=WORK, prefix="viewer-") as export_dir:
+        glb = os.path.join(export_dir, "pcb.glb")
+        blender("-P", os.path.join(SRC, "blender_glb.py"), "--", glb, blend=SCENE)
+        if os.path.getsize(glb) > 8e6:
+            sys.exit("the GLB is over 8 MB")
+        for filename in ("pcb.glb", "studio_small_09_1k.hdr"):
+            os.replace(os.path.join(export_dir, filename), os.path.join(VIEWER, filename))
+    K.viewer()
+
+
+def viewer():
+    viewer_model()
     hero = vignette(Image.open(os.path.join(RENDER, "hero.png")))
     # Open Graph image: 1200 x 627 (LinkedIn's large preview), the hero cropped to 1.91:1, labelled
     w = hero.width
@@ -233,7 +243,6 @@ def viewer():
     # poster, shown while the GLB loads (no label: the page says it is a 3D model)
     hero.resize((1200, round(hero.height * 1200 / hero.width)), Image.LANCZOS).save(
         os.path.join(VIEWER, "poster.jpg"), quality=82, optimize=True, progressive=True)
-    K.viewer()
     for f in ("pcb.glb", "poster.jpg", "og.jpg", "index.html"):
         print(f"  docs/pcb3d/{f:12s} {os.path.getsize(os.path.join(VIEWER, f)) / 1e6:.2f} MB")
 
@@ -241,6 +250,7 @@ def viewer():
 if __name__ == "__main__":
     steps = {"export": export, "scene": scene, "stills": stills, "turntable": turntable, "viewer": viewer}
     todo = list(steps) if sys.argv[1:] == ["all"] else sys.argv[1:]
+    steps["viewer-model"] = viewer_model
     for s in todo:
         print(f"== {s}")
         steps[s]()
