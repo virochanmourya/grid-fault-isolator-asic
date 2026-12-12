@@ -47,7 +47,7 @@ def run(cmd, **kw):
 
 
 def blender(*args, blend=None):
-    cmd = ["blender", "-b"] + ([blend] if blend else []) + list(args)
+    cmd = ["blender", "-b", "--python-exit-code", "1"] + ([blend] if blend else []) + list(args)
     out = run(cmd)
     for line in out.splitlines():
         if line.startswith(("saved ", "rendered ", "RENDER_TIMES", "GLB", "MP4", "DOF")):

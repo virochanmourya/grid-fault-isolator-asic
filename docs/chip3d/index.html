@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LTGFI-180 · 3D package concept</title>
+<meta name="description" content="Rotate the LTGFI-180 QFN-40, inspect each pin and hide the mould to see the die and bond wires. Concept package render: chip signed off, not fabricated.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LTGFI-180 · 3D package concept">
+<meta property="og:description" content="Concept package render: chip signed off, not fabricated. Explore the QFN-40 pinout and bond wires.">
+<meta property="og:url" content="https://virochanmourya.github.io/grid-fault-isolator-asic/chip3d/">
+<meta property="og:image" content="https://virochanmourya.github.io/grid-fault-isolator-asic/chip3d/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="LTGFI-180 in a black QFN-40. Concept package render: chip signed off, not fabricated.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="poster.jpg" as="image">
+<link rel="stylesheet" href="viewer.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+<script type="module" src="viewer.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>LTGFI-180</h1>
+      <p class="dimensions">QFN-40 · 6 × 6 mm · 0.5 mm pitch</p>
+    </div>
+    <span class="concept">Concept package render: chip signed off, not fabricated</span>
+  </header>
+  <div class="workspace">
+    <section class="stage" aria-label="Interactive package model">
+      <model-viewer id="package" src="package.glb" poster="poster.jpg" loading="eager"
+        alt="LTGFI-180 QFN-40 with an interactive pinout. Concept package render: chip signed off, not fabricated."
+        camera-controls touch-action="pan-y" interaction-prompt="none" environment-image="neutral"
+        exposure="1.1" tone-mapping="aces" shadow-intensity="0"
+        camera-orbit="-22deg 35deg auto" field-of-view="30deg"
+        min-camera-orbit="auto 0deg 0.006m" max-camera-orbit="auto 180deg 0.05m"
+        interpolation-decay="130">
+      </model-viewer>
+      <img id="fallback" src="poster.jpg" alt="LTGFI-180. Concept package render: chip signed off, not fabricated." hidden>
+      <p id="load-status" role="status">Loading the 3D model…</p>
+      <noscript><img src="poster.jpg" alt="LTGFI-180. Concept package render: chip signed off, not fabricated."></noscript>
+    </section>
+    <aside aria-label="Package controls and pin details">
+      <div class="controls">
+        <button id="mould" type="button" aria-pressed="false" disabled>Hide mould</button>
+        <button id="flip" type="button" disabled>Bottom view</button>
+        <button id="reset" type="button" disabled>Reset view</button>
+      </div>
+      <section class="inspection">
+        <label for="pins">Inspect a pin</label>
+        <select id="pins" disabled>
+          <option value="">Select a pin</option>
+        </select>
+        <div id="pin-details" aria-live="polite">
+          <p>Choose a pin on the model or from the list.</p>
+        </div>
+      </section>
+      <a class="diagram" href="https://github.com/virochanmourya/grid-fault-isolator-asic/blob/main/docs/PACKAGE.md">Package notes and diagrams <span aria-hidden="true">↗</span></a>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

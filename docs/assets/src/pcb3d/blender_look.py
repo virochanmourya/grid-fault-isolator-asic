@@ -18,8 +18,7 @@ from mathutils import Matrix, Vector
 MM = 0.001
 
 # ------------------------------------------------------------------ colours (sRGB hex)
-FR4_CHOICES = {"A": "#A8B16A", "B": "#B0B773", "C": "#B8BE7C"}      # the three candidates (preview)
-FR4_DEFAULT = FR4_CHOICES["A"]                                       # chosen
+FR4_DEFAULT = "#ad643d"          # parts-side laminate colour under the studio lights
 FR4_MILLED = "#d6d3b4"          # FR4 at the bottom of a milled groove: cut glass fibre, whitish and rough
 COPPER = "#c26b3a"              # bare copper, clean (the copper close-up's material)
 TIN = "#c3c6c9"                 # tin-lead solder and tinned lead ends, satin
@@ -510,7 +509,7 @@ def board_material(pcb, masks, fr4_hex):
     darkc.inputs["Saturation"].default_value, darkc.inputs["Value"].default_value = 1.15, 0.88
     st = n.new("ShaderNodeValue")
     st.name = st.label = "See-through strength"
-    st.outputs[0].default_value = float(os.environ.get("PCB_SEE_THROUGH_K", "0.12"))
+    st.outputs[0].default_value = float(os.environ.get("PCB_SEE_THROUGH_K", "0.07"))
     net_col = n.mix(n.math("MULTIPLY", netb, n.math("MULTIPLY", st.outputs[0], 1.0 / 0.12)), groove_col,
                     darkc.outputs["Color"])                                # on top of the groove look
     mode = n.new("ShaderNodeValue")

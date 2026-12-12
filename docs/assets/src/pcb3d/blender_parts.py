@@ -1,6 +1,6 @@
 """The parts as built, for blender_scene.py: their surface materials, the markings on their bodies, and the parts
 redrawn for the renders (the ceramic capacitors as dip-coated epoxy blobs, the Teensy 4.0 and HW-122 modules with
-real-looking parts, the fuse holder's hinge, ridges and print, varied solder joints).
+real-looking parts, the exposed cartridge and its end-cap markings, varied solder joints).
 
 Every marking is checked against the part's fitted value (from the KiCad board, hardware/3d/pcb.kicad_pcb) and printed
 as a table (MARK lines) by blender_scene.py. Dimensions in mm in each part's own frame (z = 0 is the board's top
@@ -77,7 +77,7 @@ def materials(parts, pcb, raw_hex, near):
     black = dict(col="#101012", rough=0.52, bevel=0.07, var=0.08, dust=0.55)
     rules = [  # (model colour, part name prefix): surface kwargs
         (("#56ad70", ""), dict(col="#16803a", rough=0.42, bevel=0.12, dust=0.5)),           # terminal blocks
-        (("#2367b8", "Relay"), dict(col="#1a45a6", rough=0.48, bevel=0.15, dust=0.6, spec=0.32)),
+        (("#2367b8", "Relay"), dict(col="#eeeae4", rough=0.48, bevel=0.15, dust=0.6, spec=0.32)),
         (("#2367b8", "CP_Radial"), dict(col="#1d4fae", rough=0.3, bevel=0.2, coat=0.25, dust=0.4)),   # sleeves
         (("#afa898", "CP_Radial"), dict(col="#b9c2cd", rough=0.34, bevel=0.2, coat=0.25)),             # stripe
         (("#5b98e5", ""), dict(col="#4c7cbb", rough=0.5, coat=0.15, coat_rough=0.35, var=0.05, sss=0.03)),
@@ -332,6 +332,28 @@ def ceramics(refs, pcb):
 VOLTS = {"C1": "16V", "C6": "16V", "C_ESP1": "16V", "C_BIAS4": "6.3V"}     # .notes/pcb3d_parts.md (assumed ratings)
 
 
+def photo_colours(refs):
+    """Change only the body material on confidently identified parts. Band meshes keep their value codes."""
+    groups = [
+        ("Beige resistor", "#d6b585", "#4c7cbb",
+         ("R_BIAS3", "R_BIAS4", "R_LFILT1", "R_NFILT1", "R_VFILT1", "R_VDIV1")),
+        ("Blue resistor", "#65b9ce", "#4c7cbb",
+         ("R_LDIV1", "R_LDIV2", "R_NDIV1", "R_NDIV2", "R_VDIV2", "R_GPD1", "R_LCS1")),
+        ("Pale blue resistor", "#8fa8bb", "#4c7cbb",
+         ("R_G1", "R_JA13", "R_JA16", "R_JA17", "R_JA18")),
+        ("Red-orange sleeve", "#c45136", "#1d4fae", ("C_BIAS4",)),
+        ("Black sleeve", "#262629", "#1d4fae", ("C_ESP1",)),
+    ]
+    for name, colour, original, designators in groups:
+        material = L.surface(name, colour, rough=0.4, coat=0.18)
+        for ref in designators:
+            ob = refs[ref][0][0]
+            if ob.data.users > 1:
+                ob.data = ob.data.copy()
+            index, = [i for i, m in enumerate(ob.data.materials) if m.name.startswith(original)]
+            ob.data.materials[index] = material
+
+
 def electrolytics(refs):
     """value and voltage printed on the sleeve (twice round it), the minus stripe printed with minus signs"""
     done = set()
@@ -370,8 +392,9 @@ def electrolytics(refs):
             for i in range(3):
                 yc = (0.2 + 0.3 * i) * sh * ppm
                 d.rectangle([0.2 * sw * ppm, yc - 0.17 * ppm, 0.8 * sw * ppm, yc + 0.17 * ppm], fill=255)
-        st = L.text_image(f"stripe_{'63' if big else '50'}", sw, sh, [], fg=(30, 70, 165), blur=0.5, draw=minus)
-        sm = L.decal_material(f"Stripe print {'6.3' if big else '5'}", st, rough=0.34)
+        ink = {"C_BIAS4": (157, 57, 35), "C_ESP1": (35, 35, 37)}.get(ref, (30, 70, 165))
+        st = L.text_image(f"stripe_{ref}", sw, sh, [], fg=ink, blur=0.5, draw=minus)
+        sm = L.decal_material(f"Stripe print {ref}", st, rough=0.34)
         L.cyl_decal(f"Mark {ref} stripe", ob, (cx * MM, 0, h * 0.5 * MM), (0, 0, 1), (1, 0, 0), r * MM,
                     -math.radians(18), math.radians(18), sh * MM, sm, text_along="angle")
         mark(ref, "aluminium electrolytic", f"{uf} / {volts} / minus stripe",
@@ -396,7 +419,7 @@ def relay(refs):
     ob = obs[0]
     assert "SC5SDC" in val
     img = L.text_image("relay_top", 15.0, 11.0, [("SC5SDC", 1.7, True), ("5VDC", 1.3, True), ("7A 240VAC", 1.1, False),
-                                                 ("10A 125VAC", 1.1, False)], fg=(238, 240, 244), blur=0.6)
+                                                 ("10A 125VAC", 1.1, False)], fg=(51, 49, 46), blur=0.6)
     dm = L.decal_material("Relay print", img, rough=0.4)
     L.plane_decal("Mark K1", ob, (8.5 * MM, 0, 15.6 * MM), world_dir_to_local(ob, (1, 0, 0)),
                   world_dir_to_local(ob, (0, 1, 0)), 15.0 * MM, 11.0 * MM, dm)
@@ -461,61 +484,26 @@ def fix_normals(ob):
 
 
 def fuse(refs, pcb):
-    """F2: the BLX-A holder with its lid open (about 100 degrees, as it rests when opened) so that the fuse shows: the
-    lid redrawn as the moulding is (hinge knuckle, the skirt that seats in the base, grip ridges, latch hook, its
-    rating printed on the outside), a catch on the base; the fuse as a clear glass tube with a time-lag element (a
-    wire wound on a fibre core, cap to cap), its end caps stamped T2.5A 250V"""
+    """Open black holder with exposed glass cartridge on the original F2 footprint."""
     (obs, val), = [v for v in refs.values() if v[0][0].name.startswith("Fuseholder")]
     ob = obs[0]
     assert val.replace(" ", "") == "T2.5A"
     me = ob.data
-    lidm = next(m for m in me.materials if m and "131315" in m.name)
-    bodym = me.materials[next(i for i, (lo, hi, nf) in slot_z(ob).items() if abs(hi - 10.7) < 0.05 and lo < 0.05)]
     z = slot_z(ob)
-    lid_slot = next(i for i, (lo, hi, nf) in z.items() if hi > 30)              # the KiCad lid, standing at 90 degrees
-    glass_slot = next(i for i, (lo, hi, nf) in z.items() if abs(lo - 3.75) < 0.05 and abs(hi - 8.65) < 0.05)
-    wire_slot = next(i for i, (lo, hi, nf) in z.items() if hi - lo < 0.3)
-    L.delete_faces(ob, {lid_slot, glass_slot, wire_slot})
-
-    # the lid (mm, the holder's frame: base x -1.65..24.15, y +-4.65, top at z 10.7; hinge at the pin-1 end), its own
-    # object with its origin on the hinge: drawn standing (outside face at x = -2.45, inside at -0.85), leant back
-    # 10 degrees; rotation_euler.y = +100 degrees (and 0.8 mm up) closes it (blender_render.py, the copper views)
-    th = math.radians(10)
-    hx, hz = -1.65, 10.7
-
-    def tilt(p):                                                             # -> metres, relative to the hinge
-        dx, dz = p[0] - hx, p[2] - hz
-        return ((dx * math.cos(th) - dz * math.sin(th)) * MM, p[1] * MM, (dx * math.sin(th) + dz * math.cos(th)) * MM)
-
-    def tdir(d):
-        return (d[0] * math.cos(th) - d[2] * math.sin(th), d[1], d[0] * math.sin(th) + d[2] * math.cos(th))
-
-    lv, lf = [], []
-
-    def lid_box(lo, hi):
-        v, f = L.box_mesh(lo, hi)
-        lf.extend(tuple(i + len(lv) for i in face) for face in f)
-        lv.extend(tilt(p) for p in v)
-
-    lid_box((-2.45, -4.65, 11.0), (-0.85, 4.65, 36.5))                       # the cover
-    for (y0, y1, z0, z1) in ((-3.35, -2.75, 13.1, 34.1), (2.75, 3.35, 13.1, 34.1),       # skirt (seats in the base)
-                             (-2.75, 2.75, 13.1, 13.7), (-2.75, 2.75, 33.5, 34.1)):
-        lid_box((-0.85, y0, z0), (-0.3, y1, z1))
-    for i in range(5):                                                       # grip ridges, outside, at the free end
-        zc = 30.6 + i * 1.1
-        lid_box((-2.75, -3.9, zc - 0.22), (-2.45, 3.9, zc + 0.22))
-    lid_box((-0.85, -2.2, 35.7), (0.05, 2.2, 36.5))                          # latch hook
-    lid = L.mesh_object("F2 lid", lv, lf, None, ob, lidm)
-    lid.location = (hx * MM, 0, hz * MM)
-    v, f = cyl(28, (hx * MM, 0, (hz + 0.1) * MM), 1.0 * MM, -4.1 * MM, 4.1 * MM, axis="y")   # hinge knuckle
-    add_geometry(ob, v, f, lidm, smooth=True)
-    v, f = L.box_mesh((24.15 * MM, -2.2 * MM, 8.6 * MM), (24.55 * MM, 2.2 * MM, 9.4 * MM))   # the base's catch
-    add_geometry(ob, v, f, bodym)
-    # the holder's own rating, moulded into the lid: small raised lettering in the lid's black plastic, seen only by
-    # its sheen (a shade lighter and glossier than the lid)
-    img = L.text_image("fuseholder_lid", 13.0, 5.0, [("6.3A 250V~", 0.9, True)], fg=(58, 60, 64), blur=0.5)
-    dm = L.decal_material("Fuse holder moulding", img, rough=0.22, spec=0.6)
-    L.plane_decal("Mark F2 holder", lid, tilt((-2.45, 0, 20.5)), tdir((0, 0, 1)), (0, 1, 0), 13.0 * MM, 5.0 * MM, dm)
+    body = next(i for i, (lo, hi, _) in z.items() if abs(hi - 10.7) < 0.05 and lo < 0.05)
+    lid = next(i for i, (_, hi, _) in z.items() if hi > 30)
+    glass_slot = next(i for i, (lo, hi, _) in z.items() if abs(lo - 3.75) < 0.05 and abs(hi - 8.65) < 0.05)
+    wire_slot = next(i for i, (lo, hi, _) in z.items() if hi - lo < 0.3)
+    body_mat = me.materials[body]
+    L.delete_faces(ob, {body, lid, glass_slot, wire_slot})
+    # Retain the imported base footprint and end supports. Low side rails expose the cartridge.
+    for lo, hi in [((-1.65, -4.65, 0), (24.15, 4.65, 3)),
+                   ((-1.65, -4.65, 3), (0.75, 4.65, 10.7)),
+                   ((21.75, -4.65, 3), (24.15, 4.65, 10.7)),
+                   ((0.75, -4.65, 3), (21.75, -3.45, 4.2)),
+                   ((0.75, 3.45, 3), (21.75, 4.65, 4.2))]:
+        verts, faces = L.box_mesh(Vector(lo) * MM, Vector(hi) * MM)
+        add_geometry(ob, verts, faces, body_mat)
 
     # the fuse: caps x 1.25..6.25 and 16.25..21.25 (radius 2.6), axis at z 6.2
     glass = L.new_material("Fuse glass (clear)")[0]
@@ -582,8 +570,6 @@ def fuse(refs, pcb):
     for k, xc in enumerate((3.75, 18.75)):
         L.cyl_decal(f"Mark F2 cap {k}", ob, (xc * MM, 0, 6.2 * MM), (1, 0, 0), (0, 0, 1), 2.6 * MM,
                     -math.radians(62), math.radians(62), 3.0 * MM, cm, text_along="angle", seg=24)
-    mark("F2", "fuse holder BLX-A (lid open, as in the KiCad model)", "6.3A 250V~ moulded on the lid",
-         "the HOLDER's rating, 6.3 A 250 V AC (BLX-A drawing, .notes/pcb3d_parts.md); not the fuse's")
     mark("F2", "fuse 5x20 mm, clear glass (glass assumed), time-lag element", "T2.5A / 250V on the end caps",
          "fitted T2.5 A time-lag 250 V (bom.md)")
 

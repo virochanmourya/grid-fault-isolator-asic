@@ -1,0 +1,482 @@
+[
+  {
+    "pin": 1,
+    "side": "W",
+    "signal": "NC",
+    "direction": "Unconnected",
+    "notes": "Unbonded",
+    "position": [
+      -0.003,
+      8e-05,
+      -0.00225
+    ]
+  },
+  {
+    "pin": 2,
+    "side": "W",
+    "signal": "trip_led",
+    "direction": "out (16 mA, fast)",
+    "notes": "",
+    "position": [
+      -0.003,
+      8e-05,
+      -0.00175
+    ]
+  },
+  {
+    "pin": 3,
+    "side": "W",
+    "signal": "uart_tx",
+    "direction": "out (16 mA, fast)",
+    "notes": "",
+    "position": [
+      -0.003,
+      8e-05,
+      -0.00125
+    ]
+  },
+  {
+    "pin": 4,
+    "side": "W",
+    "signal": "uart_rx",
+    "direction": "in",
+    "notes": "Pull-up",
+    "position": [
+      -0.003,
+      8e-05,
+      -0.00075
+    ]
+  },
+  {
+    "pin": 5,
+    "side": "W",
+    "signal": "teensy_rx",
+    "direction": "in",
+    "notes": "Pull-up",
+    "position": [
+      -0.003,
+      8e-05,
+      -0.00025
+    ]
+  },
+  {
+    "pin": 6,
+    "side": "W",
+    "signal": "rearm_btn_n",
+    "direction": "in (Schmitt)",
+    "notes": "Pull-up",
+    "position": [
+      -0.003,
+      8e-05,
+      0.00025
+    ]
+  },
+  {
+    "pin": 7,
+    "side": "W",
+    "signal": "rst_n",
+    "direction": "in (Schmitt)",
+    "notes": "Pull-up",
+    "position": [
+      -0.003,
+      8e-05,
+      0.00075
+    ]
+  },
+  {
+    "pin": 8,
+    "side": "W",
+    "signal": "clk",
+    "direction": "in (Schmitt)",
+    "notes": "",
+    "position": [
+      -0.003,
+      8e-05,
+      0.00125
+    ]
+  },
+  {
+    "pin": 9,
+    "side": "W",
+    "signal": "DVDD = VDD 3.3 V",
+    "direction": "power",
+    "notes": "",
+    "position": [
+      -0.003,
+      8e-05,
+      0.00175
+    ]
+  },
+  {
+    "pin": 10,
+    "side": "W",
+    "signal": "NC",
+    "direction": "Unconnected",
+    "notes": "Unbonded",
+    "position": [
+      -0.003,
+      8e-05,
+      0.00225
+    ]
+  },
+  {
+    "pin": 11,
+    "side": "S",
+    "signal": "pole_id[0]",
+    "direction": "in",
+    "notes": "Pull-down",
+    "position": [
+      -0.00225,
+      8e-05,
+      0.003
+    ]
+  },
+  {
+    "pin": 12,
+    "side": "S",
+    "signal": "VPP = programming supply (5 V ASSUMED)",
+    "direction": "analog (VPP)",
+    "notes": "5 V programming supply in the isolated VPP section",
+    "position": [
+      -0.00175,
+      8e-05,
+      0.003
+    ]
+  },
+  {
+    "pin": 13,
+    "side": "S",
+    "signal": "DVDD5 = programming supply (5 V ASSUMED)",
+    "direction": "power (VPP section)",
+    "notes": "5 V programming supply in the isolated VPP section",
+    "position": [
+      -0.00125,
+      8e-05,
+      0.003
+    ]
+  },
+  {
+    "pin": 14,
+    "side": "S",
+    "signal": "pole_id[1]",
+    "direction": "in",
+    "notes": "Pull-down",
+    "position": [
+      -0.00075,
+      8e-05,
+      0.003
+    ]
+  },
+  {
+    "pin": 15,
+    "side": "S",
+    "signal": "pole_id[2]",
+    "direction": "in",
+    "notes": "Pull-down",
+    "position": [
+      -0.00025,
+      8e-05,
+      0.003
+    ]
+  },
+  {
+    "pin": 16,
+    "side": "S",
+    "signal": "pole_id[3]",
+    "direction": "in",
+    "notes": "Pull-down",
+    "position": [
+      0.00025,
+      8e-05,
+      0.003
+    ]
+  },
+  {
+    "pin": 17,
+    "side": "S",
+    "signal": "DVDD = VDD 3.3 V",
+    "direction": "power",
+    "notes": "",
+    "position": [
+      0.00075,
+      8e-05,
+      0.003
+    ]
+  },
+  {
+    "pin": 18,
+    "side": "S",
+    "signal": "pole_id[4]",
+    "direction": "in",
+    "notes": "Pull-down",
+    "position": [
+      0.00125,
+      8e-05,
+      0.003
+    ]
+  },
+  {
+    "pin": 19,
+    "side": "S",
+    "signal": "pole_id[5]",
+    "direction": "in",
+    "notes": "Pull-down",
+    "position": [
+      0.00175,
+      8e-05,
+      0.003
+    ]
+  },
+  {
+    "pin": 20,
+    "side": "S",
+    "signal": "NC",
+    "direction": "Unconnected",
+    "notes": "Unbonded",
+    "position": [
+      0.00225,
+      8e-05,
+      0.003
+    ]
+  },
+  {
+    "pin": 21,
+    "side": "E",
+    "signal": "NC",
+    "direction": "Unconnected",
+    "notes": "Unbonded",
+    "position": [
+      0.003,
+      8e-05,
+      0.00225
+    ]
+  },
+  {
+    "pin": 22,
+    "side": "E",
+    "signal": "DVDD = VDD 3.3 V",
+    "direction": "power",
+    "notes": "",
+    "position": [
+      0.003,
+      8e-05,
+      0.00175
+    ]
+  },
+  {
+    "pin": 23,
+    "side": "E",
+    "signal": "pole_id[6]",
+    "direction": "in",
+    "notes": "Pull-down",
+    "position": [
+      0.003,
+      8e-05,
+      0.00125
+    ]
+  },
+  {
+    "pin": 24,
+    "side": "E",
+    "signal": "pole_id[7]",
+    "direction": "in",
+    "notes": "Pull-down",
+    "position": [
+      0.003,
+      8e-05,
+      0.00075
+    ]
+  },
+  {
+    "pin": 25,
+    "side": "E",
+    "signal": "eol",
+    "direction": "in",
+    "notes": "Pull-down",
+    "position": [
+      0.003,
+      8e-05,
+      0.00025
+    ]
+  },
+  {
+    "pin": 26,
+    "side": "E",
+    "signal": "chan[0]",
+    "direction": "in",
+    "notes": "Pull-down",
+    "position": [
+      0.003,
+      8e-05,
+      -0.00025
+    ]
+  },
+  {
+    "pin": 27,
+    "side": "E",
+    "signal": "chan[1]",
+    "direction": "in",
+    "notes": "Pull-down",
+    "position": [
+      0.003,
+      8e-05,
+      -0.00075
+    ]
+  },
+  {
+    "pin": 28,
+    "side": "E",
+    "signal": "relay_en",
+    "direction": "out (16 mA, fast)",
+    "notes": "",
+    "position": [
+      0.003,
+      8e-05,
+      -0.00125
+    ]
+  },
+  {
+    "pin": 29,
+    "side": "E",
+    "signal": "NC",
+    "direction": "Unconnected",
+    "notes": "Unbonded",
+    "position": [
+      0.003,
+      8e-05,
+      -0.00175
+    ]
+  },
+  {
+    "pin": 30,
+    "side": "E",
+    "signal": "NC",
+    "direction": "Unconnected",
+    "notes": "Unbonded",
+    "position": [
+      0.003,
+      8e-05,
+      -0.00225
+    ]
+  },
+  {
+    "pin": 31,
+    "side": "N",
+    "signal": "NC",
+    "direction": "Unconnected",
+    "notes": "Unbonded",
+    "position": [
+      0.00225,
+      8e-05,
+      -0.003
+    ]
+  },
+  {
+    "pin": 32,
+    "side": "N",
+    "signal": "NC",
+    "direction": "Unconnected",
+    "notes": "Unbonded",
+    "position": [
+      0.00175,
+      8e-05,
+      -0.003
+    ]
+  },
+  {
+    "pin": 33,
+    "side": "N",
+    "signal": "sx_dio0",
+    "direction": "in",
+    "notes": "Pull-down",
+    "position": [
+      0.00125,
+      8e-05,
+      -0.003
+    ]
+  },
+  {
+    "pin": 34,
+    "side": "N",
+    "signal": "sx_nreset",
+    "direction": "out (16 mA, fast)",
+    "notes": "",
+    "position": [
+      0.00075,
+      8e-05,
+      -0.003
+    ]
+  },
+  {
+    "pin": 35,
+    "side": "N",
+    "signal": "sx_miso",
+    "direction": "in",
+    "notes": "Pull-down",
+    "position": [
+      0.00025,
+      8e-05,
+      -0.003
+    ]
+  },
+  {
+    "pin": 36,
+    "side": "N",
+    "signal": "sx_mosi",
+    "direction": "out (16 mA, fast)",
+    "notes": "",
+    "position": [
+      -0.00025,
+      8e-05,
+      -0.003
+    ]
+  },
+  {
+    "pin": 37,
+    "side": "N",
+    "signal": "sx_sck",
+    "direction": "out (16 mA, fast)",
+    "notes": "",
+    "position": [
+      -0.00075,
+      8e-05,
+      -0.003
+    ]
+  },
+  {
+    "pin": 38,
+    "side": "N",
+    "signal": "sx_nss",
+    "direction": "out (16 mA, fast)",
+    "notes": "",
+    "position": [
+      -0.00125,
+      8e-05,
+      -0.003
+    ]
+  },
+  {
+    "pin": 39,
+    "side": "N",
+    "signal": "DVDD = VDD 3.3 V",
+    "direction": "power",
+    "notes": "",
+    "position": [
+      -0.00175,
+      8e-05,
+      -0.003
+    ]
+  },
+  {
+    "pin": 40,
+    "side": "N",
+    "signal": "NC",
+    "direction": "Unconnected",
+    "notes": "Unbonded",
+    "position": [
+      -0.00225,
+      8e-05,
+      -0.003
+    ]
+  }
+]

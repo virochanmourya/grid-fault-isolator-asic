@@ -19,7 +19,7 @@ Licence: the PCB design files in [pcb/](pcb/README.md) are under CERN-OHL-P v2 (
 
 ## The board
 
-- **Size and build:** 130.0 × 100.0 mm (from the outline Gerber), single-sided FR4 with the copper on the bottom,
+- **Size and build:** 130.0 × 100.0 mm (from the outline Gerber), single-sided bare laminate, no soldermask, with the copper on the bottom,
   through-hole parts only, no vias.
 - **Milling:** isolation-milled on a Roland SRM-20: a 0.2 mm engraving bit cuts a groove around each net; every hole
   was drilled with the 0.8 mm bit first and the larger holes opened up afterwards (hole sizes in

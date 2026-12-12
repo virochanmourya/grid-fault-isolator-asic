@@ -12,8 +12,7 @@ glTF carries only metallic-roughness materials, so the scene's procedural shader
   (the cut leads on the copper side) is tin, as in the renders;
 - the markings (printed, laser-etched, the modules' tops) are image textures on their own thin meshes, so they go
   into the GLB as they are; for WebGL's depth buffer they are lifted 0.04 mm off their surfaces here.
-The scene's render-only changes come along (the ceramic capacitors, the modules' drawn parts, the leads cut); the fuse
-holder's lid is open, as in the KiCad model. The board is placed as in the KiCad GLB (x = board X, glTF z = board Y,
+The scene's render-only changes come along (the ceramic capacitors, the modules' drawn parts, the leads cut). The board is placed as in the KiCad GLB (x = board X, glTF z = board Y,
 both in metres from the board's top-left corner, the board's bottom face at y = 0), so the viewer's hotspot
 positions stay valid (the antenna's and the jumper leads' hotspots are placed from the same dimensions).
 """
@@ -264,7 +263,7 @@ bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", use_selection=True,
 probe = {}
 for o in bpy.data.objects:
     if o.type == "MESH" and o.name.split(".")[0] in ("Relay_SPDT_SANYOU_SRD_Series_Form_C", "Module_Teensy40_block",
-                                                       "Fuseholder_BLX-A_5x20_open", "TO-220-3_Vertical", "F2 lid"):
+                                                       "Fuseholder_BLX-A_5x20_open", "TO-220-3_Vertical"):
         vs = [o.matrix_world @ v.co for v in o.data.vertices]
         lo = [min(v[i] for v in vs) for i in range(3)]
         hi = [max(v[i] for v in vs) for i in range(3)]

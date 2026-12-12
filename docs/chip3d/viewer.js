@@ -1,0 +1,105 @@
+const viewer = document.getElementById("package");
+const mould = document.getElementById("mould");
+const flip = document.getElementById("flip");
+const reset = document.getElementById("reset");
+const select = document.getElementById("pins");
+const details = document.getElementById("pin-details");
+const fallback = document.getElementById("fallback");
+const status = document.getElementById("load-status");
+const initialOrbit = "-22deg 35deg auto";
+const sideNames = {N: "North", E: "East", S: "South", W: "West"};
+const hotspots = new Map();
+
+let lidMaterials = [];
+let lidHidden = false;
+
+function setLid(hidden) {
+  lidHidden = hidden;
+  for (const {material, colour} of lidMaterials) {
+    material.pbrMetallicRoughness.setBaseColorFactor([...colour.slice(0, 3), hidden ? 0 : colour[3]]);
+    material.setAlphaMode(hidden ? "MASK" : "OPAQUE");
+    material.setAlphaCutoff(0.5);
+  }
+  mould.setAttribute("aria-pressed", String(hidden));
+  mould.textContent = hidden ? "Show mould" : "Hide mould";
+}
+
+function showPin(pin) {
+  select.value = pin ? pin.pin : "";
+  for (const [number, button] of hotspots) {
+    button.setAttribute("aria-pressed", String(pin?.pin === number));
+  }
+  if (!pin) {
+    const prompt = document.createElement("p");
+    prompt.textContent = "Choose a pin on the model or from the list.";
+    details.replaceChildren(prompt);
+    return;
+  }
+  const heading = document.createElement("h2");
+  heading.textContent = `Pin ${pin.pin} · ${pin.signal}`;
+  const direction = document.createElement("p");
+  direction.textContent = `${sideNames[pin.side]} · ${pin.direction}`;
+  details.replaceChildren(heading, direction);
+  if (pin.notes) {
+    const note = document.createElement("p");
+    note.textContent = pin.notes;
+    details.append(note);
+  }
+}
+
+async function loadPins() {
+  const response = await fetch("pins.json");
+  if (!response.ok) throw new Error("Pin data could not be loaded");
+  const pins = await response.json();
+  const list = document.createDocumentFragment();
+  for (const pin of pins) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "hotspot";
+    button.slot = `hotspot-pin-${pin.pin}`;
+    button.dataset.position = pin.position.map(value => `${value.toFixed(7)}m`).join(" ");
+    button.title = `Pin ${pin.pin} · ${pin.signal} · ${pin.direction}`;
+    button.setAttribute("aria-label", button.title);
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => showPin(pin));
+    hotspots.set(pin.pin, button);
+    list.append(button);
+    select.add(new Option(`${pin.pin} · ${pin.signal}`, pin.pin));
+  }
+  viewer.append(list);
+  select.disabled = false;
+  select.addEventListener("change", () => showPin(pins.find(pin => pin.pin === Number(select.value))));
+  reset.addEventListener("click", () => showPin());
+}
+
+function onModelLoad() {
+  lidMaterials = ["Mould compound", "Laser marking"].map(name => viewer.model.getMaterialByName(name))
+    .filter(Boolean)
+    .map(material => ({material, colour: [...material.pbrMetallicRoughness.baseColorFactor]}));
+  mould.disabled = lidMaterials.length !== 2;
+  flip.disabled = false;
+  reset.disabled = false;
+  fallback.hidden = true;
+  status.hidden = true;
+}
+
+viewer.addEventListener("load", onModelLoad);
+if (viewer.loaded) onModelLoad();
+viewer.addEventListener("error", () => {
+  fallback.hidden = false;
+  mould.disabled = flip.disabled = reset.disabled = true;
+  status.textContent = "The 3D model could not load. Use the pin list to inspect the package.";
+  status.hidden = false;
+});
+mould.addEventListener("click", () => setLid(!lidHidden));
+flip.addEventListener("click", () => { viewer.cameraOrbit = "0deg 157deg auto"; });
+reset.addEventListener("click", () => {
+  viewer.cameraOrbit = initialOrbit;
+  if (!mould.disabled) setLid(false);
+});
+
+loadPins().catch(error => {
+  const message = document.createElement("p");
+  message.textContent = error.message;
+  details.replaceChildren(message);
+});

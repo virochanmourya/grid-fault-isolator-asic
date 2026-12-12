@@ -11,7 +11,7 @@ joints on the copper side. Placement is the .pcb3d's (centred).
 Changed from the design files, for the renders only (the KiCad models, STEP and annotated figure keep them as they are):
 - the board, the parts and the modules get real materials, markings and drawn details (blender_look.py,
   blender_parts.py): the ceramic capacitors as dip-coated blobs on their legs, the Teensy 4.0's and the HW-122's parts,
-  the fuse holder's hinge, ridges and latch, the fuse's glass tube and wound element, printed and laser-etched markings;
+  the fuse's glass tube and wound element, printed and laser-etched markings;
 - the lead ends on the copper side are cut to 1.8 mm below the board (Q1's TO-220 legs are 8 mm long in its model).
 
 Stage: a dark studio sweep (dark, slightly rough floor; a grey gradient on the wall), a large soft key light at 45
@@ -128,6 +128,7 @@ print(f"board masks: {masks.size[0]} x {masks.size[1]} px, {ppm:.1f} px/mm, FR4 
 # ------------------------------------------------------------------ parts: materials, markings, drawn details
 refs = P.ref_map(KICAD_PCB, parts, board_xy)
 P.materials(parts, pcb, raw_hex, near)
+P.photo_colours(refs)
 solder = P.solder_material(pcb)
 print("solder joints varied:", P.vary_joints(parts, solder))
 P.ceramics(refs, pcb)

@@ -28,8 +28,7 @@ __pycache__/
 # raw hardware logs written by the host tools (tools/*.py); not part of the project
 sim/results/hw_logs/*
 !sim/results/hw_logs/.gitkeep
-# assistant / tooling notes (never part of the project)
-CLAUDE.md
+# Local paper drafts
 IEEE_Paper*
 # KiCad per-user and lock files written by kicad-cli runs (hardware/3d)
 *.kicad_prl

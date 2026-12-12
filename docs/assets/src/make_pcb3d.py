@@ -115,8 +115,8 @@ def info(ref):
         return dict(value="not fitted", type=t, rating="empty pads", status=st)
     if k == "resistor":
         bands = " ".join(M.bands_5(v))
-        return dict(value=v.replace("k", " kΩ") if v.endswith("k") else v + " Ω", type="metal-film resistor (assumed), 1 %",
-                    rating=f"0.25 W (assumed); bands {bands}", status=st, asb=asb)
+        return dict(value=v.replace("k", " kΩ") if v.endswith("k") else v + " Ω", type="axial resistor",
+                    rating=f"1 %, 0.25 W (assumed); model bands {bands}", status=st, asb=asb)
     if k == "electrolytic":
         r, size, _ = ELEC[ref]
         pol = "+ to VBIAS (pin 1, square pad)" if ref == "C_BIAS4" else "+ = pin 1 (square pad)"
@@ -774,13 +774,12 @@ def annotate(top=None, name="pcb_3d_annotated_kicad.png"):
 # ------------------------------------------------------------------ interactive viewer (docs/pcb3d/)
 
 MV = "https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"
-CAPTION = "3D model from the design files, as built (bare FR4, no soldermask or silkscreen); values as fitted"
+CAPTION = "3D model from the design files, as built (bare laminate, no soldermask or silkscreen); values as fitted"
 PAGE_URL = "https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"
 
 
 # the Blender scene (make_pcb3d_blender.py, blender_scene.py) redraws the ceramic capacitors as dip-coated blobs standing
-# higher on their legs (their tops about 3.2 mm above the KiCad discs'); the fuse holder's lid stays open, as in the
-# KiCad model, so the fuse's hotspot stays at the holder's rim, over the fuse
+# higher on their legs (their tops about 3.2 mm above the KiCad discs'); the fuse hotspot sits over the cartridge at the holder rim
 BLENDER_LIFT = {"fuse": 0.0, "ceramic": 0.0032}
 
 
@@ -795,7 +794,7 @@ def hotspot_data(lift=None):
         if ref in bb:
             lo, hi = bb[ref]
             x, z = (lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2
-            if kind(ref) in ("fuse",): y = 0.0016 + 0.0107             # the holder's top, not the open lid
+            if kind(ref) in ("fuse",): y = 0.0016 + 0.0107             # holder rim
             else: y = hi[1]
             if ref in ("J_TNSY_L2", "J_TNSY_R2"):                     # under the Teensy: point at the socket's end
                 x = anchor_mm(ref)[0] / 1000; z = (max(p[1] for p in PADS[ref].values()) + 1.3) / 1000; y = 0.0016 + 0.0085
@@ -899,7 +898,7 @@ VIEWER_HTML = """<!DOCTYPE html>
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
-<meta property="og:image:alt" content="3D render of the metering PCB as built: bare FR4 board with its relay, fuse, MOSFET, terminals, resistors and the docked Teensy 4.0">
+<meta property="og:image:alt" content="3D render of the metering PCB as built: bare laminate, no soldermask, with its relay, fuse, MOSFET, terminals, resistors and the docked Teensy 4.0">
 <meta property="og:url" content="@@URL@@">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Low-Tension Grid Fault Isolator ASIC: 3D PCB">

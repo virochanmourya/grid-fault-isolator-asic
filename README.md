@@ -123,8 +123,8 @@ over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp
 <!-- PHOTO: load board with lamp -->
 
 <p align="center">
-  <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"><img src="docs/assets/pcb_3d_hero.png" alt="3D render of the metering PCB as built, three-quarter view in a dark studio: bare olive-green FR4 without soldermask or silkscreen, the blue relay, the fuse holder with its lid open over the glass fuse, the MOSFET, green screw terminals, blue resistors, ceramic and electrolytic capacitors and the docked Teensy 4.0" width="92%"></a>
-  <br><sub>The metering PCB as built (3D render from the design files). Click it to rotate the board in 3D.</sub>
+  <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"><img src="docs/assets/pcb_3d_hero.png" alt="Studio render of board A with brown-orange laminate, white relay K1, the exposed glass fuse and docked modules" width="92%"></a>
+  <br><sub>Metering PCB for board A. Click to rotate the 3D model.</sub>
 </p>
 
 <p align="center">
@@ -134,7 +134,7 @@ over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp
 </p>
 
 <p align="center">
-  <img src="docs/assets/pcb_3d_turntable.gif" alt="The metering PCB as built turning once around, 3D render from the design files" width="60%">
+  <img src="docs/assets/pcb_3d_turntable.gif" alt="The metering PCB model turning once around, 3D render from the design files" width="60%">
 </p>
 
 <p align="center">
@@ -197,6 +197,7 @@ that needs silicon.
 
 **Read more →** [docs/SILICON.md](docs/SILICON.md): sign-off numbers, the eFuse bank and its 5 V pad section, and the
 accepted waivers.
+[LTGFI-180 package concept](docs/PACKAGE.md) covers the QFN-40 pinout, bonding plan and 3D viewer.
 
 ## Verification
 
