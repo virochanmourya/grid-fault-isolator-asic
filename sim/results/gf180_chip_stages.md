@@ -1,13 +1,15 @@
-# GF180 pole-node chip: physical-design stages (lora_pole_chip, branch gf180-chip)
+# GF180 pole-node chip: physical-design stages (lora_pole_chip)
 
-One section per stage, appended as the flow runs: what the stage did, key numbers, what broke and how it was
-fixed, and interview points. Labels: CALCULATED (tool or formula), RTL-SIM, DESIGN (a chosen value), ASSUMED.
+One section per stage: what the stage did, the key numbers, what broke and how it was fixed, and the
+design notes. Labels: CALCULATED (tool or formula), RTL-SIM, DESIGN (a chosen value), ASSUMED.
 
-Design: `lora_pole_chip` = gf180mcu_fd_io pad ring (33 pads) around `lora_pole_core` (metering and protection
+The stage sections follow run full12, the first signed-off run (33-pad ring, no fuse bank). The final sign-off is run full16, which adds the eFuse bank and its 5 V VPP pad section (36 pads); its numbers are in "eFuse VPP section: option A" and the run history below.
+
+GF180 design: `lora_pole_chip` = gf180mcu_fd_io pad ring (33 pads) around `lora_pole_core` (metering and protection
 core copy in lora_pole mode + LoRa node core + status UART), rtl/chip/ and asic/gf180_chip/.
 PDK: GF180MCU gf180mcuD (open_pdks 54435919, 5 metal layers), standard cells gf180mcu_fd_sc_mcu7t5v0 (7-track,
 site 0.56 x 3.92 um), pads gf180mcu_fd_io. Flow: LibreLane 3.0.17 `Chip` flow (Classic + pad ring, seal ring,
-filler, density), Docker image ghcr.io/librelane/librelane:3.0.17. Run area /opt/asic/lora_pole_chip (not in git).
+filler, density), Docker image ghcr.io/librelane/librelane:3.0.17. Runs are stored in the run directory (not in the repository).
 Constraints (DESIGN): clock 20 MHz (50 ns; 25 MHz until 3 Dec 2026, see Stage 0 and the sign-off stage) on clk_PAD through the Schmitt input pad, one 3.3 V supply for IO and
 core (fd_io pads short the IO and core rings), STA in 9 corners = {min, nom, max} RC x {tt 25 C 3.30 V,
 ss 125 C 3.00 V, ff -40 C 3.60 V} (pads: tt 3.30 V, ss 2.97 V, ff 3.63 V), every corner counts for violations.
@@ -48,28 +50,28 @@ before the next layout (RTL-SIM, all PASS; 25 MHz results kept as *_25MHz.txt):
   4.152 ms after the window start).
 
 What broke and the fixes (all found by the testbenches before layout):
-1. My CLK_HZ parameter changed only the DUT in prot_fsm_tb / node_line_tb (hard-coded TB clocks): one 25 MHz "PASS" was
+1. The CLK_HZ parameter changed only the DUT in prot_fsm_tb / node_line_tb (hard-coded TB clocks): one 25 MHz "PASS" was
    in fact a 20 MHz clock. Fix: TB clock from CLK_HZ; rerun.
 2. Result-file names built with `?:` between two $sformatf inside $fopen: xsim lost the directory, no file written.
    Fix: if/else on a string variable.
-3. My start-up check expected the FSK profile in the first status line; the node is in LoRa SF7 at radio_ok
+3. The start-up check expected the FSK profile in the first status line; the node is in LoRa SF7 at radio_ok
    (FSK is the protection window's). Fix: not checked at start-up.
 4. RTL: the core reset `rstn` was asserted only at the first clock edge, so it was X until then; three uart_rx
    assertions fired at 21 ns in the pad-level test. Fix: asynchronous assert from the pad, synchronous release
    (2 flip-flops + 255 clocks), the textbook reset synchroniser; re-verified (lint, chip_tb G1-G3).
 
-Interview points:
-- Q: Why change the clock to 25 MHz, and what must you re-verify? A: GF180 cells are slower than sky130 (the sky130
+Design notes:
+- **Why the clock moved to 25 MHz, and what was re-verified.** GF180 cells are slower than sky130 (the sky130
   core had +0.144 ns at 50 MHz); every clock-derived constant (UART dividers, microsecond timers, SPI divider, debounce)
   scales with CLK_HZ, so the whole regression is rerun at the new clock, including vectors that encode the clock.
-- Q: Timing failed by 2.4 ns at one corner: why lower the clock instead of pipelining? A: Pipelining the DSP changes
+- **Clock reduction after a 2.4 ns setup failure at one corner.** Pipelining the DSP changes
   its latency and needs the metering model, vectors and all 45 tests re-derived; the protection timing has ms
   budgets, so 20 MHz costs nothing functionally (decisions still at 36.000 ms) and is re-verified by rerunning the
   same regression. Pipelining is the right fix only when the frequency is a requirement.
-- Q: Asynchronous or synchronous reset? A: Assert asynchronously (works without a clock, no X window), release
+- **Asynchronous reset assertion and synchronous release.** The reset asserts asynchronously (works without a clock, no X window) and releases
   synchronously through a 2-flip-flop synchroniser so every flip-flop leaves reset on the same edge (no recovery /
   removal violations); STA checks recovery/removal on the asynchronous pins.
-- Q: How do you know the testbench is right? A: Self-checking testbenches with fixed pass criteria, plus negative
+- **Testbench validation.** Self-checking testbenches with fixed pass criteria, plus negative
   checks (a deliberately wrong expectation must fail) - here the hard-coded clock showed that a PASS can be wrong:
   the parameter must reach both the DUT and the stimulus.
 
@@ -99,14 +101,14 @@ What broke and the fix:
    driving 1511 loads (slew 307 ns), then an inverter driving 554 loads. Expected before placement: no buffer
    tree exists yet. The resizer (repair_design) after global placement builds buffer trees for high-fanout nets.
 
-Interview points:
-- Q: Why is pre-placement STA so bad, and do you trust it? A: Before placement there are no buffers and no wire
+Design notes:
+- **Scope of pre-placement STA.** Before placement there are no buffers and no wire
   parasitics; a 1500-fanout reset net driven by a single X1 flop gives a 300 ns slew. Pre-PnR STA is a sanity
   check (unconstrained paths, hold, clock definition), not a sign-off number. The real check is after CTS and
   after routing with extracted parasitics.
-- Q: Why a black-box model for the pads? A: Hard macros (pads, SRAMs) enter synthesis as black boxes: only their
+- **Black-box pad models in synthesis.** Hard macros (pads, SRAMs) enter synthesis as black boxes: only their
   ports and directions matter; their timing comes from the liberty file and their geometry from the LEF/GDS.
-- Q: How do you check for latches? A: Yosys `proc` reports every process; LibreLane's checker fails on any
+- **Latch checks.** Yosys `proc` reports every process; LibreLane's checker fails on any
   `$dlatch`; here 0 latches (also checked by the repository lint: Yosys `select -assert-none t:$dlatch`).
 
 ## Wire RC calibration for the resizer estimates (LAYERS_RC, before run full11, 3 Dec 2026)
@@ -147,16 +149,16 @@ them with the mcu7t5v0 liberty units, verified against est::dblayer_wire_rc), Me
 routing on Metal1). The via terms are not used by the estimator (they are a small part of the total: ~6 vias x
 0.12 fF per net). Slew margin back at 30 %; fanout and wire-length limits unchanged.
 
-Interview points:
-- Q: Your design passed repair but failed slew after routing. Why? A: Placement-stage repair works on estimated
+Design notes:
+- **Post-route slew failures after placement repair.** Placement-stage repair works on estimated
   parasitics; if the per-layer RC used for the estimate is lower than the extracted RC, repair under-fixes. Here
   the tech LEF carried only area capacitance (no fringe or coupling), 2x low on the thin layers and 10x low on
   the thick top metal. The fix is correlation: calibrate the estimator's per-layer RC to the sign-off extraction,
   not a bigger margin everywhere (that only hides the miscorrelation and here blew up memory).
-- Q: How did you calibrate? A: Regress each routed net's extracted total C (and R) on its routed length per layer
-  and via count over thousands of nets, per extraction corner. Validate: the fitted R reproduced the LEF sheet
-  resistance, the C fit has ~10 % median error; then rerun and compare post-route violations.
-- Q: Why did the long nets on Metal5 suffer most? A: Metal5 is the thick top metal: low resistance, but its LEF
+- **Wire RC calibration and validation.** The calibration regressed each routed net's extracted total C (and R) on its routed length per layer
+  and via count over thousands of nets, per extraction corner. The fitted R reproduced the LEF sheet
+  resistance, and the C fit had ~10 % median error. The flow was then rerun to compare post-route violations.
+- **Capacitance estimates for long Metal5 nets.** Metal5 is the thick top metal: low resistance, but its LEF
   capacitance (0.017 fF/um) was 10x below the extracted 0.16-0.18 fF/um, so the estimate saw almost no load on
   those wires and kept X1 drivers on 200-600 um Metal5 runs.
 
@@ -177,13 +179,13 @@ core-side supply pins are Metal2; no Metal2 connect) -> pdn_cfg_chip.tcl with -c
 full5 / full6 Magic DRC 136-154 + illegal overlap 192: the first core VDD Metal4 stripe was stretched into the
 south / north DVDD pads -> PDN_VOFFSET 36, then 97 (no stripe crosses a DVDD / DVSS pad x-span); full7 on: DRC 0.
 
-Interview points:
-- Q: Pad-limited vs core-limited die? A: 33 pads of 75 um pitch + 355 um corners fix a 2.0 mm die; the logic needs
+Design notes:
+- **Pad-limited die size.** 33 pads of 75 um pitch + 355 um corners fix a 2.0 mm die; the logic needs
   about 0.64 mm2 of the 1.24 mm2 core, so the core is not the limit. A smaller core would not shrink the die.
-- Q: How does the core grid get power from the pads? A: The pad cells bring VDD/VSS to their core-facing edge on
+- **Power connections from the pads to the core grid.** The pad cells bring VDD/VSS to their core-facing edge on
   Metal2; the core ring and stripes must be connected to those pins explicitly (here an extra pdngen connect);
   the PDN checker (PSM) proves every stripe reaches a pad.
-- Q: Why did a power stripe cause DRC errors? A: The stripe generator extends a stripe to the nearest
+- **Power-stripe DRC errors.** The stripe generator extends a stripe to the nearest
   same-net shape: the first VDD stripe ran into a DVDD pad's internal metal (Magic DRC + overlap). Offsetting the
   first stripe so no stripe crosses a supply pad fixed it without touching the pad.
 
@@ -204,11 +206,11 @@ What broke and the fix: runs full9 / full10 (slew margin 60 % on the tech-LEF RC
 nets of repair_design and ran out of memory (12 GiB, the second froze the laptop). Root cause of the slew problem
 was the estimate, not the margin: see "Wire RC calibration" above.
 
-Interview points:
-- Q: What does repair_design fix, and what does repair_timing fix? A: repair_design fixes electrical rules (max
+Design notes:
+- **Scope of repair_design and repair_timing.** repair_design fixes electrical rules (max
   slew, max cap, max fanout, long wires) by resizing and buffering, independent of timing slack; repair_timing
   then fixes setup / hold slack. Electrical repair first, because timing on nets with illegal slews is not trusted.
-- Q: Why did better wire estimates make placement bigger (+2700 buffers)? A: The estimator now sees realistic
+- **Placement growth after RC calibration (+2700 buffers).** The estimator now sees realistic
   wire capacitance (2x on Metal2-4, 10x on Metal5), so more X1 drivers are flagged and upsized or buffered. The
   area moves earlier in the flow instead of showing up as post-route violations.
 
@@ -221,11 +223,11 @@ Key numbers (CALCULATED, tool): 562 clock buffers + 71 clock inverters (full8 36
 calibrated clock-wire RC), worst skew 0.583 ns (setup view), post-CTS tt setup +25.33 ns, hold +0.460 ns,
 12 setup buffers, 0 hold buffers.
 
-Interview points:
-- Q: Why did the clock tree grow with the RC calibration? A: CTS sizes buffers for the clock-wire load and the
+Design notes:
+- **Clock-tree growth after RC calibration.** CTS sizes buffers for the clock-wire load and the
   slew target; with ~2x the wire capacitance each buffer drives fewer sinks: 562 instead of 361 buffers, and the
   max-fanout warnings on clock buffers fell from 209 to 58.
-- Q: Hold at ff with 0 hold buffers? A: The flops' clock-to-Q plus the shortest data paths exceed the hold time
+- **Hold at ff with 0 hold buffers.** The flops' clock-to-Q plus the shortest data paths exceed the hold time
   plus skew at every corner (worst +0.127 ns at max_ff after routing), so no delay had to be inserted.
 
 ## Stage 5: Routing (run full12)
@@ -242,14 +244,14 @@ What broke and the fix (earlier runs): full5 -11.9 ns setup at max_ss after rout
 repair reached +0.12 ns -> post-GRT design and timing repair on, 5 ns setup margin; full8 360 core slew
 violations at ss after routing -> LAYERS_RC (full12: 4 pins left).
 
-Interview points:
-- Q: Why repair again after global routing? A: GRT knows each net's layers and detours, so its parasitics are much
+Design notes:
+- **Repair after global routing.** GRT knows each net's layers and detours, so its parasitics are much
   closer to the final extraction than Steiner estimates; one more design and timing repair there catches what
   routing adds, before detailed routing locks the wires.
-- Q: What is an antenna violation? A: During manufacturing a long metal wire connected only to a gate collects
+- **Antenna violations and repair.** During manufacturing a long metal wire connected only to a gate collects
   charge and can break the thin gate oxide; fixes are diodes or a jumper to a higher layer. Here 8 diodes.
 
-## Stage 6: Sign-off (run full12 = SIGNED-OFF RUN, 3 Dec 2026 23:20-23:40, sources 557a3e2)
+## Stage 6: Sign-off (run full12 = SIGNED-OFF RUN, 3 Dec 2026, sources 557a3e2)
 
 What it did: STA in 9 corners with the extracted parasitics (OpenSTA), IR drop (vectorless, nom_tt), Magic DRC
 (full GDS), Magic illegal-overlap check, KLayout XOR (Magic vs KLayout stream-out), Magic extraction + Netgen LVS
@@ -312,18 +314,20 @@ input capacitance, any series resistor), which is not modelled here; the 10 pF i
 measurement. Not checked: simultaneous-switching noise of the 16 mA fast outputs (at most 3 SPI outputs switch
 together, at 5 MHz).
 
-Interview points:
-- Q: What does "sign-off clean" mean here? A: Setup and hold met in every PVT x RC corner on extracted parasitics,
+Design notes:
+- **Sign-off criteria.** Setup and hold met in every PVT x RC corner on extracted parasitics,
   DRC clean on the final GDS, LVS clean (layout netlist = synthesised netlist), antenna clean, the power grid
   connected and IR drop small, and every remaining warning either fixed or written down with a reason.
-- Q: How do you justify waiving an IO slew violation? A: Show the limit cannot be met by any option of the cell at
-  the assumed load, show the timing tables are not extrapolated, state the load as an assumption, and list what
-  the board must provide. A waiver is a written argument, not a silence.
-- Q: Why not just raise the slew margin until the violations disappear? A: Tried (60 %): it over-repairs on wrong
+- **Basis for the IO slew waiver.** The waiver documents that no option of the cell can meet the limit at
+  the assumed load, that the timing tables are used within their characterised range, that the load is an
+  assumption, and what the board must provide. The written waiver records the justification.
+- **Memory impact of a larger slew margin.** Tried (60 %): it over-repairs on wrong
   parasitics and here made repair_design run out of memory. Fixing the estimate (RC correlation) cut the
   violations from 374 to 11 at a normal 30 % margin.
 
-## Run history (CALCULATED unless noted; run area /opt/asic/lora_pole_chip/runs)
+## Run history (CALCULATED unless noted)
+
+Run outputs are stored in the run directory (not in the repository).
 
 | Run | What changed | Result |
 |---|---|---|
@@ -337,12 +341,12 @@ Interview points:
 | full9 / full10 | slew margin 60 % | repair_design out of memory (12 GiB; full10 froze the laptop) -> abandoned, margin back to 30 % |
 | full11 | LAYERS_RC + 16 mA fast pads | killed at 4 min by the session's own watchdog (false stall: it read the step log, which is only written at the end); not a flow result |
 | full12 | = full11 | SIGNED OFF (this stage) |
-| full13 | eFuse VPP section + macro (branch gf180-efuse-vpp5) | DPL-0010 blocked layers on u_efuse at step 31 (metal-2 straps 1 um into the macro) -> straps end at the macro edge |
+| full13 | eFuse VPP section + macro on gf180-efuse-vpp5 (development branch, merged) | DPL-0010 blocked layers on u_efuse at step 31 (metal-2 straps 1 um into the macro) -> straps end at the macro edge |
 | full14 | strap fix | routed, timing clean; stream-out: macro GDS without PR boundary -> add_prbound.py, resumed from Magic.StreamOut; Magic DRC 439 + overlap 282 (ring leg into dvdd_s) -> south pad order |
 | full15 | south pad order | Magic / LVS / XOR / antenna / timing clean; KLayout main: 2 x M1.2b (fill next to brk5) not waived -> option C at the 3-run limit |
-| full16 | fill5 moved against each brk5 (added 4th run) | SIGNED OFF with the eFuse bank (tag gf180-signoff-full16): KLayout main = waived classes only |
+| full16 | fill5 moved against each brk5 (added 4th run) | SIGNED OFF with the eFuse bank on the same development branch (tag gf180-signoff-full16): KLayout main = waived classes only |
 
-## Stage 7: Gate-level simulation of the signed-off netlist (run full12, 4 Dec 2026 23:44-01:37)
+## Stage 7: Gate-level simulation of the signed-off netlist (run full12, 4 Dec 2026)
 
 What it did: Vivado xsim 2026.1 on full12's final netlist (final/nl) with the gf180mcu_fd_sc_mcu7t5v0 and
 gf180mcu_fd_io Verilog models, SDF back-annotation from STA (max = max_ss_125C_3v00 with -sdfmax, min =
@@ -365,15 +369,15 @@ inside one 50 ns clock, so the clocked observations do not move. Long behaviour 
 metering regression, the two-chip line) is covered by RTL simulation plus STA, not by GLS (about 2.8 wall-min per
 simulated ms with SDF).
 
-Interview points:
-- Q: What does GLS add after STA and LVS? A: It checks things STA and LVS cannot: reset and X-propagation
+Design notes:
+- **Gate-level simulation coverage beyond STA and LVS.** GLS checks reset and X-propagation
   through the real netlist (no RTL-only initial values), the tie-cell and pad connections, and that the timing
   checks (setup / hold / recovery / removal of every flop, with SDF delays) never fire on real stimulus.
-- Q: Why only short cases? A: Gate-level simulation with SDF runs ~1000x slower than RTL here; the cases are picked
+- **Short gate-level test cases.** Gate-level simulation with SDF runs ~1000x slower than RTL here; the cases are picked
   to cover reset, every interface at the pins (UART in and out, SPI to the radio, button, relay path) and one full
   fault-to-radio sequence, while long functional coverage stays at RTL.
 
-## KLayout full DRC with the PDK deck (run full12 GDS, 4 Dec 2026 01:47-02:01)
+## KLayout full DRC with the PDK deck (run full12 GDS, 4 Dec 2026)
 
 What it did: the gf180mcuD KLayout rule deck (open_pdks 54435919, libs.tech/klayout/tech/drc), assembled exactly
 as its run_drc.py does (run_drc.py itself needs the docopt and klayout Python modules, not installed on the host):
@@ -396,24 +400,24 @@ pad). Check of the cause: the same CUP deck on the UNMODIFIED PDK cells (libs.re
 CUP.3 items for each of dvdd, dvss, in_c, in_s and bi_t (58 in Bondpad_5LM + 29 in the pad). So the items come
 with the foundry IO library as drawn; nothing in this chip can or should change them. Recorded as a PDK pad-cell
 waiver (to be confirmed with the foundry / shuttle precheck before any tape-out). Everything else in the deck,
-including density and antenna, is clean. Reports: /opt/asic/lora_pole_chip/drc_klayout_full12/*.lyrdb (not in git).
+including density and antenna, is clean. The `drc_klayout_full12/*.lyrdb` reports are in the run directory (not in the repository).
 
-Interview points:
-- Q: Magic DRC said 0 and KLayout found 377: which is right? A: Both: different decks check different rule sets.
-  The KLayout deck includes the CUP (circuit-under-pad) rules, which Magic's deck does not. Then you localise each
-  violation: here all of them sit inside the unmodified foundry pad cells, and running the deck on those cells
-  alone reproduces them, so they belong to the IO library, not to the design.
-- Q: Why deep mode? A: Hierarchical checking evaluates each cell once instead of 14.8 M flattened polygons: the
+Design notes:
+- **Magic DRC reported 0 and KLayout reported 377.** Both results are valid because the decks check different rule sets.
+  The KLayout deck includes the CUP (circuit-under-pad) rules, which Magic's deck does not. All the violations were
+  localised to the unmodified foundry pad cells. Running the deck on those cells alone reproduced them, which
+  traced them to the IO library.
+- **Hierarchical DRC in deep mode.** Hierarchical checking evaluates each cell once instead of 14.8 M flattened polygons: the
   full deck ran in 11 minutes at 2.4 GB, which fits a laptop.
 
-## eFuse block efuse_bank24 (24-fuse ID bank): SPICE, layout, DRC / LVS (4 Dec 2026 02:10-03:25)
+## eFuse block efuse_bank24 (24-fuse ID bank): SPICE, layout, DRC / LVS (4 Dec 2026)
 
 What it is: 24 PDK eFuse cells (poly link, 200 ohm intact / 900 ohm programmed in the PDK model), one 6 V program
 NMOS per fuse (nfet_06v0 10 x 20 um / 0.7 um) between the fuse and VSS, one 6 V read switch per fuse onto a shared
 sense node SNS, a 0.5 mA PMOS current mirror into SNS and into a 450 ohm poly reference (REF), a clocked PMOS-input
 StrongARM comparator and an SR latch (Q = 1: selected fuse programmed). The fuse bus (VPP) is grounded by MRG while
 reading. Design note asic/efuse/DESIGN.md; controller rtl/chip/efuse_ctrl.sv (RTL-SIM PASS, now at 20 MHz).
-Tools: ngspice-41 (conda-forge, installed in ~/.local/opt/ngspice, no sudo) with the PDK models sm141064;
+Tools: ngspice-41 (conda-forge, installed in the user’s local tools directory without sudo) with the PDK models sm141064;
 Magic 8.3.623 / netgen in the LibreLane image; KLayout 0.30.12 with the PDK deck.
 
 | Check (SPICE unless noted) | Corners | Result |
@@ -453,26 +457,27 @@ What broke and how it was fixed:
 - OFFGRID: the PDK fuse cell is drawn on a 0.001 um grid; the deck flags it alone (68 items) and where the block's
   wires join its pads (288). Waived as a PDK-cell defect, to be fixed by the foundry cell before any tape-out.
 
-Integration status (02:10-03:25): NOT in the chip (the attempt that followed: "eFuse VPP section" below). The PDK's only analog pad (gf180mcu_fd_io__asig_5p0) has an ESD diode from the
+Integration status: NOT in the chip (the attempt that followed: "eFuse VPP section" below). The PDK's only analog pad (gf180mcu_fd_io__asig_5p0) has an ESD diode from the
 pad to DVDD; on this chip's single 3.3 V IO ring a 5 V VPP would be clamped near 4 V into the 3.3 V supply.
 At VPP = 3.3 V the program current is 14.1-15.7 mA (SPICE, 4 corners), below the assumed 20 mA. Open decision:
  separate 5 V IO segment, VPP at 3.3 V, or bank as a stand-alone macro (full12 stays the signed-off chip).
 
-Interview points:
-- Q: How do you read a fuse with a 200 / 900 ohm window robustly? A: One current mirror feeds both the fuse and a
+Design notes:
+- **Ratiometric fuse read across the 200 / 900 ohm window.** One current mirror feeds both the fuse and a
   450 ohm reference, so the comparison is ratiometric: the mirror current varies 0.33-0.73 mA over corners but the
   decision does not; the switch resistance appears in both branches (dummy switches in the reference branch).
   The reference itself moves +/-17 % with the poly corner, still 1.7x from either fuse state.
-- Q: Your comparator worked in one corner and failed in another - what was it? A: First the simulator: a latch is
+- **Comparator failure across corners.** The first issue was the simulator. A latch is
   an unstable equilibrium, and an implicit integrator with a step much longer than the regeneration time damps the
-  unstable mode, so the outputs sit at the metastable point. Bound the time step, check convergence by halving it.
-  Then the real bug (input polarity) became visible; a standalone DC-input test fixed the truth table.
-- Q: Why are the program devices 6 V NMOS? A: They see VPP (5 V assumed) on the drain while off, and 20 mA must
+  unstable mode, so the outputs sit at the metastable point. The time step was bounded, and convergence was checked
+  by halving it. The underlying input-polarity bug then became visible, and a standalone DC-input test fixed the
+  truth table.
+- **6 V NMOS program devices.** They see VPP (5 V assumed) on the drain while off, and 20 mA must
   flow at Vds < 1 V with only the 3.3 V logic level on the gate: 10 fingers x 20 um gives 20.65 mA worst case.
-- Q: DRC clean in Magic but not in KLayout? A: Different decks: KLayout's PDK deck has rules Magic's tech file
+- **Magic and KLayout DRC coverage.** Different decks: KLayout's PDK deck has rules Magic's tech file
   does not (NP.12, CUP, OFFGRID). The fix was in how the PDK generator cells were configured, not in hand edits.
 
-## eFuse VPP section: option A (branch gf180-efuse-vpp5, 4 Dec 2026 19:40 - 5 Dec 2026 ~01:40)
+## eFuse VPP section: option A (branch gf180-efuse-vpp5, 4 Dec 2026 - 5 Dec 2026)
 
 Decision: (A) a separate 5 V IO power section for VPP, limited to 3 flow runs (full13-full15) or about 24 h,
 fallback (C). full12 and its tag stay untouched; work on branch gf180-efuse-vpp5 from 41a025b.
@@ -540,35 +545,34 @@ Gate-level simulation of full15 (GLS, max_ss_125C_3v00 SDF, sim/results/chip_gls
 chip_gls_tb CASE=FUSE PASS, 6/6 checks, the same six UART lines as RTL-SIM, 0 SDF timing-check violations, 28.5 ms
 simulated in 48 min. The analog macro is the behavioural model tb/efuse_bank24_model.sv (black box in the netlist).
 
-Interview points:
-- Q: Why can't a 5 V program supply come in through an ordinary 3.3 V analog pad? A: The pad's ESD diode from the
+Design notes:
+- **Clamping a 5 V program supply on an ordinary 3.3 V analog pad.** The pad's ESD diode from the
   pad to its own DVDD rail turns on above about DVDD + 0.6 V: on a 3.3 V ring the pad clamps near 4 V and the
   program current flows into the 3.3 V supply instead of the fuse. The diode is not a defect: every pad needs a
   path for ESD current to a rail; the question is which rail.
-- Q: What is a multi-supply pad ring? A: The IO ring is split into sections by break cells; each section has its
+- **Multi-supply pad ring.** The IO ring is split into sections by break cells; each section has its
   own power pads and so its own DVDD. Ground usually stays common (here brk5 keeps VSS), so signals between
   sections and the core share a reference. The 5 V section's DVDD is the programming supply, so its ESD diodes
   point to 5 V, not 3.3 V.
-- Q: What do break cells cut? A: Read it from the cell, not the name: here brk5 and brk2 cut DVDD, DVSS and VDD and
+- **Rail continuity through break cells.** The cell geometry establishes rail continuity. Here brk5 and brk2 cut DVDD, DVSS and VDD and
   keep VSS (checked in the GDS and with a connectivity extraction), and in this library the dvdd pad's DVDD pin also
   owns the VDD rail rows, so the section's VDD rows belong to DVDD5 too: every pad in the section had to have its
   VDD pin on DVDD5, which the flow's default "every VDD pin to VDD" rule broke twice.
-- Q: Power sequencing with two supplies? A: With the 3.3 V chip on and the 5 V section at 0 V nothing conducts: no
+- **Power sequencing with two supplies.** With the 3.3 V chip on and the 5 V section at 0 V nothing conducts: no
   rail of the core touches the section except VSS; the program NMOS gates are driven by the core at 3.3 V, and
   with VPP open there is no current path. VPP must be open while reading (the read grounds the fuse bus).
-- Q: Why did the run fail on DRC in pad cells you did not draw? A: Cells are clean alone; abutment creates new
+- **DRC failures at pad-cell abutments.** Cells are clean alone; abutment creates new
   geometry. Moving the first south pad under the core ring's leg let the PDN generator drop a via stack into the
-  pad (439 errors), and fillers next to a break cell formed a wide metal-1 area with a tiny step (2 errors). Check
-  the merged layout, not the cells.
-- Q: Why stop with 2 DRC items left after 3 runs? A: The limit and the waiver list were agreed before starting;
-  a sign-off that moves its own goalposts is not a sign-off. The fix was known and small, and spending a 4th run
-  was the owner's call; the owner authorized it the next day.
-- Q: How do you fix a DRC error in cells you cannot edit? A: Change how they are put together. Reproduce it on the
-  smallest layout that shows it (here 15 PDK pad cells in a row, 35 s per deck run instead of 11 min for the chip),
-  try the arrangements the flow could produce, and pick the one that moves nothing else (filler order inside the
-  same gap: pads, power grid and macro unchanged).
+  pad (439 errors), and fillers next to a break cell formed a wide metal-1 area with a tiny step (2 errors). The
+  merged layout revealed errors that did not appear in the individual cells.
+- **Run limit with 2 DRC items remaining after 3 runs.** The run limit and the waiver list were agreed before starting and remained the
+  sign-off criteria. The fix was known and small. The owner authorized a 4th run the next day.
+- **DRC repair without editing PDK cells.** The fix was to change how the cells were put together. The error was reproduced on the
+  smallest layout that showed it (here 15 PDK pad cells in a row, 35 s per deck run instead of 11 min for the chip).
+  The arrangements the flow could produce were checked, and the selected filler order used the same gap, with the
+  pads, power grid and macro unchanged.
 
-## Two-chip gate-level simulation of full16 (chip_tb group 4, 5 Dec 2026 01:45-06:14)
+## Two-chip gate-level simulation of full16 (chip_tb group 4, 5 Dec 2026)
 
 What it did: two copies of full16's final netlist (pads, core, eFuse macro model) on one behavioural air bus,
 tb/chip_tb.sv through the sim/gls wrapper (sim/gls/gen_gls_wrap.py, now with the RTL core's fuse ports: VPP tied to 0
@@ -614,10 +618,10 @@ the real netlist; small toy designs were not annotated by xsim in any form). So 
 outside the generate block (u_chip0 / u_chip1; RTL results G1-G4 byte-identical) and takes GROUP from the define
 CHIP_TB_GROUP in gate-level runs.
 
-Interview points:
-- Q: How do you know the SDF was applied? A: Not from the tool's message: here it said "successful" for five
-  variants that annotated nothing. Check an effect: a delay at a pin, or (cheapest) that the unannotated default
-  timing checks do not fire. One quick run per variant on the real netlist settled it.
-- Q: Why a special short case for two chips? A: Gate level is about 1000x slower than RTL and two chips double it;
+Design notes:
+- **SDF annotation verification.** The tool reported "successful" for five variants that annotated nothing.
+  A pin delay can confirm annotation, as can the quicker check that the unannotated default timing checks do not
+  fire. One quick run per variant on the real netlist confirmed which variants worked.
+- **Short two-chip GLS case.** Gate level is about 1000x slower than RTL and two chips double it;
   the full protection cases start with a 1 s start-up delay. The short case keeps what only a two-chip netlist run
   can show (one chip's radio output decoded by the other chip's netlist) and leaves the long behaviour to RTL + STA.

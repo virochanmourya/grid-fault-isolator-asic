@@ -102,7 +102,7 @@ Assumed programming pulse (sizes the 6 V NMOS; ASSUMED, not in the PDK): VPP 5.0
 gives 20.65 mA at ss / 125 C / VDD 3.0 V (gate drive = VDD). The blow itself (current density, time, final
 resistance) is not modelled: the PDK model only switches 200 -> 900 ohm.
 
-Findings on the way (each one fixed, see the stages log for the interview story):
+Findings on the way (each one fixed, details in the [stages log](../../sim/results/gf180_chip_stages.md)):
 - sa_cmp polarity: the first netlist comment had the comparator reversed, so the bank read INVERTED (intact = 1).
   Found only after the simulator time step was fixed: with ngspice's default maximum step (tstop/50) the integrator
   damps the latch regeneration and the outputs sit at the metastable point; at 0.5 ns the decision race is resolved
