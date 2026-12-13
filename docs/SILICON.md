@@ -5,7 +5,10 @@ results, the eFuse ID bank and its 5 V VPP pad section, an unstyled KLayout view
 not yet verified. How to re-run the flow: [REPRODUCE.md](REPRODUCE.md#asic-part-gf180mcu-librelane-3017).
 
 <p align="center">
-  <img src="assets/chip_layout.png" alt="lora_pole_chip layout with the core, pad ring, eFuse bank and 5 V VPP section labelled, and a 30 by 30 micrometre inset of the core showing standard cells and routing" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/chip_layout.png">
+    <img src="assets/chip_layout_light.png" alt="lora_pole_chip layout with the core, pad ring, eFuse bank and 5 V VPP section labelled, and a 30 by 30 micrometre inset of the core showing standard cells and routing" width="100%">
+  </picture>
 </p>
 
 ## The chip
@@ -19,7 +22,10 @@ The [LTGFI-180 package concept](PACKAGE.md) shows a QFN-40 pinout, the bonding g
 ## Sign-off (run full16)
 
 <p align="center">
-  <img src="assets/chip_signoff.png" alt="Sign-off: setup and hold slack for all nine corners, and clean checks" width="92%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/chip_signoff.png">
+    <img src="assets/chip_signoff_light.png" alt="Sign-off: setup and hold slack for all nine corners, and clean checks" width="92%">
+  </picture>
 </p>
 
 | Check | Result |
@@ -41,7 +47,10 @@ Each chip needs a unique pole ID, so the design has its own 24-fuse bank (`efuse
 fuse cell), read at reset and programmed only through a UART command sequence.
 
 <p align="center">
-  <img src="assets/chip_efuse_bank.png" alt="eFuse ID bank: 24 fuses inside the core" width="92%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/chip_efuse_bank.png">
+    <img src="assets/chip_efuse_bank_light.png" alt="eFuse ID bank: 24 fuses inside the core" width="92%">
+  </picture>
 </p>
 
 **The 5 V VPP section.** Blowing a fuse needs about 5 V on VPP, and a 5 V pin on a 3.3 V pad ring would forward-bias
@@ -49,7 +58,10 @@ the pad's ESD diode into the 3.3 V supply. So the south side of the ring has its
 `brk5 | DVSS | VPP | DVDD5 | brk5`: the break cells cut the ring supplies and leave an isolated 5 V net for VPP.
 
 <p align="center">
-  <img src="assets/chip_vpp_section.png" alt="5 V VPP pad section: brk5, DVSS, VPP, DVDD5, brk5" width="56%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/chip_vpp_section.png">
+    <img src="assets/chip_vpp_section_light.png" alt="5 V VPP pad section: brk5, DVSS, VPP, DVDD5, brk5" width="56%">
+  </picture>
 </p>
 
 Programming condition, SPICE and layout results: [REPRODUCE.md](REPRODUCE.md#5-v-vpp-section-and-the-efuse-bank),

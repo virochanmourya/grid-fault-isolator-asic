@@ -4,17 +4,30 @@
         hardware/pcb/gerber/grid_fault_isolator_pcb_drill.drl hardware/pcb/gerber/grid_fault_isolator_pcb_outline.gko \
         docs/assets/pcb_copper.png
 
+Append --theme light to write the _light.png variant of the output path.
+
 The board is isolation-milled: copper is left everywhere except a 0.2 mm groove around each net,
 so tracks and pads are drawn bright and the leftover copper duller.
 View: the copper side, viewed from below, as the milled board looks turned copper side up. The lab files are already
 mirrored for the mill (copper as seen copper side up), so they are drawn as they are, with no mirroring here.
 The dimension lines take the board size from the outline Gerber.
 """
-import re, sys
+import argparse
+import re
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageColor, ImageDraw, ImageFilter
+import matplotlib.pyplot as plt
+from style import THEMES, save, setup, themed_path
 
-GBL, DRL, GKO, OUT = sys.argv[1:5]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("copper")
+parser.add_argument("drill")
+parser.add_argument("outline")
+parser.add_argument("output")
+parser.add_argument("--theme", choices=THEMES, default="dark")
+args = parser.parse_args()
+GBL, DRL, GKO = args.copper, args.drill, args.outline
+palette = THEMES[args.theme]
 PX = 16                      # pixels per mm while drawing (downsampled at the end)
 MARGIN = 6.0
 
@@ -29,11 +42,15 @@ def outline_size(path):
 
 
 W_MM, H_MM = outline_size(GKO)
-BG = (13, 17, 23)            # GitHub dark
+BG = ImageColor.getrgb(palette.bg)
 FR4 = (96, 78, 38)           # groove / substrate seen through the isolation cut
 CU_FIELD = (128, 92, 58)     # leftover copper
 CU = (222, 148, 92)          # net copper (accent copper)
-HOLE = (13, 17, 23)
+HOLE = BG
+if args.theme == "light":
+    FR4 = (98, 65, 32)
+    CU_FIELD = (157, 108, 70)
+    CU = (240, 167, 107)
 
 def to_px(x, y):
     return ((x + MARGIN) * PX, (H_MM - y + MARGIN) * PX)
@@ -92,12 +109,7 @@ for line in open(DRL):
         dd.ellipse([cx - r, cy - r, cx + r, cy + r], fill=HOLE)
 
 board_img = img.resize((1500, H * 1500 // W), Image.LANCZOS)
-import os
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from style import setup, save, MUTED
-BG_HEX = "#%02x%02x%02x" % BG
-import matplotlib.pyplot as plt
-setup()
+setup(args.theme)
 bw, bh = board_img.size
 # board image in mm coordinates, with room below and to the right for engineering-style dimension lines
 ext = (-MARGIN, W_MM + MARGIN, -MARGIN, H_MM + MARGIN)
@@ -108,20 +120,20 @@ Hh = axh + 1.0
 fig = plt.figure(figsize=(figw, Hh))
 ax = fig.add_axes([0.0, 0.0, 1.0, axh / Hh]); ax.imshow(board_img, extent=ext); ax.axis("off")
 ax.set_xlim(xlo, xhi); ax.set_ylim(ylo, yhi)
-DIM = "#c9d1d9"
+DIM = "#c9d1d9" if args.theme == "dark" else palette.muted
 arrow = dict(arrowstyle="<|-|>", color=DIM, lw=1.4, mutation_scale=16, shrinkA=0, shrinkB=0)
 ext_kw = dict(color=DIM, lw=0.9)
 yd = -MARGIN - 7                                       # width: below the board
 for x in (0, W_MM): ax.plot([x, x], [-1.5, yd - 2.5], **ext_kw)
 ax.annotate("", xy=(0, yd), xytext=(W_MM, yd), arrowprops=arrow)
 ax.text(W_MM / 2, yd, f"{W_MM:g} mm", ha="center", va="center", fontsize=17, weight="semibold", color=DIM,
-        bbox=dict(boxstyle="square,pad=0.35", fc=BG_HEX, ec="none"))
+        bbox=dict(boxstyle="square,pad=0.35", fc=palette.bg, ec="none"))
 xd = W_MM + MARGIN + 7                                 # height: right of the board
 for y in (0, H_MM): ax.plot([W_MM + 1.5, xd + 2.5], [y, y], **ext_kw)
 ax.annotate("", xy=(xd, 0), xytext=(xd, H_MM), arrowprops=arrow)
 ax.text(xd, H_MM / 2, f"{H_MM:g} mm", ha="center", va="center", rotation=90, fontsize=17, weight="semibold", color=DIM,
-        bbox=dict(boxstyle="square,pad=0.35", fc=BG_HEX, ec="none"))
+        bbox=dict(boxstyle="square,pad=0.35", fc=palette.bg, ec="none"))
 fig.text(0.03, 1 - 0.42 / Hh, "Smart-meter PCB (board A): copper side, viewed from below, as milled", fontsize=19, weight="semibold")
 fig.text(0.03, 1 - 0.74 / Hh, f"{W_MM:g} x {H_MM:g} mm, single-sided FR4, isolation-milled; rendered from the lab Gerber and drill "
-         "files of the milled board (200 holes)", fontsize=11.5, color=MUTED)
-save(fig, OUT, dpi=160)  # about 2050 px: at least 2x the README display width
+         "files of the milled board (200 holes)", fontsize=11.5, color=palette.muted)
+save(fig, themed_path(args.output, args.theme), dpi=160)  # about 2050 px: at least 2x the README display width

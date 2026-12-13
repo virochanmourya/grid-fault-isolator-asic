@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="Low-Tension Grid Fault Isolator ASIC: selective fault isolation for low-voltage distribution poles, with the GF180MCU chip layout" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner.png">
+    <img src="docs/assets/banner_light.png" alt="Low-Tension Grid Fault Isolator ASIC: selective fault isolation for low-voltage distribution poles, with the GF180MCU chip layout" width="100%">
+  </picture>
 </p>
 
 <p align="center">
@@ -79,7 +82,10 @@ beyond it. Each pole that sees it listens for 36 ms, in turns, for a BLOCK from 
 that hears none is the last one before the fault, and it trips.
 
 <p align="center">
-  <img src="docs/assets/protection_timeline.png" alt="Measured protection timeline for the two fault positions" width="92%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/protection_timeline.png">
+    <img src="docs/assets/protection_timeline_light.png" alt="Measured protection timeline for the two fault positions" width="92%">
+  </picture>
 </p>
 
 The figure shows the two cases measured on the two-board bench: a fault between the poles (A trips, B is locked out),
@@ -102,7 +108,12 @@ sequence, the radio settings and the timing of the 36 ms window.
 </p>
 
 <p align="center">
-  <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/demo/"><img src="docs/assets/grid_demo.png" alt="Screenshot of the interactive grid demo 72 ms into a fault on S9: P9 tripped 36 ms after its window start, P10 locked out by P9's LOCKOUT, P7 and P8 BLOCKED and still closed, P10's ACK on its way back" width="92%"></a>
+  <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/demo/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/grid_demo.png">
+      <img src="docs/assets/grid_demo_light.png" alt="Screenshot of the interactive grid demo 72 ms into a fault on S9: P9 tripped 36 ms after its window start, P10 locked out by P9's LOCKOUT, P7 and P8 BLOCKED and still closed, P10's ACK on its way back" width="92%">
+    </picture>
+  </a>
 </p>
 
 ## Hardware
@@ -145,7 +156,10 @@ to the Ra-02.
 </p>
 
 <p align="center">
-  <img src="docs/assets/pcb_copper.png" alt="Copper side of the smart-meter PCB as milled, viewed from below, 130 by 100 millimetres, rendered from the lab Gerber files" width="45%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pcb_copper.png">
+    <img src="docs/assets/pcb_copper_light.png" alt="Copper side of the smart-meter PCB as milled, viewed from below, 130 by 100 millimetres, rendered from the lab Gerber files" width="45%">
+  </picture>
   <a href="docs/assets/pcb_3d_annotated_kicad.png"><img src="docs/assets/pcb_3d_annotated_kicad.png" alt="Assembly reference: KiCad 3D render of the metering PCB from the parts side with a callout for every part, colour-coded by type (electrolytic and ceramic capacitors, resistors, diodes, fuse, relay, MOSFET, modules, connectors), each with its reference and fitted value" width="53%"></a>
   <br><sub>Left: the copper side as milled. Right: assembly reference, every part with its fitted value (KiCad 3D render from the design files; click for full size).</sub>
 </p>
@@ -153,7 +167,10 @@ to the Ra-02.
 <p align="center"><a href="https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"><b>Rotate the board in 3D →</b></a> (tap a part for its value, type and rating) · 3D files: <a href="hardware/3d/">hardware/3d/</a> (KiCad project, Blender scene, STEP, GLB, STL)</p>
 
 <p align="center">
-  <img src="docs/assets/hw_tests.png" alt="Hardware tests: trials passed per case" width="88%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hw_tests.png">
+    <img src="docs/assets/hw_tests_light.png" alt="Hardware tests: trials passed per case" width="88%">
+  </picture>
 </p>
 
 <p align="center">
@@ -168,19 +185,28 @@ The board itself: [hardware/](hardware/README.md) (Gerber files, assembly and wi
 ## Silicon (GF180MCU)
 
 <p align="center">
-  <img src="docs/assets/chip_layout.png" alt="lora_pole_chip layout with the core, pad ring, eFuse bank and 5 V VPP section labelled, and a 30 by 30 micrometre inset of the core showing standard cells and routing" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/chip_layout.png">
+    <img src="docs/assets/chip_layout_light.png" alt="lora_pole_chip layout with the core, pad ring, eFuse bank and 5 V VPP section labelled, and a 30 by 30 micrometre inset of the core showing standard cells and routing" width="100%">
+  </picture>
   <br>
   <sub>Rendered from the signed-off GDS with KLayout (full hierarchy); colours adapted from the GF180 PDK for contrast. <a href="docs/SILICON.md#unstyled-klayout-view">Unstyled view</a> · <a href="docs/assets/src/render_chip.py">script</a></sub>
 </p>
 
 <p align="center">
-  <img src="docs/assets/chip_efuse_bank.png" alt="eFuse ID bank: 24 fuses inside the core, shown in two halves" width="92%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/chip_efuse_bank.png">
+    <img src="docs/assets/chip_efuse_bank_light.png" alt="eFuse ID bank: 24 fuses inside the core, shown in two halves" width="92%">
+  </picture>
   <br>
   <sub>The eFuse ID bank: 24 one-time fuses that hold the chip's pole ID, so every pole on the line has its own address.</sub>
 </p>
 
 <p align="center">
-  <img src="docs/assets/chip_vpp_section.png" alt="5 V VPP pad section: brk5, DVSS, VPP, DVDD5, brk5" width="56%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/chip_vpp_section.png">
+    <img src="docs/assets/chip_vpp_section_light.png" alt="5 V VPP pad section: brk5, DVSS, VPP, DVDD5, brk5" width="56%">
+  </picture>
   <br>
   <sub>The 5 V VPP pad section: break cells isolate the 5 V fuse-programming supply from the 3.3 V pad ring.</sub>
 </p>
@@ -205,7 +231,10 @@ check, with a few accepted waivers listed in [docs/SILICON.md](docs/SILICON.md#a
 See [every PD stage with its numbers, problems and fixes](sim/results/gf180_chip_stages.md).
 
 <p align="center">
-  <img src="docs/assets/chip_signoff.png" alt="Sign-off: setup and hold slack for all nine corners, and clean checks" width="92%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/chip_signoff.png">
+    <img src="docs/assets/chip_signoff_light.png" alt="Sign-off: setup and hold slack for all nine corners, and clean checks" width="92%">
+  </picture>
 </p>
 
 **A built-in ID for every chip.** Every pole needs its own address. The chip carries a bank of 24 eFuses, tiny links

@@ -30,7 +30,10 @@ safety rules used on the bench: [FPGA_GUIDE.md](FPGA_GUIDE.md#64-load-board-and-
 <!-- PHOTO: load board with lamp -->
 
 <p align="center">
-  <img src="assets/pcb_copper.png" alt="Copper side of the smart-meter PCB as milled, viewed from below, 130 by 100 millimetres, rendered from the lab Gerber files" width="80%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/pcb_copper.png">
+    <img src="assets/pcb_copper_light.png" alt="Copper side of the smart-meter PCB as milled, viewed from below, 130 by 100 millimetres, rendered from the lab Gerber files" width="80%">
+  </picture>
 </p>
 
 **Build and wire it yourself:** [assembly and wiring drawing](../hardware/wiring/WIRING.md) ·
@@ -59,7 +62,10 @@ How these times follow from the radio settings: [HOW_IT_WORKS.md](HOW_IT_WORKS.m
 ## Tests
 
 <p align="center">
-  <img src="assets/hw_tests.png" alt="Hardware tests: trials passed per case" width="88%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hw_tests.png">
+    <img src="assets/hw_tests_light.png" alt="Hardware tests: trials passed per case" width="88%">
+  </picture>
 </p>
 
 - **Injected faults**, four cases × (20 + 10) trials: fault beyond B, fault between A and B, the same with every other
