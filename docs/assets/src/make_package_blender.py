@@ -2,12 +2,14 @@
 
     python3 docs/assets/src/make_package_blender.py preview
     python3 docs/assets/src/make_package_blender.py stills --device OPTIX
+    python3 docs/assets/src/make_package_blender.py stills --view hero --device OPTIX
 
 Uses Blender 5.1 and Pillow. Set BLENDER to the executable path when Blender
 is outside PATH. Previews and the working .blend stay under .notes/.
 """
 
 import argparse
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -87,28 +89,42 @@ def labelled(image, title=None, preview=False):
     return Image.alpha_composite(image, layer).convert("RGB")
 
 
-def finish(raw, preview):
+def save_jpeg(image, path, quality):
+    with BytesIO() as stream:
+        image.save(stream, format="JPEG", quality=quality, optimize=True)
+        data = stream.getvalue()
+    # Pillow writes a JFIF application marker even for a fresh image.
+    if data[2:4] == b"\xff\xe0" and data[6:11] == b"JFIF\0":
+        data = data[:2] + data[4 + int.from_bytes(data[4:6], "big"):]
+    path.write_bytes(data)
+
+
+def finish(raw, preview, view):
     destination = WORK / "preview" if preview else ASSETS
     destination.mkdir(parents=True, exist_ok=True)
-    for view, title in TITLES.items():
-        with Image.open(raw / f"{view}.png") as image:
-            name = f"{view}.png" if preview else f"chip_package_{view}.png"
-            labelled(image, title, preview).save(destination / name, optimize=True)
-    if preview:
+    chosen = (view,) if view else tuple(TITLES)
+    for name in chosen:
+        with Image.open(raw / f"{name}.png") as image:
+            file = f"{name}.png" if preview else f"chip_package_{name}.png"
+            labelled(image, TITLES[name], preview).save(destination / file, optimize=True)
+    if preview and not view:
         with Image.open(raw / "downbonds.png") as image:
             labelled(image, "DVSS down-bonds · Exposed pad", preview=True).save(destination / "downbonds.png")
+    if "hero" not in chosen:
+        return
     viewer_images = destination if preview else VIEWER
     with Image.open(raw / "hero.png") as hero:
         poster = ImageOps.contain(hero, (1200, 800), Image.Resampling.LANCZOS)
         og = ImageOps.fit(hero, (1200, 627), Image.Resampling.LANCZOS)
-        labelled(poster, preview=preview).save(viewer_images / "poster.jpg", quality=88, optimize=True)
-        labelled(og, TITLES["hero"], preview=preview).save(viewer_images / "og.jpg", quality=89, optimize=True)
+        save_jpeg(labelled(poster, preview=preview), viewer_images / "poster.jpg", quality=88)
+        save_jpeg(labelled(og, TITLES["hero"], preview=preview), viewer_images / "og.jpg", quality=89)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("task", choices=("preview", "stills"))
     parser.add_argument("--device", choices=("CPU", "OPTIX", "CUDA"))
+    parser.add_argument("--view", choices=tuple(TITLES), help="Update one view without exporting a model or pin data")
     args = parser.parse_args()
     preview = args.task == "preview"
     device = args.device or ("CPU" if preview else "OPTIX")
@@ -122,17 +138,21 @@ def main():
         command += ["-t", "8"]
     command += ["-P", str(ASSETS / "src/blender_package_scene.py"), "--", str(raw)]
     if preview:
-        command += ["--device", device, "--detail", "--width", "1200", "--height", "800", "--samples", "24",
-                    "--glb", str(raw / "package.glb")]
+        command += ["--device", device, "--width", "1200", "--height", "800", "--samples", "24"]
     else:
-        command += ["--device", device, "--width", "2400", "--height", "1600", "--samples", "128",
-                    "--glb", str(VIEWER / "package.glb")]
+        command += ["--device", device, "--width", "2400", "--height", "1600", "--samples", "128"]
+    if args.view:
+        command += ["--view", args.view]
+    elif preview:
+        command += ["--detail", "--glb", str(raw / "package.glb")]
+    else:
+        command += ["--glb", str(VIEWER / "package.glb")]
     with TemporaryDirectory(prefix="ltgfi-blender-") as blender_user:
         env = {**os.environ, "BLENDER_USER_RESOURCES": blender_user}
         subprocess.run(command, check=True, cwd=ROOT, env=env)
-    if not preview:
+    if not preview and not args.view:
         pin_metadata()
-    finish(raw, preview)
+    finish(raw, preview, args.view)
 
 
 if __name__ == "__main__":

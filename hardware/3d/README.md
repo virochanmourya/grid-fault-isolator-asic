@@ -1,12 +1,25 @@
 # PCB in 3D: board A's metering PCB, as built
 
+## How to open these files
+
+- **[PCB viewer](https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/)**. Tap a part to see its reference, value, type and rating.
+- **[Chip package viewer](https://virochanmourya.github.io/grid-fault-isolator-asic/chip3d/)**. Tap a pin to see its signal.
+
+| File | How to open it |
+|---|---|
+| `.glb` ([PCB](../../docs/pcb3d/pcb.glb), [chip package](../../docs/chip3d/package.glb)) | GitHub offers a download. Open it in Blender via **File → Import → glTF 2.0**, or in a browser glTF viewer that supports Draco. |
+| [pcb.step](pcb.step) | GitHub shows the STEP text. Open the file in FreeCAD or any STEP viewer. |
+| [pcb.stl](pcb.stl) | GitHub's built-in 3D viewer shows the grey mesh. |
+| [pcb.kicad_pcb](pcb.kicad_pcb) | Open the board in KiCad and choose **View → 3D Viewer**. |
+| [pcb.blend](blender/pcb.blend) | Open the scene in Blender. |
+
+GitHub shows [docs/pcb3d/index.html](../../docs/pcb3d/index.html) and
+[docs/chip3d/index.html](../../docs/chip3d/index.html) as source code. The live links above open them as web pages.
+
 A 3D model of the metering PCB built from the design files: the same verified data as the
 [assembly and wiring drawing](../wiring/WIRING.md). Every pad is at its hole in the drill file, every part sits on its
 own pads (data/pcb_pins.csv), the bottom copper is the milling Gerber, and every value is the one fitted on the board
 (the as-built list in [../README.md](../README.md#as-built)). Nothing is placed by hand.
-
-**[Rotate the board in 3D →](https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/)** Tap or click a part to
-see its reference, value, type and rating.
 
 <p align="center">
   <img src="../../docs/assets/pcb_3d_hero.png" alt="Studio render of board A with brown-orange laminate, white relay K1, the exposed glass fuse and docked modules" width="92%">

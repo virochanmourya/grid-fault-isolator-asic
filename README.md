@@ -26,7 +26,6 @@ GF180MCU chip.
 </p>
 
 <!-- GIF: docs/assets/demo.gif — the trip moment on the two-board bench (15-30 s, about 12 fps) -->
-<!-- PHOTO: populated PCB -->
 
 <p align="center">
   <b>36 ms</b> trip decision &nbsp;·&nbsp; <b>0 / 28 200</b> protection frames lost in 2 h &nbsp;·&nbsp;
@@ -86,12 +85,10 @@ that hears none is the last one before the fault, and it trips.
 The figure shows the two cases measured on the two-board bench: a fault between the poles (A trips, B is locked out),
 and a fault beyond B (B trips, A is blocked and trips only as backup).
 
-**Design evolution.** The first version used an ESP32 microcontroller as a bridge to the radio. The metering PCB
-still has its dock, but no ESP32: board A's radio leads from the FPGA plug into the dock, whose tracks run to the
-Ra-02 docked beside it. The radio side moved into the RTL: message framing (`lora_frame_tx`,
-`lora_frame_rx`), CRC checking and radio control (`sx127x_ctl`), and retries (`lora_node`). So there is no processor
-in the radio and protection path, on the FPGA or on the chip; the only microcontroller left is the Teensy that
-samples the sensors ([before and after](docs/HOW_IT_WORKS.md#design-evolution)).
+**Design evolution.** The RTL now handles message framing (`lora_frame_tx`, `lora_frame_rx`), CRC checking and radio
+control (`sx127x_ctl`), and retries (`lora_node`). The radio and protection path runs without a processor on both
+the FPGA and the chip. The Teensy is the only microcontroller left, and it samples the sensors.
+[Before and after](docs/HOW_IT_WORKS.md#design-evolution).
 
 **Read more →** [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md): the block diagram of a pole node, the message
 sequence, the radio settings and the timing of the 36 ms window.
@@ -123,9 +120,19 @@ over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp
 <!-- PHOTO: load board with lamp -->
 
 <p align="center">
-  <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"><img src="docs/assets/pcb_3d_hero.png" alt="Studio render of board A with brown-orange laminate, white relay K1, the exposed glass fuse and docked modules" width="92%"></a>
-  <br><sub>Metering PCB for board A. Click to rotate the 3D model.</sub>
+  <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"><img src="docs/assets/readme/pcb_3d_hero_3d_link.png" alt="Studio render of board A with brown-orange laminate, white relay K1, the exposed glass fuse and docked modules. Click to open the interactive 3D model." width="92%"></a>
+  <br><sub>Metering PCB for board A: 3D render matched to the as-built board. Click to rotate the 3D model.</sub>
 </p>
+
+<p align="center">
+  <img src="docs/assets/pcb_photo_as_built.jpg" alt="Parts-side photo of board A with its brown laminate, white relay, open glass fuse holder, and jumper leads beside the empty module sockets" width="60%">
+  <br><sub>Board A as built: unedited phone photo, colour-corrected only. The Teensy and the radio are unplugged; the jumper leads run to the FPGA board.</sub>
+</p>
+
+**Why there's an empty ESP32 dock.** The PCB was designed and milled for a version that used an ESP32 to run the radio.
+Moving the radio into the RTL came later and took the processor out of the protection path. Instead of milling a new
+board, the dock was reused: six jumper leads from the FPGA plug into it, and its tracks carry SPI, reset and DIO0
+to the Ra-02.
 
 <p align="center">
   <img src="docs/assets/pcb_3d_relay_driver.png" alt="3D close-up of the relay driver: the IRLZ44N MOSFET Q1 in focus with relay K1 (its markings on top) and the open fuse holder with its glass fuse behind, the flyback diode D_FLY1 and the gate resistors R_G1 and R_GPD1, the rest of the board softly out of focus" width="49%">
@@ -182,6 +189,21 @@ The board itself: [hardware/](hardware/README.md) (Gerber files, assembly and wi
 3.0.17 flow on the GF180MCU process: 2.001 × 2.001 mm, 20 MHz, 34 875 standard cells. It passes every sign-off
 check, with a few accepted waivers listed in [docs/SILICON.md](docs/SILICON.md#accepted-waivers).
 
+### Physical design at a glance
+
+| Sign-off (run full16) | Result |
+|---|---|
+| Die size | 2.001 × 2.001 mm |
+| Standard-cell count | 34 875 |
+| Clock frequency | 20 MHz |
+| Worst setup / hold slack | +5.181 ns / +0.149 ns, timing met in 9 / 9 corners |
+| Clock skew (typical corner) | 0.669 ns (rising edges), 0.753 ns (falling edges) |
+| Total power (typical corner) | 27.85 mW |
+| Worst IR drop (typical corner, vectorless) | 0.20 mV on VDD, 0.33 mV on VSS |
+| DRC / LVS / antenna / XOR | 0 / clean / 0 / 0, with the [documented waivers](docs/SILICON.md#accepted-waivers) |
+
+See [every PD stage with its numbers, problems and fixes](sim/results/gf180_chip_stages.md).
+
 <p align="center">
   <img src="docs/assets/chip_signoff.png" alt="Sign-off: setup and hold slack for all nine corners, and clean checks" width="92%">
 </p>
@@ -195,9 +217,27 @@ pad section for it.
 verified in SPICE, layout checks and gate-level simulation, but programming (the fuse blow itself) is not verified;
 that needs silicon.
 
+### Package (concept): LTGFI-180, QFN-40
+
+<p align="center">
+  <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/chip3d/"><img src="docs/assets/readme/chip_package_hero_3d_link.png" alt="LTGFI-180 in a black QFN-40 package with its top marking and pin-one dot. Click to open the interactive 3D model." width="92%"></a>
+  <br><sub>Concept package render: chip signed off, not fabricated.</sub>
+  <br><sub>Click the image for the interactive 3D model.</sub>
+</p>
+
+<p align="center">
+  <a href="docs/assets/chip_package_cutaway.png"><img src="docs/assets/chip_package_cutaway.png" alt="Package cutaway showing the die, gold bond wires, perimeter leads and exposed ground pad" width="49%"></a>
+  <a href="docs/assets/chip_package_bottom.png"><img src="docs/assets/chip_package_bottom.png" alt="Package underside showing the perimeter leads and the square exposed pad" width="49%"></a>
+  <br><sub>Concept package renders: chip signed off, not fabricated. Click a picture to open it full size.</sub>
+</p>
+
+LTGFI-180 is the package concept for `lora_pole_chip`, a 6 × 6 mm QFN-40 with 0.5 mm lead pitch. The five DVSS
+pads are down-bonded to the exposed pad (GND), and the 31 perimeter lead bonds have no crossings in top view.
+
+<p align="center"><a href="https://virochanmourya.github.io/grid-fault-isolator-asic/chip3d/"><b>Rotate the package in 3D →</b></a> (tap a pin for its signal) · Pinout, bonding plan and geometry in <a href="docs/PACKAGE.md">docs/PACKAGE.md</a></p>
+
 **Read more →** [docs/SILICON.md](docs/SILICON.md): sign-off numbers, the eFuse bank and its 5 V pad section, and the
 accepted waivers.
-[LTGFI-180 package concept](docs/PACKAGE.md) covers the QFN-40 pinout, bonding plan and 3D viewer.
 
 ## Verification
 
@@ -229,7 +269,7 @@ docs/      how it works, hardware, silicon, verification, reproduction, README f
 
 SystemVerilog · AMD Vivado 2026.1 (synthesis, xsim) · Verilator 5.044 and Yosys 0.62 (lint) · LibreLane 3.0.17
 (OpenROAD, Magic, Netgen, KLayout) · GF180MCU PDK · ngspice · Python (host tools, models) · Teensy 4.0 · SX1278 /
-Ra-02 · Basys 3 (Artix-7)
+Ra-02 · Basys 3 (Artix-7) · KiCad 10 · Blender 5.1.2 (Cycles) · pcb2blender 2.17.5
 
 ## Reproduce it
 
@@ -252,6 +292,8 @@ All documents: [docs/README.md](docs/README.md).
   between poles.
 - **Telemetry.** The metering data does not leave the chip (the telemetry UART is not bonded out), and the demo
   switches are tied off.
+- **Board revision.** Drop the ESP32 dock, C_ESP1 and the FPGA-to-ESP32 UART resistors (R_JA17, R_JA18), and route
+  the radio to a Pmod header.
 - **Silicon.** Signed off, not fabricated; eFuse programming needs silicon to verify. The KLayout OFFGRID waiver needs
   the foundry's (or a re-gridded) fuse cell before any tape-out ([docs/SILICON.md](docs/SILICON.md#accepted-waivers)).
 

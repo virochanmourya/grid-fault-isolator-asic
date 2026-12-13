@@ -99,10 +99,10 @@ def lead_frame(data, tin):
 
 def mould(data, frame):
     half = data["dimensions"]["body_mm"] / 2
-    compound = material("Mould compound", "#17181b", 0.0, 0.66)
+    compound = material("Mould compound", "#17181b", 0.0, 0.78)
     nodes = look.Nodes(compound.node_tree)
     bsdf = compound.node_tree.nodes["Principled BSDF"]
-    bsdf.inputs["Specular IOR Level"].default_value = 0.25
+    bsdf.inputs["Specular IOR Level"].default_value = 0.16
     coordinates = nodes.new("ShaderNodeTexCoord").outputs["Generated"]
     grain = nodes.noise(coordinates, 280, 2, 0.7)
     bump = nodes.new("ShaderNodeBump", Strength=0.19, Distance=0.002 * MM)
@@ -365,7 +365,9 @@ def render(args, lid, floor):
     }
     if args.detail:
         views["downbonds"] = ((1.7, -2.5, 11), 5.4, 0.24)
-    for view, (position, width, target_z) in views.items():
+    selected = (args.view,) if args.view else tuple(views)
+    for view in selected:
+        position, width, target_z = views[view]
         for obj in lid:
             obj.hide_render = view in ("cutaway", "downbonds")
         floor.hide_render = view == "bottom"
@@ -375,7 +377,7 @@ def render(args, lid, floor):
     for obj in lid:
         obj.hide_render = False
     floor.hide_render = False
-    scene.camera = bpy.data.objects["Hero"]
+    scene.camera = bpy.data.objects[selected[0].title()]
     bpy.ops.wm.save_as_mainfile(filepath=str(args.out / "package.blend"))
 
 
@@ -388,13 +390,20 @@ def export_glb(path, mould_body):
     mould_top.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = mould_top.diffuse_color
     mould_body.data.materials.append(mould_top)
     top_slot = len(mould_body.data.materials) - 1
+    assigned = []
     for face in mould_body.data.polygons:
         if face.normal.z > 0.99 and math.isclose(face.center.z, BODY_HEIGHT * MM, abs_tol=1e-7):
+            assigned.append((face.index, face.material_index))
             face.material_index = top_slot
     try:
         write_glb(path)
     finally:
+        # Restore the faces before removing the export slot. An empty slot
+        # on the top faces renders with Blender's pale default material.
+        for index, material_index in assigned:
+            mould_body.data.polygons[index].material_index = material_index
         mould_body.data.materials.pop(index=top_slot)
+        mould_body.data.update()
 
 
 def write_glb(path):
@@ -417,6 +426,7 @@ def main():
     parser.add_argument("--height", type=int, default=640)
     parser.add_argument("--samples", type=int, default=12)
     parser.add_argument("--detail", action="store_true")
+    parser.add_argument("--view", choices=("hero", "bottom", "cutaway"))
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     args.out.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -431,7 +441,7 @@ def main():
     if args.glb:
         export_glb(args.glb, lid[0])
     if args.device:
-        floor = studio(ROOT / ".notes/pcb3d/cache/studio_small_09_1k.hdr")
+        floor = studio(ROOT / "docs/pcb3d/studio_small_09_1k.hdr")
         render(args, lid, floor)
 
 

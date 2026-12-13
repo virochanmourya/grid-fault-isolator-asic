@@ -106,8 +106,7 @@ are kept in this repository).
 | SCT-013-030 current transformer (YHDC) | http://en.yhdc.com/ |
 | IRLZ44N MOSFET (Infineon) | https://www.infineon.com/part/IRLZ44N |
 | 1N5819 Schottky diode (onsemi, 1N5817-1N5819 series) | https://www.onsemi.com/products/discrete-power-modules/schottky-diodes-schottky-rectifiers/1n5819 |
-| Basys 3 (Digilent) | link to add |
-| 282837-2 screw terminal (TE Connectivity) | link to add |
+| Basys 3 (Digilent) | [Basys 3 reference manual (PDF)](https://digilent.com/reference/_media/basys3:basys3_rm.pdf) |
 | Relay K1 (leOne SC5-S-DC5V, 5 V DC coil) | https://5.imimg.com/data5/SELLER/Doc/2026/1/578342789/JL/KV/OV/258597000/leone-sc5-s-sugar-cube-relay.pdf (LeOne SC5-S datasheet, uploaded by a seller) |
 | 3.3 V module (HW-122, AMS1117-3.3) | https://ekostra.com/product/ams1117-3-3v-power-module-board-hw-122/ (seller's product page) |
 | BLX-A 5×20 mm fuse holder (Selittel) | https://en.selittel.com/products/cartridge-fuses-holder/blx-a |
