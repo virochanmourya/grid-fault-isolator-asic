@@ -89,7 +89,7 @@ the sources are in [../README.md, "As built"](../README.md#as-built).
 | C_BIAS4 | **470 µF**, + to VBIAS |
 | R_GPD1 | **1 kΩ** |
 | C_LORA1, R_LORA_RX1 | **not fitted** |
-| K1 | LeOne SC5SDC, 5 V DC coil |
+| K1 | leOne SC5-S-DC5V, 5 V DC coil |
 | F2 | T2.5 A time-lag fuse (5x20 mm) in a 6.3 A / 250 V-rated BLX-A holder, in the board's Keystone 4628 footprint |
 | LoRa sockets J_LORA_L1 / J_LORA_R1 | the **Ra-02 breakout docked** in them, powered by the HW-122 (+3V3_RF) |
 | ESP32 dock J_ESP_J2 / J_ESP_J3 | fitted, **no ESP32**: board A's six radio leads from Pmod JB plug in here (step 1) |

@@ -115,8 +115,8 @@ def info(ref):
         return dict(value="not fitted", type=t, rating="empty pads", status=st)
     if k == "resistor":
         bands = " ".join(M.bands_5(v))
-        return dict(value=v.replace("k", " kΩ") if v.endswith("k") else v + " Ω", type="metal-film resistor (assumed), 1 %",
-                    rating=f"0.25 W (assumed); bands {bands}", status=st, asb=asb)
+        return dict(value=v.replace("k", " kΩ") if v.endswith("k") else v + " Ω", type="axial resistor",
+                    rating=f"1 %, 0.25 W (assumed); model bands {bands}", status=st, asb=asb)
     if k == "electrolytic":
         r, size, _ = ELEC[ref]
         pol = "+ to VBIAS (pin 1, square pad)" if ref == "C_BIAS4" else "+ = pin 1 (square pad)"
@@ -130,7 +130,7 @@ def info(ref):
         return dict(value="T2.5 A", type=F2_TEXT, rating="fuse 250 V, glass (glass assumed); holder Selittel BLX-A",
                     status=st)
     if k == "relay":
-        return dict(value="LeOne SC5SDC", type="relay, SPDT sugar-cube",
+        return dict(value=A.RELAY_NAME, type="relay, SPDT sugar-cube",
                     rating="5 V DC coil; contacts 7 A 240 V AC, 10 A 125 V AC", status=st, asb=" (as built)")
     if k == "mosfet":
         return dict(value="IRLZ44N", type="N-channel MOSFET, TO-220", rating="55 V, 47 A; relay coil driver", status=st)
@@ -158,7 +158,7 @@ def label_text(ref):
     if ref == "J_PMOD_BOT1": return "J_PMOD_BOT1 → JA7-12"
     if ref == "J_PMOD_TOP1": return "J_PMOD_TOP1 → JA1-6"
     if ref == "Q1": return "Q1 IRLZ44N"
-    if ref == "K1": return "K1 LeOne SC5SDC"
+    if ref == "K1": return f"K1 {A.RELAY_NAME}"
     if ref == "F2": return "F2 T2.5 A"
     if ref == "MOD_TEENSY": return "Teensy 4.0"
     if ref == "MOD_HW122": return "HW-122 3.3 V"
@@ -363,7 +363,7 @@ def silk_specs():
     for pin, (dx, dy) in {"NO": (0, -2.4), "NC": (0, 3.4), "A2": (0, -2.4), "A1": (0, 3.4)}.items():
         x, y = PADS["K1"][pin][:2]
         T(x + dx, y + dy, pin, lab * 0.9, "middle")
-    T(5.6, 47.9, "K1 LeOne SC5SDC", lab, "middle", -90)
+    T(5.6, 47.9, label_text("K1"), lab, "middle", -90)
     T(27.1, 24.7, "F2 T2.5 A (BLX-A)", lab, "middle", -90)
     for pin, t in (("1", "G"), ("2", "D"), ("3", "S")):
         x, y = PADS["Q1"][pin][:2]
@@ -631,7 +631,7 @@ def callout_text(ref):
     k = kind(ref)
     if ref in A.NOT_FITTED: return f"{ref}  not fitted"
     if k == "fuse": return "F2  T2.5 A fuse, BLX-A holder"
-    if k == "relay": return "K1  LeOne SC5SDC relay"
+    if k == "relay": return f"K1  {A.RELAY_NAME} relay"
     if k == "mosfet": return "Q1  IRLZ44N MOSFET"
     if ref == "MOD_TEENSY": return "Teensy 4.0 (docked)"
     if ref == "MOD_HW122": return "HW-122 3.3 V module (docked)"
@@ -774,13 +774,12 @@ def annotate(top=None, name="pcb_3d_annotated_kicad.png"):
 # ------------------------------------------------------------------ interactive viewer (docs/pcb3d/)
 
 MV = "https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"
-CAPTION = "3D model from the design files, as built (bare FR4, no soldermask or silkscreen); values as fitted"
+CAPTION = "3D model from the design files, as built (bare laminate, no soldermask or silkscreen); values as fitted"
 PAGE_URL = "https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"
 
 
 # the Blender scene (make_pcb3d_blender.py, blender_scene.py) redraws the ceramic capacitors as dip-coated blobs standing
-# higher on their legs (their tops about 3.2 mm above the KiCad discs'); the fuse holder's lid stays open, as in the
-# KiCad model, so the fuse's hotspot stays at the holder's rim, over the fuse
+# higher on their legs (their tops about 3.2 mm above the KiCad discs'); the fuse hotspot sits over the cartridge at the holder rim
 BLENDER_LIFT = {"fuse": 0.0, "ceramic": 0.0032}
 
 
@@ -795,7 +794,7 @@ def hotspot_data(lift=None):
         if ref in bb:
             lo, hi = bb[ref]
             x, z = (lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2
-            if kind(ref) in ("fuse",): y = 0.0016 + 0.0107             # the holder's top, not the open lid
+            if kind(ref) in ("fuse",): y = 0.0016 + 0.0107             # holder rim
             else: y = hi[1]
             if ref in ("J_TNSY_L2", "J_TNSY_R2"):                     # under the Teensy: point at the socket's end
                 x = anchor_mm(ref)[0] / 1000; z = (max(p[1] for p in PADS[ref].values()) + 1.3) / 1000; y = 0.0016 + 0.0085
@@ -899,7 +898,7 @@ VIEWER_HTML = """<!DOCTYPE html>
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
-<meta property="og:image:alt" content="3D render of the metering PCB as built: bare FR4 board with its relay, fuse, MOSFET, terminals, resistors and the docked Teensy 4.0">
+<meta property="og:image:alt" content="3D render of the metering PCB as built: bare laminate, no soldermask, with its relay, fuse, MOSFET, terminals, resistors and the docked Teensy 4.0">
 <meta property="og:url" content="@@URL@@">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Low-Tension Grid Fault Isolator ASIC: 3D PCB">
@@ -907,6 +906,8 @@ VIEWER_HTML = """<!DOCTYPE html>
 <meta name="twitter:image" content="@@URL@@og.jpg">
 <meta name="twitter:image:alt" content="3D render of the metering PCB as built">
 <link rel="preload" href="poster.jpg" as="image">
+<link rel="preload" href="pcb.glb" as="fetch" crossorigin fetchpriority="low">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='3' width='14' height='10' rx='1.5' fill='%232fbfae'/%3E%3Crect x='4' y='6' width='4' height='4' fill='%230d1117'/%3E%3C/svg%3E">
 <script>
 /* console-error counter for the self test, and the theme before the first paint (as in the grid demo) */
@@ -1028,7 +1029,7 @@ footer { background: var(--panel); border-top: 1px solid var(--line); padding: .
 <main>
   <model-viewer id="mv" src="pcb.glb" alt="3D model of the metering PCB with every part on its pads; @@N@@ clickable hotspots give each part's reference, value, type and rating"
     poster="poster.jpg" loading="eager" reveal="auto"
-    camera-controls touch-action="none" interaction-prompt="none" shadow-intensity="0.8" shadow-softness="0.9" exposure="1.0" environment-image="neutral" tone-mapping="aces"
+    camera-controls touch-action="none" interaction-prompt="none" shadow-intensity="0.86" shadow-softness="0.85" exposure="1.28" environment-image="studio_small_09_1k.hdr" tone-mapping="neutral"
     camera-orbit="-25deg 55deg auto" field-of-view="30deg" min-camera-orbit="auto auto 0.05m" max-camera-orbit="auto auto 0.6m">
 @@HOTSPOTS@@
   </model-viewer>

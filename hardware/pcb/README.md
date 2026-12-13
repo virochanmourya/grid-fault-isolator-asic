@@ -1,6 +1,6 @@
 # PCB: the files used to mill the board
 
-The smart-meter PCB of board A: single-sided FR4, copper on the bottom only, isolation-milled. The files in
+The smart-meter PCB of board A: single-sided bare laminate, no soldermask, copper on the bottom only, isolation-milled. The files in
 [`gerber/`](gerber/) are the ones used to mill the board.
 
 > **These files are pre-mirrored for milling from the copper side.** They show the copper as you see it with the

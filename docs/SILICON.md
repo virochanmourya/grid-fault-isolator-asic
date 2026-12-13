@@ -14,6 +14,8 @@ Built with the open-source LibreLane 3.0.17 flow on the GF180MCU PDK: 2.001 × 2
 cells, 34.1 mW (typical corner), a 3.3 V `gf180mcu_fd_io` pad ring, and the protection, radio and metering logic of
 the FPGA build with straps in place of the board switches. Pin list: [pin_table.md](../asic/gf180_chip/pin_table.md).
 
+The [LTGFI-180 package concept](PACKAGE.md) shows a QFN-40 pinout, the bonding geometry and the 3D viewer.
+
 ## Sign-off (run full16)
 
 <p align="center">

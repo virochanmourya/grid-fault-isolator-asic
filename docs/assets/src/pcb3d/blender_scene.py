@@ -11,7 +11,7 @@ joints on the copper side. Placement is the .pcb3d's (centred).
 Changed from the design files, for the renders only (the KiCad models, STEP and annotated figure keep them as they are):
 - the board, the parts and the modules get real materials, markings and drawn details (blender_look.py,
   blender_parts.py): the ceramic capacitors as dip-coated blobs on their legs, the Teensy 4.0's and the HW-122's parts,
-  the fuse holder's hinge, ridges and latch, the fuse's glass tube and wound element, printed and laser-etched markings;
+  the fuse's glass tube and wound element, printed and laser-etched markings;
 - the lead ends on the copper side are cut to 1.8 mm below the board (Q1's TO-220 legs are 8 mm long in its model).
 
 Stage: a dark studio sweep (dark, slightly rough floor; a grey gradient on the wall), a large soft key light at 45
@@ -128,6 +128,7 @@ print(f"board masks: {masks.size[0]} x {masks.size[1]} px, {ppm:.1f} px/mm, FR4 
 # ------------------------------------------------------------------ parts: materials, markings, drawn details
 refs = P.ref_map(KICAD_PCB, parts, board_xy)
 P.materials(parts, pcb, raw_hex, near)
+P.photo_colours(refs)
 solder = P.solder_material(pcb)
 print("solder joints varied:", P.vary_joints(parts, solder))
 P.ceramics(refs, pcb)
@@ -367,7 +368,7 @@ camera("CAM_relay", board_xy(31, 35, 6), 38, 31, 0.185, 85, focus=f_q1, depth_mm
 teensy = part("Module_Teensy40_block")[0]
 tcen = bbox_centre(teensy)
 f_t = focus_empty("FOCUS_Teensy", teensy, Vector((tcen.x, tcen.y, (11.0 + 1.6 + 0.8) * MM)))   # its board's top
-camera("CAM_teensy", board_xy(79, 70, 6), -38, 22, 0.25, 85, focus=f_t, depth_mm=18)
+camera("CAM_teensy", board_xy(79, 70, 6), -38, 46, 0.25, 85, focus=f_t, depth_mm=18)
 # the radio: the docked Ra-02 in focus, the jumper leads in the ESP32 dock behind it
 can = next(o for o in bpy.data.objects if o.name == "Ra-02 can A")
 cc_ = bbox_centre(can)

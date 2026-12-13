@@ -19,7 +19,7 @@ Licence: the PCB design files in [pcb/](pcb/README.md) are under CERN-OHL-P v2 (
 
 ## The board
 
-- **Size and build:** 130.0 × 100.0 mm (from the outline Gerber), single-sided FR4 with the copper on the bottom,
+- **Size and build:** 130.0 × 100.0 mm (from the outline Gerber), single-sided bare laminate, no soldermask, with the copper on the bottom,
   through-hole parts only, no vias.
 - **Milling:** isolation-milled on a Roland SRM-20: a 0.2 mm engraving bit cuts a groove around each net; every hole
   was drilled with the 0.8 mm bit first and the larger holes opened up afterwards (hole sizes in
@@ -46,7 +46,7 @@ netlist values; every drawing and list shows the fitted values (the drawing gene
 | C_VFILT1 (voltage-channel filter) | 22 nF | **20 nF** | builder's as-built record (10 Dec 2026) |
 | R_GPD1 (Q1 gate pull-down) | 10 kΩ | **1 kΩ** | builder's as-built record (10 Dec 2026) |
 | C_LORA1, R_LORA_RX1 | 10 µF, 220 Ω | **not fitted** | the 12 Nov 2026 placement drawing (PCB project files, not in this repository) (grey = not fitted) |
-| Relay K1 | SRD-05VDC-SL-C footprint | a LeOne SC5SDC (5 V DC coil) in that footprint | builder's as-built record; [BOARD_A_PINMAP.md lines 112-113](../docs/BOARD_A_PINMAP.md) |
+| Relay K1 | SRD-05VDC-SL-C footprint | a leOne SC5-S-DC5V (5 V DC coil) in that footprint | builder's as-built record; [BOARD_A_PINMAP.md lines 112-113](../docs/BOARD_A_PINMAP.md) |
 | Fuse holder F2 | Keystone 4628 | T2.5 A time-lag fuse (5x20 mm) in a 6.3 A / 250 V-rated **BLX-A** holder, fitted in the 4628 footprint (size mismatch) | builder's as-built record (10 Dec 2026) |
 | Wires W1, W2 | – | two insulated wires on the copper side close the only two gaps in the copper (+3V3_TNSY, +3V3_RF) | the board's assembly notes; checked against the copper by [make_assembly.py](../docs/assets/src/make_assembly.py) |
 | ESP32 dock and LoRa sockets | ESP32 bridges the radio | **no ESP32**: the RTL drives the Ra-02 directly. The Ra-02 stays docked in the LoRa sockets; six jumper leads from board A's Pmod JB plug into the ESP32 dock, whose tracks run to the radio ([wiring map](wiring/basys_pcb_map_light.png)) | [README, design evolution](../README.md#how-it-works); [FPGA_GUIDE.md section 6.1](../docs/FPGA_GUIDE.md#61-radios) |
@@ -108,7 +108,7 @@ are kept in this repository).
 | 1N5819 Schottky diode (onsemi, 1N5817-1N5819 series) | https://www.onsemi.com/products/discrete-power-modules/schottky-diodes-schottky-rectifiers/1n5819 |
 | Basys 3 (Digilent) | link to add |
 | 282837-2 screw terminal (TE Connectivity) | link to add |
-| Relay K1 (LeOne SC5SDC, 5 V DC coil) | https://5.imimg.com/data5/SELLER/Doc/2026/1/578342789/JL/KV/OV/258597000/leone-sc5-s-sugar-cube-relay.pdf (LeOne SC5-S datasheet, uploaded by a seller) |
+| Relay K1 (leOne SC5-S-DC5V, 5 V DC coil) | https://5.imimg.com/data5/SELLER/Doc/2026/1/578342789/JL/KV/OV/258597000/leone-sc5-s-sugar-cube-relay.pdf (LeOne SC5-S datasheet, uploaded by a seller) |
 | 3.3 V module (HW-122, AMS1117-3.3) | https://ekostra.com/product/ams1117-3-3v-power-module-board-hw-122/ (seller's product page) |
 | BLX-A 5×20 mm fuse holder (Selittel) | https://en.selittel.com/products/cartridge-fuses-holder/blx-a |
 

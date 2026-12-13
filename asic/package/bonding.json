@@ -1,0 +1,1102 @@
+{
+  "chip": "LTGFI-180",
+  "status": "Concept package: chip signed off, not fabricated",
+  "gds": "asic/gf180_chip/signoff/full16/final/gds/lora_pole_chip.gds.gz",
+  "coordinates": "mm, centred die and package, top view, +x east, +y north",
+  "dimensions": {
+    "reference": "https://www.ti.com/cn/lit/ml/qfnd047r/qfnd047r.pdf",
+    "body_mm": 6.0,
+    "pitch_mm": 0.5,
+    "lead_width_mm": 0.22,
+    "lead_length_mm": 0.35,
+    "ep_mm": 4.15,
+    "ep_net": "GND (VSS substrate)",
+    "die_mm": 2.001,
+    "pad_opening_um": 60,
+    "pad_layer": "37/0",
+    "pad_inset_um": 58,
+    "ep_landing_from_die_edge_mm": 0.25
+  },
+  "ring_breaks_without_openings": [
+    "u_pad_brk5_a",
+    "u_pad_brk5_b"
+  ],
+  "bond_pads_per_side": {
+    "S": 11,
+    "W": 9,
+    "E": 8,
+    "N": 8
+  },
+  "thresholds": {
+    "length_mm": 2.5,
+    "angle_deg": 45
+  },
+  "terminal_centre_baseline": {
+    "lead_length_mm": 0.4,
+    "flags": [
+      {
+        "pad_instance": "u_pad_pole_id0",
+        "side": "S",
+        "signal": "pole_id[0]",
+        "pin": 11,
+        "start_mm": [
+          -0.548,
+          -0.9425
+        ],
+        "end_mm": [
+          -2.25,
+          -2.6
+        ],
+        "length_mm": 2.375733623536107,
+        "angle_deg": 45.75889658738646,
+        "flags": [
+          "angle > 45°"
+        ]
+      }
+    ]
+  },
+  "terminals": [
+    {
+      "pin": 1,
+      "side": "W",
+      "offset_mm": -2.25,
+      "lead_tip_mm": [
+        -2.65,
+        2.25
+      ],
+      "pad_instance": null
+    },
+    {
+      "pin": 2,
+      "side": "W",
+      "offset_mm": -1.75,
+      "lead_tip_mm": [
+        -2.65,
+        1.75
+      ],
+      "pad_instance": "u_pad_trip_led"
+    },
+    {
+      "pin": 3,
+      "side": "W",
+      "offset_mm": -1.25,
+      "lead_tip_mm": [
+        -2.65,
+        1.25
+      ],
+      "pad_instance": "u_pad_uart_tx"
+    },
+    {
+      "pin": 4,
+      "side": "W",
+      "offset_mm": -0.75,
+      "lead_tip_mm": [
+        -2.65,
+        0.75
+      ],
+      "pad_instance": "u_pad_uart_rx"
+    },
+    {
+      "pin": 5,
+      "side": "W",
+      "offset_mm": -0.25,
+      "lead_tip_mm": [
+        -2.65,
+        0.25
+      ],
+      "pad_instance": "u_pad_teensy_rx"
+    },
+    {
+      "pin": 6,
+      "side": "W",
+      "offset_mm": 0.25,
+      "lead_tip_mm": [
+        -2.65,
+        -0.25
+      ],
+      "pad_instance": "u_pad_rearm_btn_n"
+    },
+    {
+      "pin": 7,
+      "side": "W",
+      "offset_mm": 0.75,
+      "lead_tip_mm": [
+        -2.65,
+        -0.75
+      ],
+      "pad_instance": "u_pad_rst_n"
+    },
+    {
+      "pin": 8,
+      "side": "W",
+      "offset_mm": 1.25,
+      "lead_tip_mm": [
+        -2.65,
+        -1.25
+      ],
+      "pad_instance": "u_pad_clk"
+    },
+    {
+      "pin": 9,
+      "side": "W",
+      "offset_mm": 1.75,
+      "lead_tip_mm": [
+        -2.65,
+        -1.75
+      ],
+      "pad_instance": "u_pad_dvdd_w"
+    },
+    {
+      "pin": 10,
+      "side": "W",
+      "offset_mm": 2.25,
+      "lead_tip_mm": [
+        -2.65,
+        -2.25
+      ],
+      "pad_instance": null
+    },
+    {
+      "pin": 11,
+      "side": "S",
+      "offset_mm": -2.25,
+      "lead_tip_mm": [
+        -2.25,
+        -2.65
+      ],
+      "pad_instance": "u_pad_pole_id0"
+    },
+    {
+      "pin": 12,
+      "side": "S",
+      "offset_mm": -1.75,
+      "lead_tip_mm": [
+        -1.75,
+        -2.65
+      ],
+      "pad_instance": "u_pad_vpp"
+    },
+    {
+      "pin": 13,
+      "side": "S",
+      "offset_mm": -1.25,
+      "lead_tip_mm": [
+        -1.25,
+        -2.65
+      ],
+      "pad_instance": "u_pad_dvdd_vpp"
+    },
+    {
+      "pin": 14,
+      "side": "S",
+      "offset_mm": -0.75,
+      "lead_tip_mm": [
+        -0.75,
+        -2.65
+      ],
+      "pad_instance": "u_pad_pole_id1"
+    },
+    {
+      "pin": 15,
+      "side": "S",
+      "offset_mm": -0.25,
+      "lead_tip_mm": [
+        -0.25,
+        -2.65
+      ],
+      "pad_instance": "u_pad_pole_id2"
+    },
+    {
+      "pin": 16,
+      "side": "S",
+      "offset_mm": 0.25,
+      "lead_tip_mm": [
+        0.25,
+        -2.65
+      ],
+      "pad_instance": "u_pad_pole_id3"
+    },
+    {
+      "pin": 17,
+      "side": "S",
+      "offset_mm": 0.75,
+      "lead_tip_mm": [
+        0.75,
+        -2.65
+      ],
+      "pad_instance": "u_pad_dvdd_s"
+    },
+    {
+      "pin": 18,
+      "side": "S",
+      "offset_mm": 1.25,
+      "lead_tip_mm": [
+        1.25,
+        -2.65
+      ],
+      "pad_instance": "u_pad_pole_id4"
+    },
+    {
+      "pin": 19,
+      "side": "S",
+      "offset_mm": 1.75,
+      "lead_tip_mm": [
+        1.75,
+        -2.65
+      ],
+      "pad_instance": "u_pad_pole_id5"
+    },
+    {
+      "pin": 20,
+      "side": "S",
+      "offset_mm": 2.25,
+      "lead_tip_mm": [
+        2.25,
+        -2.65
+      ],
+      "pad_instance": null
+    },
+    {
+      "pin": 21,
+      "side": "E",
+      "offset_mm": -2.25,
+      "lead_tip_mm": [
+        2.65,
+        -2.25
+      ],
+      "pad_instance": null
+    },
+    {
+      "pin": 22,
+      "side": "E",
+      "offset_mm": -1.75,
+      "lead_tip_mm": [
+        2.65,
+        -1.75
+      ],
+      "pad_instance": "u_pad_dvdd_e"
+    },
+    {
+      "pin": 23,
+      "side": "E",
+      "offset_mm": -1.25,
+      "lead_tip_mm": [
+        2.65,
+        -1.25
+      ],
+      "pad_instance": "u_pad_pole_id6"
+    },
+    {
+      "pin": 24,
+      "side": "E",
+      "offset_mm": -0.75,
+      "lead_tip_mm": [
+        2.65,
+        -0.75
+      ],
+      "pad_instance": "u_pad_pole_id7"
+    },
+    {
+      "pin": 25,
+      "side": "E",
+      "offset_mm": -0.25,
+      "lead_tip_mm": [
+        2.65,
+        -0.25
+      ],
+      "pad_instance": "u_pad_eol"
+    },
+    {
+      "pin": 26,
+      "side": "E",
+      "offset_mm": 0.25,
+      "lead_tip_mm": [
+        2.65,
+        0.25
+      ],
+      "pad_instance": "u_pad_chan0"
+    },
+    {
+      "pin": 27,
+      "side": "E",
+      "offset_mm": 0.75,
+      "lead_tip_mm": [
+        2.65,
+        0.75
+      ],
+      "pad_instance": "u_pad_chan1"
+    },
+    {
+      "pin": 28,
+      "side": "E",
+      "offset_mm": 1.25,
+      "lead_tip_mm": [
+        2.65,
+        1.25
+      ],
+      "pad_instance": "u_pad_relay_en"
+    },
+    {
+      "pin": 29,
+      "side": "E",
+      "offset_mm": 1.75,
+      "lead_tip_mm": [
+        2.65,
+        1.75
+      ],
+      "pad_instance": null
+    },
+    {
+      "pin": 30,
+      "side": "E",
+      "offset_mm": 2.25,
+      "lead_tip_mm": [
+        2.65,
+        2.25
+      ],
+      "pad_instance": null
+    },
+    {
+      "pin": 31,
+      "side": "N",
+      "offset_mm": -2.25,
+      "lead_tip_mm": [
+        2.25,
+        2.65
+      ],
+      "pad_instance": null
+    },
+    {
+      "pin": 32,
+      "side": "N",
+      "offset_mm": -1.75,
+      "lead_tip_mm": [
+        1.75,
+        2.65
+      ],
+      "pad_instance": null
+    },
+    {
+      "pin": 33,
+      "side": "N",
+      "offset_mm": -1.25,
+      "lead_tip_mm": [
+        1.25,
+        2.65
+      ],
+      "pad_instance": "u_pad_sx_dio0"
+    },
+    {
+      "pin": 34,
+      "side": "N",
+      "offset_mm": -0.75,
+      "lead_tip_mm": [
+        0.75,
+        2.65
+      ],
+      "pad_instance": "u_pad_sx_nreset"
+    },
+    {
+      "pin": 35,
+      "side": "N",
+      "offset_mm": -0.25,
+      "lead_tip_mm": [
+        0.25,
+        2.65
+      ],
+      "pad_instance": "u_pad_sx_miso"
+    },
+    {
+      "pin": 36,
+      "side": "N",
+      "offset_mm": 0.25,
+      "lead_tip_mm": [
+        -0.25,
+        2.65
+      ],
+      "pad_instance": "u_pad_sx_mosi"
+    },
+    {
+      "pin": 37,
+      "side": "N",
+      "offset_mm": 0.75,
+      "lead_tip_mm": [
+        -0.75,
+        2.65
+      ],
+      "pad_instance": "u_pad_sx_sck"
+    },
+    {
+      "pin": 38,
+      "side": "N",
+      "offset_mm": 1.25,
+      "lead_tip_mm": [
+        -1.25,
+        2.65
+      ],
+      "pad_instance": "u_pad_sx_nss"
+    },
+    {
+      "pin": 39,
+      "side": "N",
+      "offset_mm": 1.75,
+      "lead_tip_mm": [
+        -1.75,
+        2.65
+      ],
+      "pad_instance": "u_pad_dvdd_n"
+    },
+    {
+      "pin": 40,
+      "side": "N",
+      "offset_mm": 2.25,
+      "lead_tip_mm": [
+        -2.25,
+        2.65
+      ],
+      "pad_instance": null
+    }
+  ],
+  "wires": [
+    {
+      "pad_instance": "u_pad_pole_id0",
+      "side": "S",
+      "signal": "pole_id[0]",
+      "pin": 11,
+      "start_mm": [
+        -0.548,
+        -0.9425
+      ],
+      "end_mm": [
+        -2.25,
+        -2.65
+      ],
+      "length_mm": 2.4108837072741602,
+      "angle_deg": 44.907573980355096,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_vpp",
+      "side": "S",
+      "signal": "VPP = programming supply (5 V ASSUMED)",
+      "pin": 12,
+      "start_mm": [
+        -0.309,
+        -0.9425
+      ],
+      "end_mm": [
+        -1.75,
+        -2.65
+      ],
+      "length_mm": 2.2342867430121855,
+      "angle_deg": 40.16181819637007,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_dvdd_vpp",
+      "side": "S",
+      "signal": "DVDD5 = programming supply (5 V ASSUMED)",
+      "pin": 13,
+      "start_mm": [
+        -0.206,
+        -0.9425
+      ],
+      "end_mm": [
+        -1.25,
+        -2.65
+      ],
+      "length_mm": 2.001372591498145,
+      "angle_deg": 31.442458148915296,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_pole_id1",
+      "side": "S",
+      "signal": "pole_id[1]",
+      "pin": 14,
+      "start_mm": [
+        -0.07,
+        -0.9425
+      ],
+      "end_mm": [
+        -0.75,
+        -2.65
+      ],
+      "length_mm": 1.837921720313463,
+      "angle_deg": 21.714575837986082,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_pole_id2",
+      "side": "S",
+      "signal": "pole_id[2]",
+      "pin": 15,
+      "start_mm": [
+        0.033,
+        -0.9425
+      ],
+      "end_mm": [
+        -0.25,
+        -2.65
+      ],
+      "length_mm": 1.7307932429958237,
+      "angle_deg": 9.410621053234552,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_pole_id3",
+      "side": "S",
+      "signal": "pole_id[3]",
+      "pin": 16,
+      "start_mm": [
+        0.136,
+        -0.9425
+      ],
+      "end_mm": [
+        0.25,
+        -2.65
+      ],
+      "length_mm": 1.7113013323199395,
+      "angle_deg": 3.819642612586345,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_dvdd_s",
+      "side": "S",
+      "signal": "DVDD = VDD 3.3 V",
+      "pin": 17,
+      "start_mm": [
+        0.239,
+        -0.9425
+      ],
+      "end_mm": [
+        0.75,
+        -2.65
+      ],
+      "length_mm": 1.7823235536792974,
+      "angle_deg": 16.660755565883953,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_pole_id4",
+      "side": "S",
+      "signal": "pole_id[4]",
+      "pin": 18,
+      "start_mm": [
+        0.342,
+        -0.9425
+      ],
+      "end_mm": [
+        1.25,
+        -2.65
+      ],
+      "length_mm": 1.9339131960871458,
+      "angle_deg": 28.002776654963544,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_pole_id5",
+      "side": "S",
+      "signal": "pole_id[5]",
+      "pin": 19,
+      "start_mm": [
+        0.445,
+        -0.9425
+      ],
+      "end_mm": [
+        1.75,
+        -2.65
+      ],
+      "length_mm": 2.1490884695609904,
+      "angle_deg": 37.389784587569245,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_trip_led",
+      "side": "W",
+      "signal": "trip_led",
+      "pin": 2,
+      "start_mm": [
+        -0.9425,
+        0.393
+      ],
+      "end_mm": [
+        -2.65,
+        1.75
+      ],
+      "length_mm": 2.1810559942376537,
+      "angle_deg": 38.47518893112743,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_uart_tx",
+      "side": "W",
+      "signal": "uart_tx",
+      "pin": 3,
+      "start_mm": [
+        -0.9425,
+        0.262
+      ],
+      "end_mm": [
+        -2.65,
+        1.25
+      ],
+      "length_mm": 1.9727392757280422,
+      "angle_deg": 30.054692294782388,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_uart_rx",
+      "side": "W",
+      "signal": "uart_rx",
+      "pin": 4,
+      "start_mm": [
+        -0.9425,
+        0.131
+      ],
+      "end_mm": [
+        -2.65,
+        0.75
+      ],
+      "length_mm": 1.8162371128242039,
+      "angle_deg": 19.926507468420237,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_teensy_rx",
+      "side": "W",
+      "signal": "teensy_rx",
+      "pin": 5,
+      "start_mm": [
+        -0.9425,
+        0.0
+      ],
+      "end_mm": [
+        -2.65,
+        0.25
+      ],
+      "length_mm": 1.7257045662569246,
+      "angle_deg": 8.329656608049444,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_rearm_btn_n",
+      "side": "W",
+      "signal": "rearm_btn_n",
+      "pin": 6,
+      "start_mm": [
+        -0.9425,
+        -0.131
+      ],
+      "end_mm": [
+        -2.65,
+        -0.25
+      ],
+      "length_mm": 1.7116416827128276,
+      "angle_deg": 3.986641901325731,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_rst_n",
+      "side": "W",
+      "signal": "rst_n",
+      "pin": 7,
+      "start_mm": [
+        -0.9425,
+        -0.262
+      ],
+      "end_mm": [
+        -2.65,
+        -0.75
+      ],
+      "length_mm": 1.7758660563229427,
+      "angle_deg": 15.949827643151174,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_clk",
+      "side": "W",
+      "signal": "clk",
+      "pin": 8,
+      "start_mm": [
+        -0.9425,
+        -0.393
+      ],
+      "end_mm": [
+        -2.65,
+        -1.25
+      ],
+      "length_mm": 1.9104986914415827,
+      "angle_deg": 26.652228676947043,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_dvdd_w",
+      "side": "W",
+      "signal": "DVDD = VDD 3.3 V",
+      "pin": 9,
+      "start_mm": [
+        -0.9425,
+        -0.524
+      ],
+      "end_mm": [
+        -2.65,
+        -1.75
+      ],
+      "length_mm": 2.1020542928288033,
+      "angle_deg": 35.67867914915557,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_dvdd_e",
+      "side": "E",
+      "signal": "DVDD = VDD 3.3 V",
+      "pin": 22,
+      "start_mm": [
+        0.9425,
+        -0.511
+      ],
+      "end_mm": [
+        2.65,
+        -1.75
+      ],
+      "length_mm": 2.109662828510755,
+      "angle_deg": 35.96547411960365,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_pole_id6",
+      "side": "E",
+      "signal": "pole_id[6]",
+      "pin": 23,
+      "start_mm": [
+        0.9425,
+        -0.365
+      ],
+      "end_mm": [
+        2.65,
+        -1.25
+      ],
+      "length_mm": 1.9232215810977162,
+      "angle_deg": 27.397780031748418,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_pole_id7",
+      "side": "E",
+      "signal": "pole_id[7]",
+      "pin": 24,
+      "start_mm": [
+        0.9425,
+        -0.219
+      ],
+      "end_mm": [
+        2.65,
+        -0.75
+      ],
+      "length_mm": 1.7881602976243487,
+      "angle_deg": 17.274699420896802,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_eol",
+      "side": "E",
+      "signal": "eol",
+      "pin": 25,
+      "start_mm": [
+        0.9425,
+        -0.073
+      ],
+      "end_mm": [
+        2.65,
+        -0.25
+      ],
+      "length_mm": 1.7166494254797628,
+      "angle_deg": 5.918161567451647,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_chan0",
+      "side": "E",
+      "signal": "chan[0]",
+      "pin": 26,
+      "start_mm": [
+        0.9425,
+        0.073
+      ],
+      "end_mm": [
+        2.65,
+        0.25
+      ],
+      "length_mm": 1.7166494254797628,
+      "angle_deg": 5.918161567451647,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_chan1",
+      "side": "E",
+      "signal": "chan[1]",
+      "pin": 27,
+      "start_mm": [
+        0.9425,
+        0.219
+      ],
+      "end_mm": [
+        2.65,
+        0.75
+      ],
+      "length_mm": 1.7881602976243487,
+      "angle_deg": 17.274699420896802,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_relay_en",
+      "side": "E",
+      "signal": "relay_en",
+      "pin": 28,
+      "start_mm": [
+        0.9425,
+        0.365
+      ],
+      "end_mm": [
+        2.65,
+        1.25
+      ],
+      "length_mm": 1.9232215810977162,
+      "angle_deg": 27.397780031748418,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_sx_dio0",
+      "side": "N",
+      "signal": "sx_dio0",
+      "pin": 33,
+      "start_mm": [
+        0.365,
+        0.9425
+      ],
+      "end_mm": [
+        1.25,
+        2.65
+      ],
+      "length_mm": 1.9232215810977162,
+      "angle_deg": 27.397780031748418,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_sx_nreset",
+      "side": "N",
+      "signal": "sx_nreset",
+      "pin": 34,
+      "start_mm": [
+        0.219,
+        0.9425
+      ],
+      "end_mm": [
+        0.75,
+        2.65
+      ],
+      "length_mm": 1.7881602976243487,
+      "angle_deg": 17.274699420896802,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_sx_miso",
+      "side": "N",
+      "signal": "sx_miso",
+      "pin": 35,
+      "start_mm": [
+        0.073,
+        0.9425
+      ],
+      "end_mm": [
+        0.25,
+        2.65
+      ],
+      "length_mm": 1.7166494254797628,
+      "angle_deg": 5.918161567451647,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_sx_mosi",
+      "side": "N",
+      "signal": "sx_mosi",
+      "pin": 36,
+      "start_mm": [
+        -0.073,
+        0.9425
+      ],
+      "end_mm": [
+        -0.25,
+        2.65
+      ],
+      "length_mm": 1.7166494254797628,
+      "angle_deg": 5.918161567451647,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_sx_sck",
+      "side": "N",
+      "signal": "sx_sck",
+      "pin": 37,
+      "start_mm": [
+        -0.219,
+        0.9425
+      ],
+      "end_mm": [
+        -0.75,
+        2.65
+      ],
+      "length_mm": 1.7881602976243487,
+      "angle_deg": 17.274699420896802,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_sx_nss",
+      "side": "N",
+      "signal": "sx_nss",
+      "pin": 38,
+      "start_mm": [
+        -0.365,
+        0.9425
+      ],
+      "end_mm": [
+        -1.25,
+        2.65
+      ],
+      "length_mm": 1.9232215810977162,
+      "angle_deg": 27.397780031748418,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_dvdd_n",
+      "side": "N",
+      "signal": "DVDD = VDD 3.3 V",
+      "pin": 39,
+      "start_mm": [
+        -0.511,
+        0.9425
+      ],
+      "end_mm": [
+        -1.75,
+        2.65
+      ],
+      "length_mm": 2.109662828510755,
+      "angle_deg": 35.96547411960365,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_dvss_vpp",
+      "side": "S",
+      "signal": "DVSS = VSS 0 V (VPP section)",
+      "pin": "EP",
+      "start_mm": [
+        -0.412,
+        -0.9425
+      ],
+      "end_mm": [
+        -0.612,
+        -1.2505
+      ],
+      "length_mm": 0.36723834222477364,
+      "angle_deg": 32.9977051012163,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_dvss_s",
+      "side": "S",
+      "signal": "DVSS = VSS 0 V",
+      "pin": "EP",
+      "start_mm": [
+        0.548,
+        -0.9425
+      ],
+      "end_mm": [
+        0.748,
+        -1.2505
+      ],
+      "length_mm": 0.36723834222477364,
+      "angle_deg": 32.99770510121629,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_dvss_w",
+      "side": "W",
+      "signal": "DVSS = VSS 0 V",
+      "pin": "EP",
+      "start_mm": [
+        -0.9425,
+        0.524
+      ],
+      "end_mm": [
+        -1.2505,
+        0.724
+      ],
+      "length_mm": 0.36723834222477364,
+      "angle_deg": 32.99770510121629,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_dvss_e",
+      "side": "E",
+      "signal": "DVSS = VSS 0 V",
+      "pin": "EP",
+      "start_mm": [
+        0.9425,
+        0.511
+      ],
+      "end_mm": [
+        1.2505,
+        0.711
+      ],
+      "length_mm": 0.36723834222477364,
+      "angle_deg": 32.99770510121629,
+      "flags": []
+    },
+    {
+      "pad_instance": "u_pad_dvss_n",
+      "side": "N",
+      "signal": "DVSS = VSS 0 V",
+      "pin": "EP",
+      "start_mm": [
+        0.511,
+        0.9425
+      ],
+      "end_mm": [
+        0.711,
+        1.2505
+      ],
+      "length_mm": 0.36723834222477364,
+      "angle_deg": 32.99770510121629,
+      "flags": []
+    }
+  ],
+  "summary": {
+    "max_length_mm": 2.4108837072741602,
+    "max_angle_deg": 44.907573980355096,
+    "flagged": [],
+    "sides": {
+      "S": {
+        "max_length_mm": 2.4108837072741602,
+        "max_angle_deg": 44.907573980355096,
+        "flagged": []
+      },
+      "W": {
+        "max_length_mm": 2.1810559942376537,
+        "max_angle_deg": 38.47518893112743,
+        "flagged": []
+      },
+      "E": {
+        "max_length_mm": 2.109662828510755,
+        "max_angle_deg": 35.96547411960365,
+        "flagged": []
+      },
+      "N": {
+        "max_length_mm": 2.109662828510755,
+        "max_angle_deg": 35.96547411960365,
+        "flagged": []
+      }
+    }
+  },
+  "min_projected_centreline_spacing_mm": 0.032916321161557814
+}

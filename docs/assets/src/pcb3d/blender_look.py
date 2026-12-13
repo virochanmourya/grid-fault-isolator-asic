@@ -18,8 +18,7 @@ from mathutils import Matrix, Vector
 MM = 0.001
 
 # ------------------------------------------------------------------ colours (sRGB hex)
-FR4_CHOICES = {"A": "#A8B16A", "B": "#B0B773", "C": "#B8BE7C"}      # the three candidates (preview)
-FR4_DEFAULT = FR4_CHOICES["A"]                                       # chosen
+FR4_DEFAULT = "#ad643d"          # parts-side laminate colour under the studio lights
 FR4_MILLED = "#d6d3b4"          # FR4 at the bottom of a milled groove: cut glass fibre, whitish and rough
 COPPER = "#c26b3a"              # bare copper, clean (the copper close-up's material)
 TIN = "#c3c6c9"                 # tin-lead solder and tinned lead ends, satin
@@ -36,15 +35,14 @@ def lin4(h):
 
 
 def font_path(bold=True, mono=False):
-    cands = (["/usr/share/fonts/dejavu-sans-mono-fonts/DejaVuSansMono-Bold.ttf"] if mono else []) + [
-        "/usr/share/fonts/dejavu-sans-fonts/DejaVuSansCondensed-Bold.ttf" if bold else
-        "/usr/share/fonts/dejavu-sans-fonts/DejaVuSansCondensed.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf" if bold else
-        "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf"]
-    for c in cands:
-        if os.path.exists(c):
-            return c
-    raise SystemExit("DejaVu Sans Condensed not found (fonts-dejavu)")
+    family = "DejaVuSansMono" if mono else "DejaVuSansCondensed"
+    folder = "dejavu-sans-mono-fonts" if mono else "dejavu-sans-fonts"
+    filename = family + ("-Bold" if bold else "") + ".ttf"
+    for directory in (f"/usr/share/fonts/{folder}", "/usr/share/fonts/truetype/dejavu"):
+        path = os.path.join(directory, filename)
+        if os.path.exists(path):
+            return path
+    raise SystemExit(f"{filename} not found")
 
 
 # ------------------------------------------------------------------ node helpers
@@ -216,10 +214,12 @@ def surface(name, col, metal=0.0, rough=0.45, bevel=0.0, var=0.06, scratches=0.0
 _TMP = tempfile.mkdtemp(prefix="pcb_look_")
 
 
-def text_image(name, w_mm, h_mm, lines, ppm=90, fg=(235, 235, 235), bg=None, blur=0.55, etched=False, draw=None):
+def text_image(name, w_mm, h_mm, lines, ppm=90, fg=(235, 235, 235), bg=None, blur=0.55, etched=False, draw=None,
+               *, mono=False, side_margin=0):
     """An RGBA texture of w_mm x h_mm with lines of text, centred: lines = [(text, cap height mm, bold), ...] or
     [(text, cap height mm, bold, dy_mm)]. fg: the ink (alpha = coverage). draw(img, ppm): extra drawing.
-    etched: laser marking: a slightly uneven grey, no hard alpha edge."""
+    etched: laser marking: a slightly uneven grey, no hard alpha edge.
+    Overwide lines fit horizontally within side_margin (mm) without reducing their cap height."""
     from PIL import Image, ImageDraw, ImageFilter, ImageFont
     W, H = max(8, round(w_mm * ppm)), max(8, round(h_mm * ppm))
     ink = Image.new("L", (W, H), 0)
@@ -227,16 +227,25 @@ def text_image(name, w_mm, h_mm, lines, ppm=90, fg=(235, 235, 235), bg=None, blu
     blocks = []
     for ln in lines:
         text, cap, bold = ln[:3]
-        f = ImageFont.truetype(font_path(bold), max(6, round(cap * ppm / 0.73)))     # DejaVu caps ~0.73 em
+        f = ImageFont.truetype(font_path(bold, mono), max(6, round(cap * ppm / 0.73)))  # DejaVu caps ~0.73 em
         bb = d.textbbox((0, 0), text, font=f)
         blocks.append((text, f, bb, cap))
     gap = 0.38
     total = sum(c for *_, c in blocks) + gap * sum(c for *_, c in blocks[1:])
     y = (h_mm - total) / 2
+    max_width = W - 2 * round(side_margin * ppm)
     for text, f, bb, cap in blocks:
-        tw = bb[2] - bb[0]
         asc = f.getbbox("H")
-        d.text(((W - tw) / 2 - bb[0], y * ppm - asc[1]), text, font=f, fill=255)
+        left, top, right, bottom = bb
+        width = right - left
+        baseline = y * ppm - asc[1]
+        if width > max_width:
+            line = Image.new("L", (width, bottom - top))
+            ImageDraw.Draw(line).text((-left, -top), text, font=f, fill=255)
+            line = line.resize((max_width, line.height), Image.Resampling.LANCZOS)
+            ink.paste(line, ((W - max_width) // 2, round(baseline + top)))
+        else:
+            d.text(((W - width) / 2 - left, baseline), text, font=f, fill=255)
         y += cap * (1 + gap)
     if draw:
         draw(ink, ppm)
@@ -510,7 +519,7 @@ def board_material(pcb, masks, fr4_hex):
     darkc.inputs["Saturation"].default_value, darkc.inputs["Value"].default_value = 1.15, 0.88
     st = n.new("ShaderNodeValue")
     st.name = st.label = "See-through strength"
-    st.outputs[0].default_value = float(os.environ.get("PCB_SEE_THROUGH_K", "0.12"))
+    st.outputs[0].default_value = float(os.environ.get("PCB_SEE_THROUGH_K", "0.07"))
     net_col = n.mix(n.math("MULTIPLY", netb, n.math("MULTIPLY", st.outputs[0], 1.0 / 0.12)), groove_col,
                     darkc.outputs["Color"])                                # on top of the groove look
     mode = n.new("ShaderNodeValue")

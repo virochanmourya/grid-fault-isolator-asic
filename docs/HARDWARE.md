@@ -10,6 +10,8 @@ Two Basys 3 boards, each with an SX1278 (Ra-02) module, run the same RTL. Board 
 voltage divider, Teensy front end, relay driving a 12 V lamp load), with its Ra-02 docked on the PCB and linked to the
 FPGA by jumper leads; board B is the downstream pole, its Ra-02 wired straight to its Pmod JA.
 
+`J_ADC_IN1` is a test header that exposes the V-sense and the two current-sense voltages for calibrating the gains with probe leads.
+
 <!-- PHOTO: two-board bench setup (both Basys 3 boards, Ra-02 modules, load board with the lamp) -->
 
 ## The load board

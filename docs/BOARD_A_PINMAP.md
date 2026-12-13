@@ -110,7 +110,7 @@ cannot latch. This is checked in demo_tb case D3.
 **c) Relay: 5 pins, the NC contact is not routed**
 
 - **Part in the PCB files:** the footprint is SRD-05VDC-SL-C (K1), with 5 pins: A1, A2, COM, NO, NC (PRT, CHP, NET).
-  - "LeOne SC5SDC" is not named in any PCB, layout or schematic file. The fitted SC5SDC sits in this footprint.
+  - The fitted relay is marked `leOne SC5-S-DC5V` and uses this footprint.
 - **NC pin:** K1.NC is in no net, so it is not routed anywhere (NET, PT p.5 "NC net –").
 - **Other pins:**
   - COM = L_FUSED (fuse output);

@@ -63,12 +63,13 @@ WIRES = [("W1", ("J_TNSY_R2", "3"), ("D_CIB1", "2")), ("W2", ("HW_122_R1", "1"),
 
 # As built: overrides the netlist value of every part the board was built differently from (the builder's as-built
 # record, 10 Dec 2026, in hardware/README.md "As built"). value() reads this first, so a netlist value cannot come back.
+RELAY_NAME = "leOne SC5-S-DC5V"
 AS_BUILT = {                    # ref: (fitted, netlist)
     "R_VDIV1": ("150k", "180k"),
     "C_VFILT1": ("20 nF", "22 nF"),
     "C_BIAS4": ("470 µF", "10 µF"),
     "R_GPD1": ("1k", "10k"),
-    "K1": ("LeOne SC5SDC, 5 V DC coil", "SRD-05VDC-SL-C"),
+    "K1": (f"{RELAY_NAME}, 5 V DC coil", "SRD-05VDC-SL-C"),
     "C_LORA1": ("not fitted", "10 µF"),
     "R_LORA_RX1": ("not fitted", "220"),
     "F2": ("BLX-A", "Keystone 4628"),           # BLX-A holder in the 4628 footprint (size mismatch)
@@ -566,14 +567,14 @@ def board_svg(c, lab=LAB):
         elif k.startswith("C_"): two_pin(ref, "C")
         elif "282837" in k: terminal(ref)
         elif ref.startswith(("J_", "JP_", "HW_")): header(ref, ghost=ref in UNUSED)
-    # relay K1 (SRD-05VDC-SL-C footprint, LeOne SC5SDC fitted); coil pins A1/A2 from the copper (A2 = Q1 drain)
+    # Relay K1 uses the SRD-05VDC-SL-C footprint. The copper routes coil pin A2 to the Q1 drain.
     outline(*around(["K1"], 2.7, 1.75), c["body_s"], dash=False, fill=c["body"], w=sw)
     for pin, (dx, dy, a) in {"NO": (0, -1.9, "middle"), "NC": (0, 3.0, "middle"), "A2": (0, -1.9, "middle"),
                              "A1": (0, 3.0, "middle"), "COM": (0, -1.9, "middle")}.items():
         x, y = pad("K1", pin)
         s.append(T(x + dx, y + dy, pin, lab, c["text"], 700, a))
     s.append(T(17.0, 46.6, "K1 relay", lab * 1.25, c["text"], 700, "middle"))
-    s.append(T(17.0, 48.7, "LeOne SC5SDC", lab, c["text"], 500, "middle"))
+    s.append(T(17.0, 48.7, RELAY_NAME, lab * 0.88, c["text"], 500, "middle"))
     s.append(T(17.0, 50.5, "5 V DC coil", lab, c["text"], 500, "middle"))
     s.append(T(17.0, 52.4, "fits one way only", lab * 0.9, c["muted"], 500, "middle"))
     # fuse F2
