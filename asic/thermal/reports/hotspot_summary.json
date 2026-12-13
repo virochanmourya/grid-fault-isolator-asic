@@ -1,0 +1,28 @@
+{
+  "ambient_K": 343.15,
+  "power_W": 0.03365198895,
+  "theta_JA_K_per_W": 29.4,
+  "s_spreader_m": 0.00415,
+  "t_spreader_m": 0.00016,
+  "s_sink_m": 0.012,
+  "t_sink_m": 0.0016,
+  "r_convec_K_per_W": 16.299018,
+  "target_mean_rise_K": 0.98936847513,
+  "hotspot_mean_rise_K": 0.9893664472961632,
+  "difference_percent": -0.0002049624470379458,
+  "grid_rows": 256,
+  "grid_cols": 256,
+  "mean_die_K": 344.13936644729614,
+  "peak_die_K": 344.217394,
+  "minimum_die_K": 344.090703,
+  "peak_to_minimum_K": 0.1266909999999939,
+  "max_gradient_K_per_mm": 0.23162803574722754,
+  "peak_cell_count": 1,
+  "peak_blocks": [
+    "core_r16_c18"
+  ],
+  "peak_marker_um": [
+    1082.572265625,
+    1004.408203125
+  ]
+}

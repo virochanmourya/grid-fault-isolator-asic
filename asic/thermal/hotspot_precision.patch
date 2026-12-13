@@ -1,0 +1,13 @@
+diff --git a/temperature_grid.c b/temperature_grid.c
+index e06e738..b3ab17a 100644
+--- a/temperature_grid.c
++++ b/temperature_grid.c
+@@ -1284,7 +1284,7 @@ void dump_steady_temp_grid (grid_model_t *model, char *file)
+     fprintf(fp, "Layer %d:\n", n);
+     for(i=0; i < model->rows; i++){
+       for(j=0; j < model->cols; j++){
+-          fprintf(fp, "%d\t%.2f\n", i*model->cols+j,
++          fprintf(fp, "%d\t%.6f\n", i*model->cols+j,
+                   model->last_steady->cuboid[n][i][j]);
+       }
+     }

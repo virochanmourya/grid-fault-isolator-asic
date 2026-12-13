@@ -1,0 +1,40 @@
+{
+  "corner": "nom_ff_n40C_3v60",
+  "def_dbu_per_um": 2000,
+  "die_area_mm2": 4.004001,
+  "block_area_mm2": 4.004001,
+  "die_bounds_um": [
+    0.0,
+    0.0,
+    2001.0,
+    2001.0
+  ],
+  "core_row_bounds_um": [
+    442.4,
+    442.96,
+    1558.48,
+    1556.24
+  ],
+  "vpp_bounds_um": [
+    518.0,
+    0.0,
+    865.0,
+    376.0
+  ],
+  "efuse_bounds_um": [
+    565.5,
+    442.0,
+    1338.44,
+    503.99
+  ],
+  "base_core_grid": [
+    32,
+    32
+  ],
+  "powered_layer_blocks": 1018,
+  "placed_instances": 71860,
+  "raw_instance_sum_W": 0.03365214047596504,
+  "applied_scale": 0.9999954972859706,
+  "trace_total_W": 0.03365198895,
+  "io_cells_W": 0.00014526159975348675
+}

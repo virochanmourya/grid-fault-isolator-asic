@@ -224,7 +224,9 @@ check, with a few accepted waivers listed in [docs/SILICON.md](docs/SILICON.md#a
 | Clock frequency | 20 MHz |
 | Worst setup / hold slack | +5.181 ns / +0.149 ns, timing met in 9 / 9 corners |
 | Clock skew (typical corner) | 0.669 ns (rising edges), 0.753 ns (falling edges) |
-| Total power (typical corner) | 27.85 mW |
+| Power, default activity (typical) | 27.85 mW |
+| Power, simulated activity (typical) | [27.89 mW](docs/THERMAL.md#activity-annotated-power) |
+| Junction temperature (estimate, 70 °C ambient) | [70.99 °C, ff power bound](docs/THERMAL.md#junction-temperature-estimate) |
 | Worst IR drop (typical corner, vectorless) | 0.20 mV on VDD, 0.33 mV on VSS |
 | DRC / LVS / antenna / XOR | 0 / clean / 0 / 0, with the [documented waivers](docs/SILICON.md#accepted-waivers) |
 

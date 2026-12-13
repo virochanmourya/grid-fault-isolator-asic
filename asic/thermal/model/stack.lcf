@@ -1,0 +1,20 @@
+# Layer number, lateral conduction, power, heat capacity (J/m^3/K),
+# resistivity (m K/W), thickness (m), floorplan. One field per line.
+# The solver's upward heat path represents the actual path toward the PCB.
+# Layer 0: full16 silicon. Thickness and effective properties are assumed.
+0
+Y
+Y
+1.63e6
+0.00769230769230769
+0.000200
+full16.flp
+
+# Layer 1: die attach. Thickness is the concept value. Properties are assumed.
+1
+Y
+N
+1.80e6
+0.666666666666667
+0.000020
+attach.flp

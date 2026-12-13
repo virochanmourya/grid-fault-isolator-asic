@@ -14,10 +14,11 @@ not yet verified. How to re-run the flow: [REPRODUCE.md](REPRODUCE.md#asic-part-
 ## The chip
 
 Built with the open-source LibreLane 3.0.17 flow on the GF180MCU PDK: 2.001 × 2.001 mm, 20 MHz, 34 875 standard
-cells, 34.1 mW (typical corner), a 3.3 V `gf180mcu_fd_io` pad ring, and the protection, radio and metering logic of
-the FPGA build with straps in place of the board switches. Pin list: [pin_table.md](../asic/gf180_chip/pin_table.md).
+cells, 27.85 mW at the typical corner with default activity, and a 3.3 V `gf180mcu_fd_io` pad ring. It uses the
+protection, radio and metering logic of the FPGA build with straps in place of the board switches. Pin list: [pin_table.md](../asic/gf180_chip/pin_table.md).
 
 The [LTGFI-180 package concept](PACKAGE.md) shows a QFN-40 pinout, the bonding geometry and the 3D viewer.
+The [thermal analysis](THERMAL.md) covers activity-annotated power, the package junction estimate and the die temperature map.
 
 ## Sign-off (run full16)
 
