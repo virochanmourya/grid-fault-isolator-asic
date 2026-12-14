@@ -520,7 +520,7 @@ gave the same numbers except KLayout main, see below):
 | LVS | unique | unique; vpp_PAD top-level port, DVDD5 its own net (section pads + 24 fillers) |
 | Antenna / route DRC | 0 / 0 | 0 / 0 |
 | IR drop worst VDD / VSS (nom_tt, vectorless) | 0.30 / 0.15 mV | 0.20 / 0.33 mV |
-| Standard cells / power (nom_tt) | 33 783 / 32.1 mW | 34 875 / 34.1 mW |
+| Standard cells / power, worst corner max_ff (typical nom_tt) | 33 783 / 32.1 mW (26.2 mW) | 34 875 / 34.1 mW (27.85 mW) |
 | KLayout main / density / antenna | 377 CUP.3 (waiver) / 0 / 0 | 464 CUP.3 + 348 efuse OFFGRID (waivers) / 0 / 0 (full15: + 2 M1.2b) |
 | Flow peak memory (container) | 1.9 GiB | 2.7 GiB (full16; full15 2.0, full14 2.7) |
 
