@@ -239,6 +239,24 @@ See [every PD stage with its numbers, problems and fixes](sim/results/gf180_chip
   </picture>
 </p>
 
+**How hot does it get?** I replayed a 27.35 ms gate-level simulation of the signed-off chip through OpenSTA to get
+power from real switching activity (27.89 mW, typical corner), then modelled the die and package in HotSpot. Inside a
+sun-heated pole box at 70 °C, the junction settles at about 71 °C, far below the 125 °C corner that timing was closed
+at, and the whole die varies by only 0.13 K. About 47 % of the power goes to the clock network, so clock gating is
+the next optimisation.
+
+<p align="center">
+  <a href="docs/THERMAL.md">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/chip_thermal_map.png">
+      <img src="docs/assets/chip_thermal_map_light.png" alt="Calculated die temperature at 70 °C ambient: peak 71.067 °C near the centre of the digital core, minimum 70.941 °C, a 0.127 K spread; click for the full thermal analysis" width="92%">
+    </picture>
+  </a>
+  <br><sub>Calculated die temperature at 70 °C ambient (estimate from a package proxy; chip not fabricated). Click the map for the full thermal analysis.</sub>
+</p>
+
+<p align="center"><b><a href="docs/THERMAL.md">Thermal analysis →</a></b> method, inputs and results · model files and scripts: <a href="asic/thermal/">asic/thermal/</a></p>
+
 **A built-in ID for every chip.** Every pole needs its own address. The chip carries a bank of 24 eFuses, tiny links
 that are blown once and stay blown, holding that ID. The ID is read at every reset and can be written only through
 a deliberate command sequence on the serial port. Blowing a fuse needs 5 V, so the chip has a separate, isolated 5 V
