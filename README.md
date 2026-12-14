@@ -356,6 +356,10 @@ All documents: [docs/README.md](docs/README.md).
 
 **Virochana N Mourya** · [LinkedIn](https://www.linkedin.com/in/virochanmourya)
 
+## Acknowledgements
+
+Thanks to the people who helped with this project:
+
 ## Licence
 
 Apache-2.0, see [LICENSE](LICENSE). The PCB design files in [hardware/pcb/](hardware/pcb/README.md) are under
