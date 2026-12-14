@@ -359,6 +359,7 @@ All documents: [docs/README.md](docs/README.md).
 ## Acknowledgements
 
 Thanks to the people who helped with this project:
+- [**Vineeth H M**](https://www.linkedin.com/in/vineeth-h-m-041754366/), for his help with the hardware
 
 ## Licence
 
