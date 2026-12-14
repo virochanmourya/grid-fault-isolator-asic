@@ -23,7 +23,7 @@ The pinout is shown from the top. Pin 1 is at the upper end of the west edge, an
 
 ## Bonding geometry
 
-The table gives the longest and steepest projected bonds by die side. Length is the straight top-view span from the die pad centre to the lead tip or the EP landing. Angle is measured from the outward pad normal. The screening limits are 2.5 mm and 45°. [All 36 wire lengths and angles](../asic/package/pinout.md#wire-geometry)
+The table gives the longest and steepest projected bonds by die side. Length is the straight top-view span from the die pad centre to the lead tip or the EP landing. Angle is measured from the outward pad normal. The projected-length design target is 2.5 mm. The EUROPRACTICE standard-service angle limit is under 45°. [All 36 wire lengths and angles](../asic/package/pinout.md#wire-geometry)
 
 | Die side | Lead bonds | EP down-bonds | Max span (mm) | Max angle | Screening flags |
 |---|---:|---:|---:|---:|---|
@@ -32,7 +32,7 @@ The table gives the longest and steepest projected bonds by die side. Length is 
 | East | 7 | 1 | 2.110 | 35.97° | 0 |
 | North | 7 | 1 | 2.110 | 35.97° | 0 |
 
-**South is at the angle limit.** The pin 11 bond from `pole_id[0]` reaches 44.91° with 0.35 mm terminals, leaving 0.09° to the screening limit. The same assignment reaches 45.76° with the 0.40 mm reference terminal and exceeds the limit. Both use the terminal inner-edge centre as the landing proxy. The 2D check leaves assembly tolerance, loop shape and wire sweep for vendor review. [Stage 1 baseline and geometry](../asic/package/bonding.json)
+**The south angle passes with 0.09° of nominal margin.** The pin 11 bond from `pole_id[0]` reaches 44.91° with 0.35 mm terminals, leaving 0.09° to the screening limit. The same assignment reaches 45.76° with the 0.40 mm reference terminal and exceeds the limit. Both use the terminal inner-edge centre as the landing proxy. The 2D check leaves assembly tolerance, loop shape and wire sweep for vendor review. [Stage 1 baseline and geometry](../asic/package/bonding.json)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../asic/package/bonding_dark.svg">
@@ -50,6 +50,18 @@ The [interactive viewer](https://virochanmourya.github.io/grid-fault-isolator-as
 | Hero with LTGFI-180 marking and pin-1 dot | ![LTGFI-180 QFN-40 concept package with the modelled top marking and pin-1 dot](assets/chip_package_hero.png) |
 | Bottom with tinned leads and 4.15 mm EP | ![LTGFI-180 QFN-40 concept package underside with its leads and exposed pad](assets/chip_package_bottom.png) |
 | Cutaway with the GDS die, 31 lead bonds and five EP down-bonds | ![LTGFI-180 cutaway showing the die, lead bonds and exposed-pad down-bonds](assets/chip_package_cutaway.png) |
+
+## Verification
+
+The concept passes the selected EUROPRACTICE 2024 standard-service checks for 25 µm Au wire. The signed-off die geometry and netlist agree with the 36 bond assignments. The 3D model has a minimum wire clearance of 56.6 µm across all 630 pairs and no projected centreline crossings. The TI RHA0040B outline comparison passes, and the VPP wire's calculated drop is 2.29 mV at 20 mA. [Verification report and checker](../asic/package/reports/package_check.md)
+
+Pin 11 is marginal at 44.9075° from the outward pad normal. The 60 × 60 µm opening passes EUROPRACTICE and Integra's published examples, and is 10 µm below Alter's minimum per axis for 25 µm wire. A 20 µm Au process is a dimensional option for a stricter assembly house. [Bonding-rule limits and margins](../asic/package/reports/package_check.md#bonding-rules)
+
+### Not verified
+
+- Wire sweep and mould flow during encapsulation
+- The assembly house's design rules, capillary access and approval of the five EP stitch sites on the shared paddle
+- Extracted package parasitics and thermal cycling
 
 ## What a real build would change
 
