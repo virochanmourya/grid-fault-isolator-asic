@@ -48,7 +48,10 @@ the parts and their values; the annotated one is the parts/values figure of the 
 lid is open, as in its model, so the fuse shows.
 
 <p align="center">
-  <a href="../../docs/assets/pcb_3d_annotated_kicad.png"><img src="../../docs/assets/pcb_3d_annotated_kicad.png" alt="Assembly reference: KiCad 3D render of the metering PCB from the parts side with a callout for every part, colour-coded by type, each with its reference and fitted value" width="80%"></a>
+  <a href="../../docs/assets/pcb_3d_annotated_kicad.png"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/pcb_3d_annotated_kicad.png">
+    <img src="../../docs/assets/pcb_3d_annotated_kicad_light.png" alt="Assembly reference: KiCad 3D render of the metering PCB from the parts side with a callout for every part, colour-coded by type, each with its reference and fitted value" width="80%">
+  </picture></a>
 </p>
 
 Also: [top view with silkscreen labels](../../docs/assets/pcb_3d_top_kicad.png).
@@ -80,6 +83,8 @@ Also: [top view with silkscreen labels](../../docs/assets/pcb_3d_top_kicad.png).
   - the colour bands, read back from the rendered pixels, match each resistor's fitted value;
   - an overlay of the 3D top view on the parts-side drawing.
 - `render` makes the KiCad figures (`pcb_3d_annotated_kicad.png`, `pcb_3d_top_kicad.png`).
+- `annotate-light [render_dir]` makes the light annotation using `top_raw.png` and `top_map.json` from
+  an existing `render` run (read from the script's build folder; pass `render_dir` to use another one).
 
 **2. Blender.** `python3 docs/assets/src/make_pcb3d_blender.py all`, with:
 

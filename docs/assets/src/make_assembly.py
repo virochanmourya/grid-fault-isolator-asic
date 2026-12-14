@@ -1,10 +1,11 @@
 """Assembly and wiring drawing of the metering PCB, seen from the PARTS side, with the off-board connections.
 
     python3 docs/assets/src/make_assembly.py      (run from the repository root; needs rsvg-convert, Pillow and Inter)
+    python3 docs/assets/src/make_assembly.py thumbnail-light   (crop the existing light screen PNG)
 
 Writes, in hardware/wiring/:
   assembly_parts_side_dark.png, assembly_parts_side_light.png   screen version (README / WIRING.md), 2.5x
-  assembly_parts_side_thumb.png                                 small framed copy for the README link
+  assembly_parts_side_thumb.png, assembly_parts_side_thumb_light.png   framed thumbnails for the README link
   assembly_parts_side_print.pdf                                 A4 landscape, the board exactly 130 x 100 mm at 100 %
 and hardware/pcb/parts_placement.png (the board alone, as built, parts side). SVG sources go to docs/assets/src/svg/. Then shrink the PNGs:
     python3 docs/assets/src/optimize_png.py hardware/wiring/assembly_parts_side_*.png
@@ -826,17 +827,26 @@ def leader(p, box, route, gutter, step, c, w):
 LAST = {}
 
 
-def thumbnail(png, out, zoom=2.5, width=720):
-    """The board part of the dark sheet, framed (rounded #6e7681 border) so one image works on GitHub light and dark."""
+def thumbnail(png, out, zoom=2.5, width=720, *, theme="dark"):
+    """Crop the assembly sheet to the board and add a rounded frame."""
     o, m = LAST, 36
     box = [round(v * zoom) for v in (o["OX"] - m, o["OY"] - m, o["OX"] + BW * o["S"] + m, o["OY"] + BH * o["S"] + m)]
-    im = Image.open(png).convert("RGB").crop(box)
+    im = Image.open(png).convert("RGBA").convert("RGB").crop(box)
     im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
     frame = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(frame)
     mask = Image.new("L", im.size, 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, im.width - 1, im.height - 1], 14, fill=255)
     frame.paste(im, (0, 0), mask)
-    d.rounded_rectangle([0, 0, im.width - 1, im.height - 1], 14, outline="#6e7681", width=2)
+    border = "#6e7681" if theme == "dark" else THEMES[theme]["border"]
+    d.rounded_rectangle([0, 0, im.width - 1, im.height - 1], 14, outline=border, width=2)
     frame.save(out, optimize=True)
+
+
+def screen_thumbnail(theme):
+    png = os.path.join(OUT, f"assembly_parts_side_{theme}.png")
+    suffix = "_light" if theme == "light" else ""
+    out = os.path.join(OUT, f"assembly_parts_side_thumb{suffix}.png")
+    thumbnail(png, out, theme=theme)
+    print("wrote", out)
 
 
 def sheet(theme, layout):
@@ -957,8 +967,7 @@ def main():
         p = os.path.join(SVG, f"assembly_parts_side_{theme}.svg"); open(p, "w").write(src)
         png = os.path.join(OUT, f"assembly_parts_side_{theme}.png")
         subprocess.run(["rsvg-convert", "-z", "2.5", "-o", png, p], check=True); print("wrote", png)
-        if theme == "dark":
-            thumbnail(png, os.path.join(OUT, "assembly_parts_side_thumb.png")); print("wrote the thumbnail")
+        screen_thumbnail(theme)
     src = sheet("light", "print"); check_stale(src, "print")
     p = os.path.join(SVG, "assembly_parts_side_print.svg"); open(p, "w").write(src)
     pdf = os.path.join(OUT, "assembly_parts_side_print.pdf")
@@ -976,4 +985,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["thumbnail-light"]:
+        sheet("light", "screen")
+        screen_thumbnail("light")
+    else:
+        main()

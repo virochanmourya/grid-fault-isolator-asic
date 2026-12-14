@@ -4,6 +4,7 @@ pad positions from the drill and copper files, part-to-pad map (data/pcb_pins.cs
 
     python3 docs/assets/src/make_pcb3d.py build       board + STEP / STL                (needs the KiCad 10 Flatpak)
     python3 docs/assets/src/make_pcb3d.py render      stills (top view, annotated)
+    python3 docs/assets/src/make_pcb3d.py annotate-light [render_dir]   light annotation from a cached top view
     python3 docs/assets/src/make_pcb3d.py viewer      docs/pcb3d/index.html (the GLB is made by make_pcb3d_blender.py)
     python3 docs/assets/src/make_pcb3d.py check       overlay on the parts-side drawing, bands, labels, collisions
     python3 docs/assets/src/make_pcb3d.py all
@@ -82,6 +83,17 @@ LEGEND = [  # type key, legend text, colour (dark theme)
     ("connector", "Connector", "#c9d1d9"),
 ]
 TYPE_COL = {k: c for k, _, c in LEGEND}
+LIGHT_TYPE_COL = {
+    "electrolytic": "#285baa",
+    "ceramic": "#8a5a00",
+    "resistor": "#7742a8",
+    "diode": "#a33370",
+    "fuse": "#b42329",
+    "relay": "#a8460c",
+    "mosfet": "#246b36",
+    "module": "#007267",
+    "connector": "#59636e",
+}
 TYPE_NAME = {k: t for k, t, _ in LEGEND}
 
 
@@ -601,6 +613,18 @@ def top_render():
     return im, (b[0], b[1], (sx + sy) / 2)
 
 
+def cached_top_render(directory):
+    """Load the raw view and its board coordinate map from an earlier render."""
+    try:
+        with Image.open(os.path.join(directory, "top_raw.png")) as raw:
+            image = raw.convert("RGBA")
+        with open(os.path.join(directory, "top_map.json")) as coordinates:
+            ox, oy, scale = json.load(coordinates)
+    except FileNotFoundError as error:
+        sys.exit(f"Missing cached top-view input: {error.filename}. Provide the original render directory.")
+    return image, (ox, oy, scale)
+
+
 def stills():
     im, (ox, oy, s) = top_render()
     pad = 30
@@ -646,9 +670,12 @@ def callout_text(ref):
     return f"{ref}  {value(ref)}"
 
 
-def annotate(top=None, name="pcb_3d_annotated_kicad.png"):
+def annotate(top=None, name=None, *, theme="dark"):
     """Annotated hero: the top view with a callout for every part, colour-coded by type, and a legend. Each part's
     callout goes to the nearest side of the board that still has room (columns left / right, rows above / below)."""
+    palette = style.THEMES[theme]
+    type_col = LIGHT_TYPE_COL if theme == "light" else TYPE_COL
+    bg = hexrgb(palette.bg)
     if TEENSY_C is None: footprint_specs(gerber_copper()[1])
     im, (ox, oy, s) = top if top else top_render()
     pad = 24
@@ -664,7 +691,7 @@ def annotate(top=None, name="pcb_3d_annotated_kicad.png"):
     row_bot = by + board.height + 70
     col_lo, col_hi = row_top + lh + 6, row_bot - 6          # columns between the rows: no leader crosses a row
     H = row_bot + lh + 200
-    c = Image.new("RGBA", (CARD_W, H), hexrgb(style.BG) + (255,))
+    c = Image.new("RGBA", (CARD_W, H), bg + (255,))
     c.alpha_composite(board, (bx, by))
     d = ImageDraw.Draw(c)
     mm2px = lambda x, y: (bx + (pad + x * s) * k, by + (pad + y * s) * k)
@@ -701,7 +728,7 @@ def annotate(top=None, name="pcb_3d_annotated_kicad.png"):
         return pos
 
     def put(r, x0, y0):
-        col = hexrgb(TYPE_COL[kind(r)])
+        col = hexrgb(type_col[kind(r)])
         d.ellipse([x0 + 2, y0 + lh / 2 - 6, x0 + 14, y0 + lh / 2 + 6], fill=col)
         d.text((x0 + 22, y0 + 5), callout_text(r), font=f, fill=col)
         boxes.append((r, (x0, y0 + 3, x0 + width[r], y0 + lh - 3)))
@@ -711,7 +738,7 @@ def annotate(top=None, name="pcb_3d_annotated_kicad.png"):
         leaders.append((r, seg))
         d.line(seg, fill=col + (235,), width=2, joint="curve")
         px, py = seg[-1]
-        d.ellipse([px - 5, py - 5, px + 5, py + 5], fill=col, outline=hexrgb(style.BG), width=2)
+        d.ellipse([px - 5, py - 5, px + 5, py + 5], fill=col, outline=bg, width=2)
 
     for sd in ("L", "R"):
         rs = sorted([r for r in refs if side[r] == sd], key=lambda r: pts[r][1])
@@ -732,19 +759,19 @@ def annotate(top=None, name="pcb_3d_annotated_kicad.png"):
             ey, gy = (y + lh - 2, by - 14) if sd == "T" else (y + 2, by + board.height + 14)
             lead(r, [(cx, ey), (cx, gy), pts[r]], col)
 
-    d.text((MARGIN, 30), "Metering PCB (board A): every part, colour-coded by type", font=font(600, 40), fill=hexrgb(style.TEXT))
+    d.text((MARGIN, 30), "Metering PCB (board A): every part, colour-coded by type", font=font(600, 40), fill=hexrgb(palette.text))
     d.text((MARGIN, 92), "Reference and fitted value of every part (61 from the netlist, 3 docked modules); "
-           "not-fitted positions are empty pads", font=font(400, 24), fill=hexrgb(style.MUTED))
+           "not-fitted positions are empty pads", font=font(400, 24), fill=hexrgb(palette.muted))
     lx, ly = MARGIN, row_bot + lh + 40
-    for key, text, colr in LEGEND:
+    for key, text, _ in LEGEND:
         w = d.textlength(text, font=f) + 44
         if lx + w > CARD_W - MARGIN: lx, ly = MARGIN, ly + 38
-        d.rounded_rectangle([lx, ly + 4, lx + 22, ly + 26], 5, fill=hexrgb(colr))
-        d.text((lx + 30, ly + 3), text, font=f, fill=hexrgb(style.TEXT)); lx += w + 24
+        d.rounded_rectangle([lx, ly + 4, lx + 22, ly + 26], 5, fill=hexrgb(type_col[key]))
+        d.text((lx + 30, ly + 3), text, font=f, fill=hexrgb(palette.text)); lx += w + 24
     d.text((MARGIN, ly + 50), "Not visible from the top: wires W1 (J_TNSY_R2 pin 3 to D_CIB1 pin 2) and W2 (HW_122_R1 pin 1 "
-           "to the empty C_LORA1 pin 1 hole), on the copper side.", font=font(400, 21), fill=hexrgb(style.MUTED))
+           "to the empty C_LORA1 pin 1 hole), on the copper side.", font=font(400, 21), fill=hexrgb(palette.muted))
     fl = font(500, 24)
-    d.text((CARD_W - MARGIN - d.textlength(LABEL, font=fl), H - 50), LABEL, font=fl, fill=hexrgb(style.MUTED))
+    d.text((CARD_W - MARGIN - d.textlength(LABEL, font=fl), H - 50), LABEL, font=fl, fill=hexrgb(palette.muted))
     # checks: no two callouts overlap, no leader runs through another callout, every part labelled once, no stale text
     probs = []
     for i, (ra, a_) in enumerate(boxes):
@@ -763,6 +790,10 @@ def annotate(top=None, name="pcb_3d_annotated_kicad.png"):
     for t in [callout_text(r) for r in refs]:
         for pat in A.STALE:
             if re.search(pat, t): probs.append(f"stale text in a callout: {t!r}")
+    if theme == "light":
+        d.rounded_rectangle((0, 0, CARD_W - 1, H - 1), 22, outline=hexrgb(palette.border))
+    if name is None:
+        name = style.themed_path("pcb_3d_annotated_kicad.png", theme).name
     out = os.path.join(ASSETS, name)
     c.save(out); style.round_corners(out); shrink(out)
     n = {sd: sum(1 for r in refs if side[r] == sd) for sd in "LRTB"}
@@ -1313,6 +1344,11 @@ def silk_check():
 
 if __name__ == "__main__":
     steps = sys.argv[1:] or ["all"]
+    if steps[0] == "annotate-light":
+        if len(steps) > 2:
+            sys.exit("Usage: make_pcb3d.py annotate-light [render_dir]")
+        top = cached_top_render(steps[1] if len(steps) == 2 else BUILD)
+        sys.exit(bool(annotate(top, theme="light")))
     for s in steps:
         if s in ("build", "all"): build()
         if s in ("render", "all"): stills()

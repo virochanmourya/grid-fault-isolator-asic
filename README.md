@@ -160,7 +160,10 @@ to the Ra-02.
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pcb_copper.png">
     <img src="docs/assets/pcb_copper_light.png" alt="Copper side of the smart-meter PCB as milled, viewed from below, 130 by 100 millimetres, rendered from the lab Gerber files" width="45%">
   </picture>
-  <a href="docs/assets/pcb_3d_annotated_kicad.png"><img src="docs/assets/pcb_3d_annotated_kicad.png" alt="Assembly reference: KiCad 3D render of the metering PCB from the parts side with a callout for every part, colour-coded by type (electrolytic and ceramic capacitors, resistors, diodes, fuse, relay, MOSFET, modules, connectors), each with its reference and fitted value" width="53%"></a>
+  <a href="docs/assets/pcb_3d_annotated_kicad.png"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pcb_3d_annotated_kicad.png">
+    <img src="docs/assets/pcb_3d_annotated_kicad_light.png" alt="Assembly reference: KiCad 3D render of the metering PCB from the parts side with a callout for every part, colour-coded by type (electrolytic and ceramic capacitors, resistors, diodes, fuse, relay, MOSFET, modules, connectors), each with its reference and fitted value" width="53%">
+  </picture></a>
   <br><sub>Left: the copper side as milled. Right: assembly reference, every part with its fitted value (KiCad 3D render from the design files; click for full size).</sub>
 </p>
 
@@ -174,7 +177,10 @@ to the Ra-02.
 </p>
 
 <p align="center">
-  <a href="hardware/wiring/WIRING.md"><img src="hardware/wiring/assembly_parts_side_thumb.png" alt="Assembly and wiring drawing of the metering PCB, parts side: every part in place with its reference and as-built value; opens the step-by-step wiring guide" width="380"></a>
+  <a href="hardware/wiring/WIRING.md"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="hardware/wiring/assembly_parts_side_thumb.png">
+    <img src="hardware/wiring/assembly_parts_side_thumb_light.png" alt="Assembly and wiring drawing of the metering PCB, parts side: every part in place with its reference and as-built value; opens the step-by-step wiring guide" width="380">
+  </picture></a>
 </p>
 
 **Build and wire it yourself:** [assembly and wiring drawing](hardware/wiring/WIRING.md) · [component list](hardware/bom.md) · [Gerbers](hardware/pcb/)
