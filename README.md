@@ -28,6 +28,9 @@ crew searches for the fault pole by pole. Here, a small node on each pole measur
 radio within 36 ms which one should cut the power, and only the two poles at the fault open: the line stays on up
 to the fault instead of going dark from the transformer.
 
+**It is also an energy meter.** The same node measures power and energy, detects when someone bypasses the meter to steal
+power, and cuts the supply.
+
 The node is written in SystemVerilog, tested on two FPGA boards with a real metering PCB, and signed off as a
 GF180MCU chip.
 
