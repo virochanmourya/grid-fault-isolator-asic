@@ -136,8 +136,8 @@ over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp
 </p>
 
 <p align="center">
-  <img src="docs/assets/pcb_photo_as_built.jpg" alt="Parts-side photo of board A with its brown laminate, white relay, open glass fuse holder, and jumper leads beside the empty module sockets" width="60%">
-  <br><sub>Board A as built: unedited phone photo, colour-corrected only. The Teensy and the radio are unplugged; the jumper leads run to the FPGA board.</sub>
+  <img src="docs/assets/pcb_photos.jpg" alt="Three photos of board A as built: the whole board from above with the Teensy 4.0 and the Ra-02 radio docked; a close-up of the relay, fuse holder and screw terminal; a close-up of the docked Teensy and Ra-02" width="92%">
+  <br><sub>Board A as built (photos, background darkened). Top: the whole board with the Teensy and the radio docked. Bottom: the relay and fuse; the Teensy 4.0 and the Ra-02 LoRa radio.</sub>
 </p>
 
 **Why there's an empty ESP32 dock.** The PCB was designed and milled for a version that used an ESP32 to run the radio.
