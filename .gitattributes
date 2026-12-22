@@ -1,0 +1,2 @@
+# SPICE netlists: GitHub reads .sp as SourcePawn, so leave them out of the language bar
+*.sp linguist-detectable=false
