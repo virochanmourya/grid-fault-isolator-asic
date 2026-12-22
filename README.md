@@ -131,28 +131,13 @@ over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp
 <!-- PHOTO: load board with lamp -->
 
 <p align="center">
-  <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"><img src="docs/assets/readme/pcb_3d_hero_3d_link.png" alt="Studio render of board A with brown-orange laminate, white relay K1, the exposed glass fuse and docked modules. Click to open the interactive 3D model." width="92%"></a>
-  <br><sub>Metering PCB for board A: 3D render matched to the as-built board. Click to rotate the 3D model.</sub>
-</p>
-
-<p align="center">
   <img src="docs/assets/pcb_photos.jpg" alt="Three photos of board A as built: the whole board from above with the Teensy 4.0 and the Ra-02 radio docked; a close-up of the relay, fuse holder and screw terminal; a close-up of the docked Teensy and Ra-02" width="92%">
   <br><sub>Board A as built (photos, background darkened). Top: the whole board with the Teensy and the radio docked. Bottom: the relay and fuse; the Teensy 4.0 and the Ra-02 LoRa radio.</sub>
 </p>
 
-**Why there's an empty ESP32 dock.** The PCB was designed and milled for a version that used an ESP32 to run the radio.
-Moving the radio into the RTL came later and took the processor out of the protection path. Instead of milling a new
-board, the dock was reused: six jumper leads from the FPGA plug into it, and its tracks carry SPI, reset and DIO0
-to the Ra-02.
-
 <p align="center">
-  <img src="docs/assets/pcb_3d_relay_driver.png" alt="3D close-up of the relay driver: the IRLZ44N MOSFET Q1 in focus with relay K1 (its markings on top) and the open fuse holder with its glass fuse behind, the flyback diode D_FLY1 and the gate resistors R_G1 and R_GPD1, the rest of the board softly out of focus" width="49%">
-  <img src="docs/assets/pcb_3d_teensy_adc.png" alt="3D close-up of the docked Teensy 4.0 with white pin labels, marked chips and the micro-USB port, beside the ADC input header, clamp diodes, filter resistors and capacitors" width="49%">
-  <br><sub>Close-ups (3D renders from the design files): the relay driver, and the Teensy 4.0 with the ADC inputs.</sub>
-</p>
-
-<p align="center">
-  <img src="docs/assets/pcb_3d_turntable.gif" alt="The metering PCB model turning once around, 3D render from the design files" width="60%">
+  <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"><img src="docs/assets/pcb_3d_turntable.gif" alt="The metering PCB model turning once around, 3D render from the design files. Click to open the interactive 3D model." width="60%"></a>
+  <br><a href="https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"><b>Rotate the board in 3D →</b></a> (tap a part for its value, type and rating) · 3D files and close-ups: <a href="hardware/3d/">hardware/3d/</a> (KiCad project, Blender scene, STEP, GLB, STL)
 </p>
 
 <p align="center">
@@ -167,7 +152,10 @@ to the Ra-02.
   <br><sub>Left: the copper side as milled. Right: assembly reference, every part with its fitted value (KiCad 3D render from the design files; click for full size).</sub>
 </p>
 
-<p align="center"><a href="https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"><b>Rotate the board in 3D →</b></a> (tap a part for its value, type and rating) · 3D files: <a href="hardware/3d/">hardware/3d/</a> (KiCad project, Blender scene, STEP, GLB, STL)</p>
+**Why there's an empty ESP32 dock.** The PCB was designed and milled for a version that used an ESP32 to run the radio.
+Moving the radio into the RTL came later and took the processor out of the protection path. Instead of milling a new
+board, the dock was reused: six jumper leads from the FPGA plug into it, and its tracks carry SPI, reset and DIO0
+to the Ra-02.
 
 <p align="center">
   <picture>
