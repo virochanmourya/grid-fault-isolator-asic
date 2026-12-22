@@ -18,9 +18,9 @@
 <p align="center"><b>Click a card to jump to that section</b></p>
 
 <p align="center">
-  <a href="#how-it-works"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/nav_how_it_works.png"><img src="docs/assets/readme/nav_how_it_works.webp" alt="Go to: How it works (poles, radio, 36 ms trip)" width="32%"></picture></a>
-  <a href="#physical-design-the-gf180mcu-chip"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/nav_physical_design.png"><img src="docs/assets/readme/nav_physical_design.webp" alt="Go to: Physical design (GF180 chip, RTL to GDSII)" width="32%"></picture></a>
-  <a href="#pcb-and-hardware"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/nav_pcb.png"><img src="docs/assets/readme/nav_pcb.webp" alt="Go to: PCB and hardware (board, FPGA tests, 3D view)" width="32%"></picture></a>
+  <a href="#how-it-works"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/nav_how_it_works.png"><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav_how_it_works.webp"><img src="docs/assets/readme/nav_how_it_works_light.webp" alt="Go to: How it works (poles, radio, 36 ms trip)" width="32%"></picture></a>
+  <a href="#physical-design-the-gf180mcu-chip"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/nav_physical_design.png"><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav_physical_design.webp"><img src="docs/assets/readme/nav_physical_design_light.webp" alt="Go to: Physical design (GF180 chip, RTL to GDSII)" width="32%"></picture></a>
+  <a href="#pcb-and-hardware"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/nav_pcb.png"><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/nav_pcb.webp"><img src="docs/assets/readme/nav_pcb_light.webp" alt="Go to: PCB and hardware (board, FPGA tests, 3D view)" width="32%"></picture></a>
 </p>
 
 When a wire faults on a street's power line today, the protection at the transformer cuts the whole line, and a
@@ -252,8 +252,8 @@ PCB. Power resistors switched through the real current sensors (CTs) and voltage
 over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp shows whether the relay is closed.
 
 <p align="center">
-  <img src="docs/assets/pcb_photos.jpg" alt="Three photos of board A as built: the whole board from above with the Teensy 4.0 and the Ra-02 radio docked; a close-up of the relay, fuse holder and screw terminal; a close-up of the docked Teensy and Ra-02" width="92%">
-  <br><sub>Board A as built (photos, background darkened). Top: the whole board with the Teensy and the radio docked. Bottom: the relay and fuse; the Teensy 4.0 and the Ra-02 LoRa radio.</sub>
+  <img src="docs/assets/pcb_photos.webp" alt="Three photos of board A as built: the whole board from above with the Teensy 4.0 and the Ra-02 radio docked; a close-up of the relay, fuse holder and screw terminal; a close-up of the docked Teensy and Ra-02" width="92%">
+  <br><sub>Board A as built (photos, background removed). Top: the whole board with the Teensy and the radio docked. Bottom: the relay and fuse; the Teensy 4.0 and the Ra-02 LoRa radio.</sub>
 </p>
 
 <p align="center">
