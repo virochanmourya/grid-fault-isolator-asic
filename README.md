@@ -252,8 +252,8 @@ PCB. Power resistors switched through the real current sensors (CTs) and voltage
 over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp shows whether the relay is closed.
 
 <p align="center">
-  <img src="docs/assets/pcb_photos.webp" alt="Three photos of board A as built: the whole board from above with the Teensy 4.0 and the Ra-02 radio docked; a close-up of the relay, fuse holder and screw terminal; a close-up of the docked Teensy and Ra-02" width="92%">
-  <br><sub>Board A as built (photos, background removed). Top: the whole board with the Teensy and the radio docked. Bottom: the relay and fuse; the Teensy 4.0 and the Ra-02 LoRa radio.</sub>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/pcb_photos.webp"><img src="docs/assets/pcb_photos_light.webp" alt="Three photos of board A as built: the whole board from above with the Teensy 4.0 and the Ra-02 radio docked; a close-up of the relay, fuse holder and screw terminal; a close-up of the docked Teensy and Ra-02" width="92%"></picture>
+  <br><sub>Board A as built (photos, background replaced). Top: the whole board with the Teensy and the radio docked. Bottom: the relay and fuse; the Teensy 4.0 and the Ra-02 LoRa radio.</sub>
 </p>
 
 <p align="center">
