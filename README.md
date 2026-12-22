@@ -329,53 +329,25 @@ All documents: [docs/README.md](docs/README.md).
 
 ## Limitations and next steps
 
-- **Field skew.** On the bench only board A has sensors (PCB, CTs, Teensy), so A's fault-detect signal is wired to board B to
-  stand in for B's own CTs; every protection message (BLOCK, LOCKOUT, ACK) between the poles goes over the radio.
-  Because both boards see the fault at the same instant, the detection skew is not that of a real line. Next: two independently sensing poles.
-- **Range.** The antennas were about 60 cm apart on one table; no range claim is made. Next: a line-of-sight test
-  between poles.
-- **Telemetry.** The metering data does not leave the chip (the telemetry UART is not bonded out), and the demo
-  switches are tied off.
-- **Board revision.** Drop the ESP32 dock, C_ESP1 and the FPGA-to-ESP32 UART resistors (R_JA17, R_JA18), and route
-  the radio to a Pmod header.
-- **Power supply (bench vs field).** The bench board runs from one 5 V adapter, the PCB's only supply
-  ([WIRING.md line 256](hardware/wiring/WIRING.md), [bom.md line 65](hardware/bom.md)). The relay coil rail +5V_RELAY
-  is fed through D4 from the same +5V_IN as the electronics ([WIRING.md lines 260-261](hardware/wiring/WIRING.md)),
-  so a node powers down completely with its supply. A field version needs a PCB redesign with two separate supplies.
-  Line-fed 230 V AC to 5 V DC adapters power only the relay coil, from whichever side of the contact is live (e.g.
-  one adapter on each side), so a relay fails open when both sides of its contact lose line power, and a pole can be
-  closed from the tie side during restoration. A battery/inverter backup powers only the ICs and the communication
-  module, so nodes keep messaging and hold their lockout state during a power cut. The interactive demo simulates
-  this field design (future work) together with the RTL's protection logic.
-- **Control-centre close command (future work).** A new radio command so the control centre can close non-locked
-  poles after a tie closes, restoring healthy sections one by one. Locked-out poles still need an operator to press
-  the rearm button on the PCB. Today's RTL accepts only BLOCK, LOCKOUT, ACK, EVENT and TEST
-  ([lora_frame_rx.sv line 8](rtl/lora_frame_rx.sv)). The v0.2 spec already reserved a tie-close request, TIE_REQ
-  (0x04), sent by the pole below the fault to a tie node ([lora_pkt_defs.vh lines 110, 197](rtl/include/lora_pkt_defs.vh),
-  [lora_pkt_model.py lines 260-264](model/spec_v0.2/lora_pkt_model.py)), but the RTL does not implement it. The v0.2
-  spec also defines a CMD frame (0x13) with an OP_RELAY_CLOSE opcode
-  ([lora_pkt_defs.vh lines 122, 289](rtl/include/lora_pkt_defs.vh)), the spec's slot for a remote relay close; the RTL
-  does not implement it either ([lora_frame_rx.sv line 8](rtl/lora_frame_rx.sv)).
-- **Reverse-fed sections.** Node roles are fixed: upstream = pole - 1, downstream = pole + 1
-  ([lora_pole_core.sv line 157](rtl/chip/lora_pole_core.sv), [lora_frame_rx.sv line 12](rtl/lora_frame_rx.sv)). Each
-  pole senses voltage only on its input side, before its relay ([BOARD_A_PINMAP.md line 126](docs/BOARD_A_PINMAP.md)),
-  and re-closes only after healthy voltage there ([trip_fsm.sv lines 128, 177-179](rtl/metering_core_copy/trip_fsm.sv)).
-  So when the utility back-feeds healthy sections through a tie switch, as built only the end section is restored:
-  the poles beyond it see no voltage on their input side and stay open. With the close command above, the healthy
-  sections are restored one by one up to the locked-out pole. Either way, protection on a back-fed section is not
-  correct with fixed node roles: a second fault there mis-coordinates. The BLOCK from the node nearest the fault is
-  dropped at stage F5, which accepts a BLOCK only from a downstream pole
-  ([lora_frame_rx.sv lines 12, 85, 112-113](rtl/lora_frame_rx.sv)). The wrong node trips, and its LOCKOUT goes to its
-  fixed downstream neighbour, away from the fault ([prot_fsm.sv line 277](rtl/prot_fsm.sv)). So a second fault on a
-  back-fed section is not cut where it should be: the wrong poles trip, which can include poles of the neighbouring
-  feeder (for example its end pole), and healthy customers on both feeders go dark. The interactive demo shows this
-  case and marks where the line should have been cut.
-- **Parallel sources.** After a local rearm, a far pole can auto re-close into a section that a tie still feeds,
-  which puts two transformers in parallel. The RTL has no check against this, so the utility must open the tie first.
-- **Next step for both:** direction-aware coordination (swap the upstream and downstream roles on a tie-close command,
-  or use directional overcurrent sensing), and a voltage / sync check before an auto re-close.
-- **Silicon.** Signed off, not fabricated; eFuse programming needs silicon to verify. The KLayout OFFGRID waiver needs
-  the foundry's (or a re-gridded) fuse cell before any tape-out ([docs/SILICON.md](docs/SILICON.md#accepted-waivers)).
+What the design does not do yet. Each item links to the reason and the planned fix.
+
+- [**A second fault on a back-fed line**](docs/LIMITATIONS.md#second-fault-on-a-back-fed-line) can trip the wrong poles, because each
+  node's upstream and downstream roles are fixed.
+- [**Power past the fault**](docs/LIMITATIONS.md#restoring-healthy-sections) is not restored by the nodes. It needs a utility tie switch,
+  and a remote close command that is future work.
+- [**Two transformers can end up in parallel**](docs/LIMITATIONS.md#two-sources-in-parallel) after a local rearm: there is no voltage or
+  sync check before a relay re-closes.
+- [**Only one board has sensors**](docs/LIMITATIONS.md#one-board-with-sensors), so the second board gets its fault signal by wire. All
+  protection messages still go by radio.
+- [**Radio range is untested**](docs/LIMITATIONS.md#radio-range): the antennas were about 60 cm apart on the bench.
+- [**One supply feeds everything**](docs/LIMITATIONS.md#power-supply), so a node goes down in a power cut. A field version needs battery
+  backup and a line-fed relay coil.
+- [**The chip is not fabricated**](docs/LIMITATIONS.md#not-fabricated), so eFuse programming is unverified, and one waiver must be cleared
+  before tape-out.
+- [**Metering data stays on the chip**](docs/LIMITATIONS.md#telemetry): the telemetry UART is not bonded out.
+
+**Read more →** [docs/LIMITATIONS.md](docs/LIMITATIONS.md): every limitation with its cause in the RTL or hardware, and
+the next step.
 
 ## Author
 
