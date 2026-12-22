@@ -1,5 +1,11 @@
 # LoRa Packet Spec v0.2: support files
 
+> **Design spec v0.2 (historical).** The as-built design differs: no UPS module is fitted (the bench board runs
+> from one 5 V adapter, [hardware/wiring/WIRING.md line 256](../hardware/wiring/WIRING.md)), and the RTL accepts only
+> BLOCK, LOCKOUT, ACK, EVENT and TEST ([rtl/lora_frame_rx.sv line 8](../rtl/lora_frame_rx.sv)); ISOLATED, TIE_REQ and
+> BF_REQ are spec-only. See the README's [Limitations and next steps](../README.md#limitations-and-next-steps) for the
+> field power design and the future control-centre close command.
+
 Support files for **LT Grid LoRa Node: Over-the-Air Packet Format v0.2**, the
 protocol for the RTL-only LoRa node used for pole protection and house metering. The
 full spec (header format, message types, protection state machine, timelines, NV

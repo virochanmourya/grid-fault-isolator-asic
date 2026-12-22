@@ -122,15 +122,18 @@ def street(y0, c, smart):
 
 
 def concept(c):
-    W, H = 920, 472
+    W, H = 920, 490
     body = text(32, 44, "Today: one fault, whole line dark", c, 19, 650)
     body += street(48, c, smart=False)
     body += f'<line x1="32" y1="224" x2="888" y2="224" stroke="{c["border"]}" stroke-width="1"/>'
     body += text(32, 262, "With smart poles: only the two poles at the fault open", c, 19, 650)
     body += street(266, c, smart=True)
-    # the hardware isolates; re-feeding the spans past the fault from a 2nd supply is the system-level vision (demo)
-    body += text(32, 450, "Spans past the fault re-fed from the 2nd supply: the system-level vision, shown in the grid demo. "
-                 "The hardware does the isolation.", c, 13.5, 400, c["muted"])
+    # the hardware isolates; re-feeding the spans past the fault from a 2nd supply: closing the tie is a utility action,
+    # closing the poles from the tie side needs the control-centre CLOSE command (future work); both shown in the grid demo
+    body += text(32, 450, "Spans past the fault re-fed from the 2nd supply, as in the grid demo: closing the tie is a utility action,",
+                 c, 13.5, 400, c["muted"])
+    body += text(32, 470, "and the pole CLOSE command is future work (not in the RTL). The hardware does the isolation.",
+                 c, 13.5, 400, c["muted"])
     return svg_doc(W, H, c, body)
 
 

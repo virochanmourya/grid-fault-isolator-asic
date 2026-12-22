@@ -24,7 +24,7 @@ GF180MCU chip.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/concept_dark.png">
-    <img src="docs/assets/concept_light.png" alt="Today one fault darkens the whole line; with smart poles the two poles next to the fault agree by radio, one trips, the next locks out, and the line stays on up to the fault; re-feeding the spans past it from a second supply is the system-level vision shown in the grid demo" width="100%">
+    <img src="docs/assets/concept_light.png" alt="Today one fault darkens the whole line; with smart poles the two poles next to the fault agree by radio, one trips, the next locks out, and the line stays on up to the fault; re-feeding the spans past it from a second supply, as in the grid demo: closing the tie is a utility action, and the pole CLOSE command is future work, not in the RTL" width="100%">
   </picture>
 </p>
 
@@ -104,14 +104,14 @@ sequence, the radio settings and the timing of the 36 ms window.
 <p align="center">
   <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/demo/"><img alt="Try the interactive grid demo" src="https://img.shields.io/badge/%E2%96%B6%20Try%20the%20interactive%20grid%20demo-2fbfae?style=for-the-badge"></a>
   <br>
-  <sub>Drop a tree on a line and watch the pole nodes isolate it with the design's own timings (the same RTL runs on the FPGA boards and the GF180 chip), in slow motion: trip at 36 ms, LOCKOUT 27 ms later (TDMA turn 1), ACK at 34.586 ms, backup trip at 471 ms. Re-feeding the healthy sections from another transformer is the system-level vision, beyond the hardware.</sub>
+  <sub>Drop a tree on a line and watch the pole nodes isolate it, in slow motion. The protection logic and timings are the RTL's (the same RTL runs on the FPGA boards and the GF180 chip): trip at 36 ms, LOCKOUT 27 ms later, ACK 34.586 ms after the trip, backup trip at 471 ms (timings for TDMA turn 1). The power model is the intended field design (future work), closing a tie switch is a utility action, and the control-centre CLOSE command is future work (a new radio command, not in the RTL).</sub>
 </p>
 
 <p align="center">
   <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/demo/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/grid_demo.png">
-      <img src="docs/assets/grid_demo_light.png" alt="Screenshot of the interactive grid demo 72 ms into a fault on S9: P9 tripped 36 ms after its window start, P10 locked out by P9's LOCKOUT, P7 and P8 BLOCKED and still closed, P10's ACK on its way back" width="92%">
+      <img src="docs/assets/grid_demo_light.png" alt="Screenshot of the interactive grid demo 72 ms into a fault on S9: P9 tripped 36 ms after its window start (flag TRIP 36.155 ms) and sent its LOCKOUT; P10 locked out by that LOCKOUT (flag LOCKED OUT), its ACK on the way back to P9; P10, P11 and P12 open with no line power on either side of their relays, nodes on battery (field design, future work); P7 and P8 flagged BLOCKED and still closed, feeding S7 and S8 from TR-B; the control-centre box notes that the tie is a utility action and the pole CLOSE is future work" width="92%">
     </picture>
   </a>
 </p>
@@ -349,6 +349,42 @@ All documents: [docs/README.md](docs/README.md).
   switches are tied off.
 - **Board revision.** Drop the ESP32 dock, C_ESP1 and the FPGA-to-ESP32 UART resistors (R_JA17, R_JA18), and route
   the radio to a Pmod header.
+- **Power supply (bench vs field).** The bench board runs from one 5 V adapter, the PCB's only supply
+  ([WIRING.md line 256](hardware/wiring/WIRING.md), [bom.md line 65](hardware/bom.md)). The relay coil rail +5V_RELAY
+  is fed through D4 from the same +5V_IN as the electronics ([WIRING.md lines 260-261](hardware/wiring/WIRING.md)),
+  so a node powers down completely with its supply. A field version needs a PCB redesign with two separate supplies.
+  Line-fed 230 V AC to 5 V DC adapters power only the relay coil, from whichever side of the contact is live (e.g.
+  one adapter on each side), so a relay fails open when both sides of its contact lose line power, and a pole can be
+  closed from the tie side during restoration. A battery/inverter backup powers only the ICs and the communication
+  module, so nodes keep messaging and hold their lockout state during a power cut. The interactive demo simulates
+  this field design (future work) together with the RTL's protection logic.
+- **Control-centre close command (future work).** A new radio command so the control centre can close non-locked
+  poles after a tie closes, restoring healthy sections one by one. Locked-out poles still need an operator to press
+  the rearm button on the PCB. Today's RTL accepts only BLOCK, LOCKOUT, ACK, EVENT and TEST
+  ([lora_frame_rx.sv line 8](rtl/lora_frame_rx.sv)). The v0.2 spec already reserved a tie-close request, TIE_REQ
+  (0x04), sent by the pole below the fault to a tie node ([lora_pkt_defs.vh lines 110, 197](rtl/include/lora_pkt_defs.vh),
+  [lora_pkt_model.py lines 260-264](model/spec_v0.2/lora_pkt_model.py)), but the RTL does not implement it. The v0.2
+  spec also defines a CMD frame (0x13) with an OP_RELAY_CLOSE opcode
+  ([lora_pkt_defs.vh lines 122, 289](rtl/include/lora_pkt_defs.vh)), the spec's slot for a remote relay close; the RTL
+  does not implement it either ([lora_frame_rx.sv line 8](rtl/lora_frame_rx.sv)).
+- **Reverse-fed sections.** Node roles are fixed: upstream = pole - 1, downstream = pole + 1
+  ([lora_pole_core.sv line 157](rtl/chip/lora_pole_core.sv), [lora_frame_rx.sv line 12](rtl/lora_frame_rx.sv)). Each
+  pole senses voltage only on its input side, before its relay ([BOARD_A_PINMAP.md line 126](docs/BOARD_A_PINMAP.md)),
+  and re-closes only after healthy voltage there ([trip_fsm.sv lines 128, 177-179](rtl/metering_core_copy/trip_fsm.sv)).
+  So when the utility back-feeds healthy sections through a tie switch, as built only the end section is restored:
+  the poles beyond it see no voltage on their input side and stay open. With the close command above, the healthy
+  sections are restored one by one up to the locked-out pole. Either way, protection on a back-fed section is not
+  correct with fixed node roles: a second fault there mis-coordinates. The BLOCK from the node nearest the fault is
+  dropped at stage F5, which accepts a BLOCK only from a downstream pole
+  ([lora_frame_rx.sv lines 12, 85, 112-113](rtl/lora_frame_rx.sv)). The wrong node trips, and its LOCKOUT goes to its
+  fixed downstream neighbour, away from the fault ([prot_fsm.sv line 277](rtl/prot_fsm.sv)). So a second fault on a
+  back-fed section is not cut where it should be: the wrong poles trip, which can include poles of the neighbouring
+  feeder (for example its end pole), and healthy customers on both feeders go dark. The interactive demo shows this
+  case and marks where the line should have been cut.
+- **Parallel sources.** After a local rearm, a far pole can auto re-close into a section that a tie still feeds,
+  which puts two transformers in parallel. The RTL has no check against this, so the utility must open the tie first.
+- **Next step for both:** direction-aware coordination (swap the upstream and downstream roles on a tie-close command,
+  or use directional overcurrent sensing), and a voltage / sync check before an auto re-close.
 - **Silicon.** Signed off, not fabricated; eFuse programming needs silicon to verify. The KLayout OFFGRID waiver needs
   the foundry's (or a re-gridded) fuse cell before any tape-out ([docs/SILICON.md](docs/SILICON.md#accepted-waivers)).
 
