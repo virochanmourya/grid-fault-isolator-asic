@@ -13,6 +13,8 @@
   <a href="LICENSE"><img alt="Licence: Apache-2.0" src="https://img.shields.io/badge/licence-Apache--2.0-8b949e?style=flat-square&labelColor=161b22"></a>
 </p>
 
+<p align="center"><b>What would you like to see? Click a card to jump there.</b></p>
+
 <p align="center">
   <a href="#how-it-works"><img src="docs/assets/readme/nav_how_it_works.png" alt="Go to: How it works (poles, radio, 36 ms trip)" width="32%"></a>
   <a href="#physical-design-the-gf180mcu-chip"><img src="docs/assets/readme/nav_physical_design.png" alt="Go to: Physical design (GF180 chip, RTL to GDSII)" width="32%"></a>
