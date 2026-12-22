@@ -45,7 +45,8 @@ over-current decision is made by `prot_fsm`:
 - window start on the instantaneous detector: `rtl/oc_cond.sv` (first IOC sample; SOC-only faults
   start the window at their block end, documented as degraded alignment);
 - no BLOCK refresh (TDMA rounds); the BLOCK memory lasts W;
-- T_WAIT = W from the TDMA engine; backup = W + 85 ms + 50 ms per position from the line end;
+- T_WAIT = W from the TDMA engine; backup = W + 85 ms + (8 - position from the line end) x 50 ms
+  (this grading is wrong, see [LIMITATIONS.md](LIMITATIONS.md#backup-trip-timing));
 - gross fault deferred to W: `gross_ovr` input (default 0 = a BLOCK still holds the pole at W);
 - remote LOCKOUT into `trip_fsm` (`remote_lko`); OC auto-reclose and auto-start off (`lora_pole`).
 `trip_fsm` keeps OV/UV/MM/link protection and stays in the relay path (relay = LoRa protection AND

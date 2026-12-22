@@ -109,9 +109,16 @@ slot so that two poles never transmit at once (`rtl/lora_node.sv`, lines 5-12; `
 | LOCKOUT turn offset | 12 ms | 78 ms (SF7) |
 
 A slot is the BLOCK frame's own time on air plus 3 ms of detection skew between poles, 0.5 ms radio turnaround
-and 2 ms margin, rounded up to whole milliseconds (`window_v03` in `model/lora_pkt_model.py`). The backup time grows
-with the pole's distance from the line end, W + 85 ms + (8 - min(pos, 8)) × 50 ms, so poles further upstream wait
-longer; on the bench this gives the 471 ms backup trip.
+and 2 ms margin, rounded up to whole milliseconds (`window_v03` in `model/lora_pkt_model.py`).
+
+The backup time is W + 85 ms + (8 - min(pos, 8)) × 50 ms ([lora_node.sv, lines 93-94](../rtl/lora_node.sv)). The FPGA
+and chip builds use pos = 0 for the last pole and pos = 1 for every other pole, so every pole that can be blocked waits
+the same 471 ms. This grading is wrong for a line with more than one pole above the fault:
+[Backup trip timing](LIMITATIONS.md#backup-trip-timing).
+
+The slots tolerate only a limited detection skew, and four turns repeat on a line of five or more poles:
+[Poles that detect at different times](LIMITATIONS.md#poles-that-detect-at-different-times) ·
+[Lines of five or more poles](LIMITATIONS.md#lines-of-five-or-more-poles).
 
 ## Design evolution
 

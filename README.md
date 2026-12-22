@@ -411,6 +411,12 @@ What the design does not do yet. Each item links to the reason and the planned f
   and a remote close command that is future work.
 - [**Two transformers can end up in parallel**](docs/LIMITATIONS.md#two-sources-in-parallel) after a local rearm: there is no voltage or
   sync check before a relay re-closes.
+- [**A stuck relay opens too many poles**](docs/LIMITATIONS.md#backup-trip-timing): the backup time is graded the wrong way, so all
+  poles above the stuck one open together instead of only the next one.
+- [**Longer lines and weak faults**](docs/LIMITATIONS.md#pole-coordination) can open more poles than needed: poles 1 and 5 share a radio
+  time slot, and the slots tolerate only about 5.6 ms of difference in detection time.
+- [**Radio messages are not signed**](docs/LIMITATIONS.md#unsigned-radio-messages), so a forged message could open a healthy pole. This
+  version is for the lab only.
 - [**Only one board has sensors**](docs/LIMITATIONS.md#one-board-with-sensors), so the second board gets its fault signal by wire. All
   protection messages still go by radio.
 - [**Radio range is untested**](docs/LIMITATIONS.md#radio-range): the antennas were about 60 cm apart on the bench.

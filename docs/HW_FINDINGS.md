@@ -33,7 +33,7 @@ HW-MEASURED and comes from the file named with it. Datasheet: Semtech SX1276/77/
   >= -20 dBm (raw < 40) or 0xFF, or the same value 32 checks in a row (320 ms at the 10 ms canary period).
 - N = 32 from sim/results/hw_rssi_jitter_20261126_2239.md (500 single reads per case and board): repeat rate of
   consecutive reads 0.05-0.10 with the partner silent, 0.43 under a steady strong carrier (worst case). With 0.43
-  and one check per 10 ms: 0.43^31 = 4e-12 per check, about one false trigger per 26 years per board (calculation,
+  and one check per 10 ms: 0.43^31 = 4e-12 per check, about one false trigger per 70 years per board (calculation,
   assumes independent reads).
 - Action: register loss (RegPaConfig, or FSK RegBitrateMsb / LoRa RegModemConfig2 not as written) -> NRESET re-init
   at once; mode not receiving or RSSI dead -> RX command sent again, NRESET re-init only if the next check still
