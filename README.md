@@ -13,12 +13,12 @@
   <a href="LICENSE"><img alt="Licence: Apache-2.0" src="https://img.shields.io/badge/licence-Apache--2.0-8b949e?style=flat-square&labelColor=161b22"></a>
 </p>
 
-<p align="center"><b>What would you like to see? Click a card to jump there.</b></p>
+<p align="center"><b>Click a card to jump to that section</b></p>
 
 <p align="center">
-  <a href="#how-it-works"><img src="docs/assets/readme/nav_how_it_works.png" alt="Go to: How it works (poles, radio, 36 ms trip)" width="32%"></a>
-  <a href="#physical-design-the-gf180mcu-chip"><img src="docs/assets/readme/nav_physical_design.png" alt="Go to: Physical design (GF180 chip, RTL to GDSII)" width="32%"></a>
-  <a href="#pcb-and-hardware"><img src="docs/assets/readme/nav_pcb.png" alt="Go to: PCB and hardware (board, FPGA tests, 3D view)" width="32%"></a>
+  <a href="#how-it-works"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/nav_how_it_works.png"><img src="docs/assets/readme/nav_how_it_works.webp" alt="Go to: How it works (poles, radio, 36 ms trip)" width="32%"></picture></a>
+  <a href="#physical-design-the-gf180mcu-chip"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/nav_physical_design.png"><img src="docs/assets/readme/nav_physical_design.webp" alt="Go to: Physical design (GF180 chip, RTL to GDSII)" width="32%"></picture></a>
+  <a href="#pcb-and-hardware"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/nav_pcb.png"><img src="docs/assets/readme/nav_pcb.webp" alt="Go to: PCB and hardware (board, FPGA tests, 3D view)" width="32%"></picture></a>
 </p>
 
 When a wire faults on a street's power line today, the protection at the transformer cuts the whole line, and a
