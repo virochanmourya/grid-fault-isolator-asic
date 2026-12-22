@@ -1,3 +1,5 @@
+<a id="readme-top"></a>
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner.png">
@@ -74,6 +76,8 @@ Intended uses; so far the node has been tested on a bench only.
 - **Campus and microgrid networks** that run their own low-voltage lines.
 - **A small single-chip node for many poles**, each chip with its own ID burned into tiny on-chip fuses.
 
+<p align="right"><a href="#readme-top"><img src="docs/assets/readme/back_to_top.png" alt="Back to top" width="130"></a></p>
+
 ## How it works
 
 <p align="center">
@@ -105,6 +109,8 @@ the FPGA and the chip. The Teensy is the only microcontroller left, and it sampl
 **Read more →** [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md): the block diagram of a pole node, the message
 sequence, the radio settings and the timing of the 36 ms window.
 
+<p align="right"><a href="#readme-top"><img src="docs/assets/readme/back_to_top.png" alt="Back to top" width="130"></a></p>
+
 ## Interactive grid demo
 
 <p align="center">
@@ -121,6 +127,8 @@ sequence, the radio settings and the timing of the 36 ms window.
     </picture>
   </a>
 </p>
+
+<p align="right"><a href="#readme-top"><img src="docs/assets/readme/back_to_top.png" alt="Back to top" width="130"></a></p>
 
 ## Physical design: the GF180MCU chip
 
@@ -206,6 +214,8 @@ pad section for it.
 verified in SPICE, layout checks and gate-level simulation, but programming (the fuse blow itself) is not verified;
 that needs silicon.
 
+<p align="right"><a href="#readme-top"><img src="docs/assets/readme/back_to_top.png" alt="Back to top" width="130"></a></p>
+
 ### Package (concept): LTGFI-180, QFN-40
 
 <p align="center">
@@ -227,6 +237,8 @@ pads are down-bonded to the exposed pad (GND), and the 31 perimeter lead bonds h
 
 **Read more →** [docs/SILICON.md](docs/SILICON.md): sign-off numbers, the eFuse bank and its 5 V pad section, and the
 accepted waivers.
+
+<p align="right"><a href="#readme-top"><img src="docs/assets/readme/back_to_top.png" alt="Back to top" width="130"></a></p>
 
 ## PCB and hardware
 
@@ -285,6 +297,8 @@ to the Ra-02.
 **Read more →** [docs/HARDWARE.md](docs/HARDWARE.md): the load board, every test case, the measured timings and the 2 h radio soak.
 The board itself: [hardware/](hardware/README.md) (Gerber files, assembly and wiring drawing, pin tables, component list, load board).
 
+<p align="right"><a href="#readme-top"><img src="docs/assets/readme/back_to_top.png" alt="Back to top" width="130"></a></p>
+
 ## Verification
 
 Every number on this page comes from a result file in the repository. On the boards, [every hardware test
@@ -294,6 +308,8 @@ passes 27 / 27, and the [signed-off netlist](docs/VERIFICATION.md#gate-level-sim
 with 0 timing violations. The chip's [sign-off reports](asic/gf180_chip/signoff/full16/reports/) show timing met in
 all 9 corners and clean DRC, LVS and antenna checks. The one thing not verified is eFuse programming, which needs
 silicon. Every result with its evidence file: **[docs/VERIFICATION.md](docs/VERIFICATION.md)**.
+
+<p align="right"><a href="#readme-top"><img src="docs/assets/readme/back_to_top.png" alt="Back to top" width="130"></a></p>
 
 ## Repository layout
 
@@ -329,6 +345,8 @@ Requirements, environment variables, flashing, gate-level simulation and the shi
 **[docs/REPRODUCE.md](docs/REPRODUCE.md)**. Operating the boards: [docs/FPGA_GUIDE.md](docs/FPGA_GUIDE.md).
 All documents: [docs/README.md](docs/README.md).
 
+<p align="right"><a href="#readme-top"><img src="docs/assets/readme/back_to_top.png" alt="Back to top" width="130"></a></p>
+
 ## Limitations and next steps
 
 What the design does not do yet. Each item links to the reason and the planned fix.
@@ -351,6 +369,8 @@ What the design does not do yet. Each item links to the reason and the planned f
 **Read more →** [docs/LIMITATIONS.md](docs/LIMITATIONS.md): every limitation with its cause in the RTL or hardware, and
 the next step.
 
+<p align="right"><a href="#readme-top"><img src="docs/assets/readme/back_to_top.png" alt="Back to top" width="130"></a></p>
+
 ## Author
 
 **Virochana N Mourya** · [LinkedIn](https://www.linkedin.com/in/virochanmourya) · open to physical design internships
@@ -368,3 +388,5 @@ Thanks to the people who helped with this project:
 Apache-2.0, see [LICENSE](LICENSE). The PCB design files in [hardware/pcb/](hardware/pcb/README.md) are under
 CERN-OHL-P-2.0, see [hardware/LICENSE](hardware/LICENSE). The chip files contain GF180MCU PDK cells, also under the
 Apache License 2.0; see [NOTICE](NOTICE).
+
+<p align="right"><a href="#readme-top"><img src="docs/assets/readme/back_to_top.png" alt="Back to top" width="130"></a></p>
