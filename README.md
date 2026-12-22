@@ -60,6 +60,8 @@ know whether the fault is in front of it or behind it, and for that the poles ha
   to the fault: it opens its relay, the switch that cuts the power.
 - **Cuts the fault off from both sides.** That pole tells the next pole down to open too (a LOCKOUT); it opens, stays
   open and confirms. Poles further up stay on, and open only as a backup (after 471 ms) if the nearest pole fails.
+- **Doubles as an energy meter.** The same node measures power and energy. If someone bypasses the meter to steal power,
+  it detects that and cuts the supply.
 - **Runs its own radio.** The design drives an off-the-shelf LoRa (long-range) radio module directly: a fast mode for protection
   messages, a long-range mode for meter traffic, and a reset if the radio ever loses its settings.
 - **Is one design in two forms:** two FPGA boards with a real metering PCB and relay, and a 2.0 × 2.0 mm chip with
