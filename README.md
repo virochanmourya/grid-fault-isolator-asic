@@ -29,7 +29,7 @@ radio within 36 ms which one should cut the power, and only the two poles at the
 to the fault instead of going dark from the transformer.
 
 **It is also an energy meter.** The same node measures power and energy, detects when someone bypasses the meter to steal
-power, and cuts the supply.
+power, and cuts the supply. [See how it works and when it trips](#energy-metering-and-theft-detection).
 
 The node is written in SystemVerilog, tested on two FPGA boards with a real metering PCB, and signed off as a
 GF180MCU chip.
@@ -113,6 +113,55 @@ the FPGA and the chip. The Teensy is the only microcontroller left, and it sampl
 
 **Read more →** [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md): the block diagram of a pole node, the message
 sequence, the radio settings and the timing of the 36 ms window.
+
+<p align="right"><a href="#readme-top"><img src="docs/assets/readme/back_to_top.png" alt="Back to top" width="130"></a></p>
+
+## Energy metering and theft detection
+
+**The node that protects the line is also an energy meter.** The same board and the same RTL do both jobs.
+
+- **Metering:** it samples voltage and current 6400 times a second, works out voltage, current and power every 20 ms, and
+  adds the energy up over time.
+- **Theft detection:** one sensor measures the current going out on the line, a second measures the current coming back
+  on the neutral. Normally they match. If someone wires around the meter to steal power, they stop matching.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/theft_detection_dark.png">
+    <img src="docs/assets/theft_detection_light.png" alt="Left, normal use: the line and neutral sensors see the same current, so the power stays on. Right, meter bypassed: the line sensor reads 869 mA and the neutral sensor 460 mA, a difference of 409 mA, so the relay opens" width="92%">
+  </picture>
+  <br><sub>The bypass readings (869 mA and 460 mA) are from the 12 V bench, 18 Nov 2026.</sub>
+</p>
+
+### When it counts as theft
+
+The supply is cut when the two currents differ by more than the threshold, for long enough:
+
+| Setting | Default value |
+|---|---|
+| **Threshold** | **20 % of the line current, or 200 mA, whichever is larger** |
+| **How long it must last** | **60 ms** (3 readings of 20 ms in a row) |
+| **What happens** | The relay opens and stays open until someone rearms it on site |
+
+The 60 ms wait and the 200 mA minimum keep short spikes and small sensor errors from cutting the power. All three numbers
+are registers in the metering core, not fixed logic.
+
+| Line current | Difference needed to trip |
+|---|---|
+| 0.5 A | 200 mA |
+| 1 A | 200 mA |
+| 5 A | 1 A |
+| 10 A | 2 A |
+
+**Tested on the bench:** bypassing the neutral sensor and bypassing the line sensor were each tried twice at 12 V AC. The
+relay opened and stayed open all 4 times ([results](sim/results/hw_theft_bolted_20261201.md)).
+
+**What it does not catch:** a theft too small to pass the threshold, a bypass around both sensors at once, or physical
+tampering such as opening the case or using a magnet. A theft trip is local: it is not reported to other poles or to the utility yet.
+
+**Where it is in the RTL:** [fault_detect.sv](rtl/metering_core_copy/fault_detect.sv) (line and neutral comparison),
+[mc_pkg.sv](rtl/metering_core_copy/mc_pkg.sv) (default values, lines 258-260),
+[energy_acc.sv](rtl/metering_core_copy/energy_acc.sv) (energy counter).
 
 <p align="right"><a href="#readme-top"><img src="docs/assets/readme/back_to_top.png" alt="Back to top" width="130"></a></p>
 
