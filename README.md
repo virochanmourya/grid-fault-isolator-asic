@@ -13,6 +13,12 @@
   <a href="LICENSE"><img alt="Licence: Apache-2.0" src="https://img.shields.io/badge/licence-Apache--2.0-8b949e?style=flat-square&labelColor=161b22"></a>
 </p>
 
+<p align="center">
+  <a href="#how-it-works"><img src="docs/assets/readme/nav_how_it_works.png" alt="Go to: How it works (poles, radio, 36 ms trip)" width="32%"></a>
+  <a href="#physical-design-the-gf180mcu-chip"><img src="docs/assets/readme/nav_physical_design.png" alt="Go to: Physical design (GF180 chip, RTL to GDSII)" width="32%"></a>
+  <a href="#pcb-and-hardware"><img src="docs/assets/readme/nav_pcb.png" alt="Go to: PCB and hardware (board, FPGA tests, 3D view)" width="32%"></a>
+</p>
+
 When a wire faults on a street's power line today, the protection at the transformer cuts the whole line, and a
 crew searches for the fault pole by pole. Here, a small node on each pole measures the current, the poles agree by
 radio within 36 ms which one should cut the power, and only the two poles at the fault open: the line stays on up
@@ -27,8 +33,6 @@ GF180MCU chip.
     <img src="docs/assets/concept_light.png" alt="Today one fault darkens the whole line; with smart poles the two poles next to the fault agree by radio, one trips, the next locks out, and the line stays on up to the fault; re-feeding the spans past it from a second supply, as in the grid demo: closing the tie is a utility action, and the pole CLOSE command is future work, not in the RTL" width="100%">
   </picture>
 </p>
-
-<!-- GIF: docs/assets/demo.gif — the trip moment on the two-board bench (15-30 s, about 12 fps) -->
 
 <p align="center">
   <b>36 ms</b> trip decision &nbsp;·&nbsp; <b>0 / 28 200</b> protection frames lost in 2 h &nbsp;·&nbsp;
@@ -116,67 +120,7 @@ sequence, the radio settings and the timing of the 36 ms window.
   </a>
 </p>
 
-## Hardware
-
-Two Basys 3 FPGA boards, each with an SX1278 LoRa radio, run the same design. Board A carries the metering PCB
-(current sensors, voltage divider, a Teensy sampling front end and a relay switching a 12 V lamp); board B is the
-next pole down the line. Every hardware test passed: injected and sensed faults, a 1 Ω bolted short, meter-bypass
-theft and loss of the meter link.
-
-**Tested on a load board at 12 V AC, not mains.** A 230 V → 12 V AC isolation transformer feeds board A's metering
-PCB. Power resistors switched through the real current sensors (CTs) and voltage divider make the real
-over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp shows whether the relay is closed.
-
-<!-- PHOTO: two-board bench setup (both Basys 3 boards, Ra-02 modules, load board with the lamp) -->
-<!-- PHOTO: load board with lamp -->
-
-<p align="center">
-  <img src="docs/assets/pcb_photos.jpg" alt="Three photos of board A as built: the whole board from above with the Teensy 4.0 and the Ra-02 radio docked; a close-up of the relay, fuse holder and screw terminal; a close-up of the docked Teensy and Ra-02" width="92%">
-  <br><sub>Board A as built (photos, background darkened). Top: the whole board with the Teensy and the radio docked. Bottom: the relay and fuse; the Teensy 4.0 and the Ra-02 LoRa radio.</sub>
-</p>
-
-<p align="center">
-  <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"><img src="docs/assets/pcb_3d_turntable.gif" alt="The metering PCB model turning once around, 3D render from the design files. Click to open the interactive 3D model." width="60%"></a>
-  <br><a href="https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"><b>Rotate the board in 3D →</b></a> (tap a part for its value, type and rating) · 3D files and close-ups: <a href="hardware/3d/">hardware/3d/</a> (KiCad project, Blender scene, STEP, GLB, STL)
-</p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pcb_copper.png">
-    <img src="docs/assets/pcb_copper_light.png" alt="Copper side of the smart-meter PCB as milled, viewed from below, 130 by 100 millimetres, rendered from the lab Gerber files" width="45%">
-  </picture>
-  <a href="docs/assets/pcb_3d_annotated_kicad.png"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pcb_3d_annotated_kicad.png">
-    <img src="docs/assets/pcb_3d_annotated_kicad_light.png" alt="Assembly reference: KiCad 3D render of the metering PCB from the parts side with a callout for every part, colour-coded by type (electrolytic and ceramic capacitors, resistors, diodes, fuse, relay, MOSFET, modules, connectors), each with its reference and fitted value" width="53%">
-  </picture></a>
-  <br><sub>Left: the copper side as milled. Right: assembly reference, every part with its fitted value (KiCad 3D render from the design files; click for full size).</sub>
-</p>
-
-**Why there's an empty ESP32 dock.** The PCB was designed and milled for a version that used an ESP32 to run the radio.
-Moving the radio into the RTL came later and took the processor out of the protection path. Instead of milling a new
-board, the dock was reused: six jumper leads from the FPGA plug into it, and its tracks carry SPI, reset and DIO0
-to the Ra-02.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hw_tests.png">
-    <img src="docs/assets/hw_tests_light.png" alt="Hardware tests: trials passed per case" width="88%">
-  </picture>
-</p>
-
-<p align="center">
-  <a href="hardware/wiring/WIRING.md"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="hardware/wiring/assembly_parts_side_thumb.png">
-    <img src="hardware/wiring/assembly_parts_side_thumb_light.png" alt="Assembly and wiring drawing of the metering PCB, parts side: every part in place with its reference and as-built value; opens the step-by-step wiring guide" width="380">
-  </picture></a>
-</p>
-
-**Build and wire it yourself:** [assembly and wiring drawing](hardware/wiring/WIRING.md) · [component list](hardware/bom.md) · [Gerbers](hardware/pcb/)
-
-**Read more →** [docs/HARDWARE.md](docs/HARDWARE.md): the load board, every test case, the measured timings and the 2 h radio soak.
-The board itself: [hardware/](hardware/README.md) (Gerber files, assembly and wiring drawing, pin tables, component list, load board).
-
-## Silicon (GF180MCU)
+## Physical design: the GF180MCU chip
 
 <p align="center">
   <picture>
@@ -209,7 +153,7 @@ The board itself: [hardware/](hardware/README.md) (Gerber files, assembly and wi
 3.0.17 flow on the GF180MCU process: 2.001 × 2.001 mm, 20 MHz, 34 875 standard cells. It passes every sign-off
 check, with a few accepted waivers listed in [docs/SILICON.md](docs/SILICON.md#accepted-waivers).
 
-### Physical design at a glance
+### Sign-off at a glance
 
 | Sign-off (run full16) | Result |
 |---|---|
@@ -281,6 +225,63 @@ pads are down-bonded to the exposed pad (GND), and the 31 perimeter lead bonds h
 
 **Read more →** [docs/SILICON.md](docs/SILICON.md): sign-off numbers, the eFuse bank and its 5 V pad section, and the
 accepted waivers.
+
+## PCB and hardware
+
+Two Basys 3 FPGA boards, each with an SX1278 LoRa radio, run the same design. Board A carries the metering PCB
+(current sensors, voltage divider, a Teensy sampling front end and a relay switching a 12 V lamp); board B is the
+next pole down the line. Every hardware test passed: injected and sensed faults, a 1 Ω bolted short, meter-bypass
+theft and loss of the meter link.
+
+**Tested on a load board at 12 V AC, not mains.** A 230 V → 12 V AC isolation transformer feeds board A's metering
+PCB. Power resistors switched through the real current sensors (CTs) and voltage divider make the real
+over-currents, a 1 Ω bolted short (about 10 A) and CT-bypass theft; a 12 V lamp shows whether the relay is closed.
+
+<p align="center">
+  <img src="docs/assets/pcb_photos.jpg" alt="Three photos of board A as built: the whole board from above with the Teensy 4.0 and the Ra-02 radio docked; a close-up of the relay, fuse holder and screw terminal; a close-up of the docked Teensy and Ra-02" width="92%">
+  <br><sub>Board A as built (photos, background darkened). Top: the whole board with the Teensy and the radio docked. Bottom: the relay and fuse; the Teensy 4.0 and the Ra-02 LoRa radio.</sub>
+</p>
+
+<p align="center">
+  <a href="https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"><img src="docs/assets/pcb_3d_turntable.gif" alt="The metering PCB model turning once around, 3D render from the design files. Click to open the interactive 3D model." width="60%"></a>
+  <br><a href="https://virochanmourya.github.io/grid-fault-isolator-asic/pcb3d/"><b>Rotate the board in 3D →</b></a> (tap a part for its value, type and rating) · 3D files and close-ups: <a href="hardware/3d/">hardware/3d/</a> (KiCad project, Blender scene, STEP, GLB, STL)
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pcb_copper.png">
+    <img src="docs/assets/pcb_copper_light.png" alt="Copper side of the smart-meter PCB as milled, viewed from below, 130 by 100 millimetres, rendered from the lab Gerber files" width="45%">
+  </picture>
+  <a href="docs/assets/pcb_3d_annotated_kicad.png"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pcb_3d_annotated_kicad.png">
+    <img src="docs/assets/pcb_3d_annotated_kicad_light.png" alt="Assembly reference: KiCad 3D render of the metering PCB from the parts side with a callout for every part, colour-coded by type (electrolytic and ceramic capacitors, resistors, diodes, fuse, relay, MOSFET, modules, connectors), each with its reference and fitted value" width="53%">
+  </picture></a>
+  <br><sub>Left: the copper side as milled. Right: assembly reference, every part with its fitted value (KiCad 3D render from the design files; click for full size).</sub>
+</p>
+
+**Why there's an empty ESP32 dock.** The PCB was designed and milled for a version that used an ESP32 to run the radio.
+Moving the radio into the RTL came later and took the processor out of the protection path. Instead of milling a new
+board, the dock was reused: six jumper leads from the FPGA plug into it, and its tracks carry SPI, reset and DIO0
+to the Ra-02.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hw_tests.png">
+    <img src="docs/assets/hw_tests_light.png" alt="Hardware tests: trials passed per case" width="88%">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="hardware/wiring/WIRING.md"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="hardware/wiring/assembly_parts_side_thumb.png">
+    <img src="hardware/wiring/assembly_parts_side_thumb_light.png" alt="Assembly and wiring drawing of the metering PCB, parts side: every part in place with its reference and as-built value; opens the step-by-step wiring guide" width="380">
+  </picture></a>
+</p>
+
+**Build and wire it yourself:** [assembly and wiring drawing](hardware/wiring/WIRING.md) · [component list](hardware/bom.md) · [Gerbers](hardware/pcb/)
+
+**Read more →** [docs/HARDWARE.md](docs/HARDWARE.md): the load board, every test case, the measured timings and the 2 h radio soak.
+The board itself: [hardware/](hardware/README.md) (Gerber files, assembly and wiring drawing, pin tables, component list, load board).
 
 ## Verification
 
@@ -378,7 +379,10 @@ All documents: [docs/README.md](docs/README.md).
 
 ## Author
 
-**Virochana N Mourya** · [LinkedIn](https://www.linkedin.com/in/virochanmourya)
+**Virochana N Mourya** · [LinkedIn](https://www.linkedin.com/in/virochanmourya) · open to physical design internships
+
+This began as a final-year group project at BMS College of Engineering, Bengaluru. The RTL, the FPGA bring-up, the
+GF180MCU physical design, the metering PCB and the documentation in this repository are my work.
 
 ## Acknowledgements
 

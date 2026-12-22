@@ -12,8 +12,6 @@ FPGA by jumper leads; board B is the downstream pole, its Ra-02 wired straight t
 
 `J_ADC_IN1` is a test header that exposes the V-sense and the two current-sense voltages for calibrating the gains with probe leads.
 
-<!-- PHOTO: two-board bench setup (both Basys 3 boards, Ra-02 modules, load board with the lamp) -->
-
 ## The load board
 
 The sensed-fault, theft and bolted-short tests ran on a load board at **12 V AC, not mains**:
@@ -26,8 +24,6 @@ The sensed-fault, theft and bolted-short tests ran on a load board at **12 V AC,
 
 The injected-fault cases 1-4 ran from a 12 V bench supply with the same lamp on the relay. Switch settings and the
 safety rules used on the bench: [FPGA_GUIDE.md](FPGA_GUIDE.md#64-load-board-and-supply).
-
-<!-- PHOTO: load board with lamp -->
 
 <p align="center">
   <picture>
